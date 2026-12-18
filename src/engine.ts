@@ -1,0 +1,533 @@
+import * as T from 'three'
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { Builder, buildings, V } from './mesh'
+import { materials } from './materials'
+import { landscape, mustard } from './land'
+import { heritage } from './heritage'
+import { traffic, rain } from './life'
+import {
+  places,
+  terrain,
+  inside,
+  type Village,
+  type Mode,
+  type Weather,
+  type DEM,
+  type Point,
+} from './data'
+
+const clamp = T.MathUtils.clamp
+export class Atlas {
+  mode: Mode = '3D View'
+  hour = 15.5
+  weather: Weather = 'Clear'
+  spin = false
+  markers = true
+  keys = new Set<string>()
+  yaw = 0
+  pitch = 0
+  scene = new T.Scene()
+  cam = new T.PerspectiveCamera(42, 1, 0.14, 3600)
+  renderer = new T.WebGLRenderer({
+    antialias: true,
+    alpha: false,
+    powerPreference: 'high-performance',
+  })
+  controls: OrbitControls
+  ground
+  private updateLife
+  private rain
+  private last = performance.now()
+  private frameId = 0
+  private start = new V(70, 47, -23)
+  private focus = new V(5, 4.7, -5)
+  private eye = this.start.clone()
+  private anchor = this.focus.clone()
+  private fly?: {
+    from: T.Vector3
+    at: T.Vector3
+    eye: T.Vector3
+    to: T.Vector3
+    start: number
+  }
+  private zenith = new T.Color()
+  private sun = new T.DirectionalLight()
+  private fill = new T.HemisphereLight()
+  private lamp = new T.PointLight(0xff993b, 0, 36, 1.48)
+  private m = materials()
+  private drag?: [number, number, number]
+  private events = new AbortController()
+  private pins: HTMLElement[]
+  private compass: HTMLElement | null
+  private minimap: HTMLCanvasElement | null
+  private map = document.createElement('canvas')
+  private water: Point[][]
+  private lots
+  private elapsed = 0
+  constructor(
+    public host: HTMLElement,
+    public data: Village,
+    dem: DEM,
+    land: T.Texture,
+  ) {
+    const { scene, cam, renderer, sun, fill } = this,
+      canvas = renderer.domElement
+    this.ground = terrain(dem, data)
+    this.pins = Array.from(document.querySelectorAll('.pin'))
+    this.compass = document.querySelector('#needle')
+    this.minimap = document.querySelector('#mini')
+    this.drawMap()
+    this.water = data.areas
+      .filter(([, kind]) => kind === 'water')
+      .map(([p]) => p)
+    this.lots = data.buildings.map(([p]) => {
+      const xs = p.map((a) => a[0]),
+        ys = p.map((a) => a[1])
+      return {
+        p,
+        x: Math.min(...xs),
+        u: Math.max(...xs),
+        n: Math.min(...ys),
+        v: Math.max(...ys),
+      }
+    })
+    renderer.shadowMap.enabled = true
+    renderer.shadowMap.type = T.PCFSoftShadowMap
+    renderer.shadowMap.autoUpdate = false
+    host.append(canvas)
+    canvas.setAttribute('aria-label', 'Interactive 3D model of Khokana')
+    scene.background = new T.Color(0xfceacd)
+    scene.fog = new T.FogExp2(0xffead1, 0.004)
+    const sky = new T.Mesh(
+      new T.SphereGeometry(2200, 32, 16),
+      new T.ShaderMaterial({
+        uniforms: {
+          horizon: { value: scene.fog.color },
+          topColor: { value: this.zenith },
+        },
+        side: T.BackSide,
+        depthWrite: false,
+        vertexShader:
+          'varying float y;void main(){y=normalize(position).y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader: `uniform vec3 horizon;uniform vec3 topColor;varying float y;
+ void main(){gl_FragColor=vec4(mix(horizon,topColor,smoothstep(-.015,.75,y)),1.);
+ #include <colorspace_fragment>
+ }`,
+      }),
+    )
+    sky.renderOrder = -1
+    scene.add(sky)
+    sun.castShadow = true
+    sun.shadow.mapSize.set(2048, 2048)
+    Object.assign(sun.shadow.camera, {
+      left: -87,
+      right: 87,
+      top: 87,
+      bottom: -87,
+      near: 0.5,
+      far: 550,
+    })
+    sun.shadow.camera.updateProjectionMatrix()
+    sun.shadow.bias = -0.00023
+    sun.shadow.normalBias = 0.047
+    this.lamp.position.set(8, 7, -4)
+    scene.add(sun, sun.target, fill, this.lamp)
+    const b = new Builder(scene, this.m, this.ground)
+    landscape(b, data, land)
+    buildings(b, data)
+    heritage(b)
+    mustard(b)
+    this.updateLife = traffic(scene, data, this.ground)
+    this.rain = rain(scene)
+    this.light(this.hour, this.weather)
+    cam.position.copy(this.start)
+    const ctrl = (this.controls = new OrbitControls(cam, canvas))
+    ctrl.target.copy(this.focus)
+    Object.assign(ctrl, {
+      maxPolarAngle: 1.42,
+      minDistance: 6,
+      maxDistance: 1100,
+      screenSpacePanning: false,
+      enableDamping: true,
+      dampingFactor: 0.14,
+      autoRotateSpeed: 0.55,
+    })
+    ctrl.addEventListener('start', () => {
+      this.fly = undefined
+    })
+    ctrl.update()
+    const opt = { signal: this.events.signal }
+    window.addEventListener('resize', this.resize, opt)
+    window.addEventListener('blur', () => this.keys.clear(), opt)
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        if (this.mode === 'Walk' && !(e.target instanceof HTMLInputElement)) {
+          if (e.code.startsWith('Arrow')) e.preventDefault()
+          this.keys.add(e.code)
+        }
+      },
+      opt,
+    )
+    window.addEventListener('keyup', (e) => this.keys.delete(e.code), opt)
+    canvas.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (this.mode === 'Walk') {
+          canvas.setPointerCapture(e.pointerId)
+          this.drag = [e.clientX, e.clientY, e.pointerId]
+        }
+      },
+      opt,
+    )
+    canvas.addEventListener(
+      'pointermove',
+      (e) => {
+        if (!this.drag || this.drag[2] !== e.pointerId) return
+        this.yaw -= (e.clientX - this.drag[0]) * 0.005
+        this.pitch = clamp(
+          this.pitch - (e.clientY - this.drag[1]) * 0.005,
+          -1.29,
+          1.4,
+        )
+        this.drag = [e.clientX, e.clientY, e.pointerId]
+      },
+      opt,
+    )
+    canvas.addEventListener(
+      'lostpointercapture',
+      () => (this.drag = undefined),
+      opt,
+    )
+    this.resize()
+    this.frame()
+  }
+  resize = () => {
+    const { cam, renderer } = this
+    cam.aspect = innerWidth / innerHeight
+    cam.updateProjectionMatrix()
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65))
+    renderer.setSize(innerWidth, innerHeight)
+  }
+  light(hour: number, w: Weather) {
+    this.hour = hour
+    this.weather = w
+    const { sun, fill, scene } = this
+    const day = clamp(Math.min(hour - 5, 19.5 - hour) / 2.3, 0, 1),
+      overcast = w !== 'Clear'
+    const sunAngle = ((hour - 12) / 12) * Math.PI
+    const offset = new V(
+      Math.sin(sunAngle),
+      Math.max(0.24, Math.cos(sunAngle)),
+      0.36,
+    )
+      .normalize()
+      .multiplyScalar(213)
+    sun.position.copy(sun.target.position).add(offset)
+    sun.color.set(0xff9e61).lerp(new T.Color(0xffe4be), day)
+    sun.intensity = (overcast ? 0.52 : 2.62) * day + 0.13
+    fill.color
+      .set(0xa5b2ea)
+      .lerp(new T.Color(overcast ? 0xdbe5f0 : 0xfff9f2), day)
+    fill.groundColor.set(overcast ? 0xa9a6ae : 0xf4d7bd)
+    fill.intensity = 0.56 + day * 1.34
+    const fog = scene.fog as T.FogExp2
+    fog.color
+      .set(0x222844)
+      .lerp(
+        new T.Color(
+          w === 'Fog' ? 0xdddcd5 : w === 'Rain' ? 0x9babbb : 0xffbc8a,
+        ),
+        Math.min(day * 2, 1),
+      )
+    if (!overcast) fog.color.lerp(new T.Color(0xf9efdf), day)
+    fog.density = w === 'Fog' ? 0.012 : w === 'Rain' ? 0.006 : 0.0034
+    this.zenith
+      .set(0x0c1235)
+      .lerp(new T.Color(overcast ? 0x8b9baa : 0x79b0dc), day)
+    ;(scene.background as T.Color).copy(fog.color)
+    this.lamp.intensity = 125 * (1 - day)
+    this.m.lit.map = day < 0.6 ? this.m.night : this.m.day
+    this.m.lit.emissive.set(0xfdaa49).multiplyScalar((1 - day) * 0.95)
+    this.m.lit.emissiveMap = this.m.glow
+    this.renderer.shadowMap.needsUpdate = true
+  }
+  get position(): Point {
+    const p = this.mode === 'Walk' ? this.cam.position : this.controls.target
+    return [p.x, -p.z]
+  }
+  private clear(x: number, n: number) {
+    if (
+      Math.max(Math.abs(x), Math.abs(n)) > 498 ||
+      Math.hypot(x, n) < 5.5 ||
+      Math.hypot(x - 7.1, n - 0.65) < 1.6
+    )
+      return false
+    if (this.water.some((p) => inside(x, n, p))) return false
+    return !this.lots.some(
+      (l) => x >= l.x && x <= l.u && n >= l.n && n <= l.v && inside(x, n, l.p),
+    )
+  }
+  setMode(m: Mode, stop?: number) {
+    if (this.mode === m) return
+    if (this.mode === '3D View') {
+      this.eye.copy(this.cam.position)
+      this.anchor.copy(this.controls.target)
+    }
+    this.fly = undefined
+    this.mode = m
+    this.cam.fov = m === 'Walk' ? 69 : 42
+    this.cam.updateProjectionMatrix()
+    this.controls.enabled = m === '3D View'
+    this.keys.clear()
+    if (m === 'Walk') this.walkAt(stop)
+    if (m === '3D View') {
+      this.cam.position.copy(this.eye)
+      this.controls.target.copy(this.anchor)
+      this.controls.update()
+      if (stop !== undefined) this.go(stop)
+    }
+  }
+  private walkAt(i?: number) {
+    const dest = places[i ?? 0]
+    let [x, n] = dest.walk
+    let [a, c] = dest.at
+    if (i === undefined && Math.hypot(this.anchor.x, this.anchor.z) > 35) {
+      a = this.anchor.x
+      c = -this.anchor.z
+      x = a
+      n = c
+    }
+    if (!this.clear(x, n)) {
+      for (let j = 0; j < 300; j++) {
+        const radius = 0.8 * Math.sqrt(j)
+        const u = x + radius * Math.sin(j * 2.4),
+          v = n + radius * Math.cos(j * 2.4)
+        if (this.clear(u, v)) {
+          x = u
+          n = v
+          break
+        }
+      }
+    }
+    this.cam.position.set(x, this.ground(x, n) + 1.72, -n)
+    this.yaw = Math.hypot(x - a, n - c) < 0.1 ? 0 : Math.atan2(x - a, c - n)
+    this.pitch = i === undefined || i === 0 ? 0.39 : 0
+  }
+  private move(dt: number) {
+    const key = (k: string) => Number(this.keys.has(k)),
+      cam = this.cam
+    this.yaw += (key('ArrowLeft') - key('ArrowRight')) * dt * 1.75
+    const forward =
+        key('KeyW') + key('ArrowUp') - key('KeyS') - key('ArrowDown'),
+      side = key('KeyD') - key('KeyA')
+    const speed =
+      (dt * (key('ShiftLeft') ? 5 : 2.7)) /
+      Math.max(1, Math.hypot(forward, side))
+    const a = Math.sin(this.yaw),
+      c = Math.cos(this.yaw),
+      p = cam.position
+    const x = p.x + speed * (side * c - forward * a),
+      z = p.z - speed * (forward * c + side * a)
+    if (this.clear(x, -p.z)) p.x = x
+    if (this.clear(p.x, -z)) p.z = z
+    p.y = this.ground(p.x, -p.z) + 1.72
+    cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ')
+  }
+  private glide(to: T.Vector3, eye: T.Vector3) {
+    this.fly = {
+      to,
+      eye,
+      from: this.cam.position.clone(),
+      at: this.controls.target.clone(),
+      start: performance.now(),
+    }
+  }
+  go(i: number) {
+    if (this.mode === 'Walk') {
+      this.walkAt(i)
+      return
+    }
+    const {
+      at: [x, n],
+      height,
+      eye: [e, h, v],
+    } = places[i]
+    const focus = new V(x, this.ground(x, n) + height * 0.45, -n)
+    const mul = innerWidth < 670 ? 1.68 : 1
+    this.glide(focus, focus.clone().add(new V(e, h, -v).multiplyScalar(mul)))
+  }
+  home() {
+    if (this.mode === 'Walk') this.walkAt(0)
+    else this.glide(this.focus, this.start)
+  }
+  orient() {
+    if (this.mode === 'Walk') {
+      this.yaw = this.pitch = 0
+      return
+    }
+    const t = this.controls.target.clone(),
+      v = this.cam.position.clone().sub(t)
+    this.glide(t, t.clone().add(new V(0, v.y, Math.hypot(v.x, v.z))))
+  }
+  zoom(mult: number) {
+    const p = this.controls.target
+    this.fly = undefined
+    this.cam.position.sub(p).multiplyScalar(mult).clampLength(6, 1100).add(p)
+  }
+  private drawMap() {
+    this.map.width = this.map.height = 1200
+    const c = this.map.getContext('2d')!
+    c.translate(600, 600)
+    c.fillStyle = '#eee3cb'
+    c.fillRect(-600, -600, 1200, 1200)
+    function draw(p: Point[], color: string, w = 0) {
+      c.beginPath()
+      p.forEach(([x, y]) => c.lineTo(x, -y))
+      if (w) {
+        c.strokeStyle = color
+        c.lineWidth = w
+        c.stroke()
+      } else {
+        c.fillStyle = color
+        c.fill()
+      }
+    }
+    for (const [p, k] of this.data.areas)
+      draw(p, k === 'water' ? '#71aaa8' : k === 'town' ? '#e0c8a5' : '#bec494')
+    for (const [p] of this.data.buildings) draw(p, '#b08a71')
+    for (const [p, w] of this.data.roads) draw(p, '#fffcf1', w + 1)
+  }
+  private overlay() {
+    const { cam } = this
+    const [x, n] = this.position
+    const forward = cam.getWorldDirection(new V())
+    const yaw = Math.atan2(forward.x, -forward.z)
+    if (this.compass) this.compass.style.transform = 'rotate(' + -yaw + 'rad)'
+    if (this.minimap) {
+      const c = this.minimap.getContext('2d')!
+      c.save()
+      c.translate(165, 110)
+      c.scale(1.55, 1.55)
+      c.drawImage(this.map, -600 - x, -600 + n)
+      c.rotate(yaw)
+      c.fillStyle = '#aa3d25aa'
+      c.beginPath()
+      c.moveTo(0, 0)
+      c.arc(0, 0, 38, -2.06, -1.08)
+      c.fill()
+      c.fillStyle = '#aa3d25'
+      c.strokeStyle = 'white'
+      c.lineWidth = 2
+      c.beginPath()
+      c.arc(0, 0, 6, 0, 7)
+      c.fill()
+      c.stroke()
+      c.restore()
+    }
+    const occupied: number[][] = []
+    this.pins.forEach((el, i) => {
+      const {
+        at: [a, b],
+        height,
+      } = places[i]
+      const v = new V(a, this.ground(a, b) + height, -b)
+      const d = v.distanceTo(cam.position)
+      v.project(cam)
+      const u = ((v.x + 1) * innerWidth) / 2,
+        y = ((1 - v.y) * innerHeight) / 2
+      const show =
+        this.markers &&
+        this.mode !== 'Satellite' &&
+        d > 10 &&
+        (this.mode !== 'Walk' || d < 60) &&
+        v.z < 1 &&
+        v.z > 0 &&
+        u > 62 &&
+        u < innerWidth - 66 &&
+        y > 148 &&
+        y < innerHeight - 28 &&
+        !occupied.some(
+          ([x, z]) => Math.abs(x - u) < 160 && Math.abs(z - y) < 58,
+        )
+      el.hidden = !show
+      if (show) {
+        occupied.push([u, y])
+        el.style.left = u + 'px'
+        el.style.top = y + 'px'
+      }
+    })
+  }
+  private frame = () => {
+    this.frameId = requestAnimationFrame(this.frame)
+    const now = performance.now(),
+      dt = Math.min((now - this.last) * 0.001, 0.1)
+    this.last = now
+    if (this.mode === 'Satellite' || document.hidden) return
+    this.elapsed += dt
+    const { cam, controls: ctrl, sun } = this
+    if (this.mode === 'Walk') this.move(dt)
+    else {
+      if (this.fly) {
+        const { start, from, eye, at, to } = this.fly
+        const t = clamp((now - start) / 1050, 0, 1),
+          s = t * t * (3 - 2 * t)
+        ctrl.target.lerpVectors(at, to, s)
+        cam.position.lerpVectors(from, eye, s)
+        cam.position.y +=
+          Math.sin(t * Math.PI) * Math.min(110, from.distanceTo(eye) * 0.35)
+        if (t === 1) this.fly = undefined
+      }
+      ctrl.autoRotate = this.spin && !this.fly
+      ctrl.target.x = clamp(ctrl.target.x, -495, 495)
+      ctrl.target.z = clamp(ctrl.target.z, -495, 495)
+      if (!this.fly) {
+        const h = this.ground(ctrl.target.x, -ctrl.target.z)
+        ctrl.target.y = clamp(ctrl.target.y, h + 0.3, h + 12)
+        if (Math.max(Math.abs(cam.position.x), Math.abs(cam.position.z)) < 600)
+          cam.position.y = Math.max(
+            cam.position.y,
+            this.ground(cam.position.x, -cam.position.z) + 1.5,
+          )
+      }
+      ctrl.update(dt)
+    }
+    const [a, n] = this.position
+    if (sun.target.position.distanceTo(new V(a, this.ground(a, n), -n)) > 32) {
+      sun.target.position.set(a, this.ground(a, n), -n)
+      this.light(this.hour, this.weather)
+    }
+    const fog = this.scene.fog as T.FogExp2
+    const distance =
+      this.mode === 'Walk' ? 0 : cam.position.distanceTo(ctrl.target)
+    fog.density =
+      (this.weather === 'Fog'
+        ? 0.012
+        : this.weather === 'Rain'
+          ? 0.006
+          : 0.0034) * Math.min(1, 104 / Math.max(1, distance))
+    this.updateLife(this.elapsed)
+    this.rain(cam, this.weather === 'Rain', dt)
+    this.renderer.render(this.scene, cam)
+    this.overlay()
+  }
+  dispose() {
+    cancelAnimationFrame(this.frameId)
+    this.events.abort()
+    this.controls.dispose()
+    this.scene.traverse((o) => {
+      if (o instanceof T.Mesh || o instanceof T.LineSegments) {
+        o.geometry.dispose()
+        o.material.map?.dispose()
+        o.material.dispose()
+        if (o instanceof T.InstancedMesh) o.dispose()
+      }
+    })
+    this.m.day.dispose()
+    this.m.night.dispose()
+    this.m.glow.dispose()
+    this.sun.shadow.dispose()
+    this.renderer.dispose()
+    this.renderer.domElement.remove()
+  }
+}

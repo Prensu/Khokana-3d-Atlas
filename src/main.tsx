@@ -1,0 +1,581 @@
+import { useEffect, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { TextureLoader } from 'three'
+import {
+  Box,
+  Footprints,
+  Layers,
+  Sun,
+  Moon,
+  CloudRain,
+  CloudFog,
+  ChevronDown,
+  Info,
+  Plus,
+  Minus,
+  LocateFixed,
+  MapPin,
+  MapPinOff,
+  RotateCw,
+  Route,
+  ArrowRight,
+  ArrowLeft,
+  X,
+  House,
+  Waves,
+  Wheat,
+  Droplets,
+  Landmark,
+  Download,
+  Mouse,
+  Move,
+  ChevronUp,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+  BookOpen,
+} from 'lucide-react'
+import {
+  places,
+  type Village,
+  type Mode,
+  type Weather,
+  type Point,
+} from './data'
+import { Atlas } from './engine'
+import { Satellite } from './Satellite'
+import './style.css'
+
+const modes = [Box, Footprints, Layers]
+const icons = [Landmark, Waves, House, Waves, Wheat, Droplets]
+const weatherIcons = { Clear: Sun, Rain: CloudRain, Fog: CloudFog }
+function clock(time: number) {
+  const n = Math.floor(time),
+    minutes = Math.floor((time - n) * 60)
+  return (
+    (n % 12 || 12) +
+    ':' +
+    String(minutes).padStart(2, '0') +
+    (time < 12 ? ' AM' : ' PM')
+  )
+}
+const routes = [
+  [0, 1, 2, 3, 4, 5],
+  [0, 2, 4],
+  [1, 3, 5],
+]
+function App() {
+  const host = useRef<HTMLDivElement>(null),
+    view = useRef<Atlas | null>(null)
+  const [data, setData] = useState<Village>(),
+    [error, setError] = useState('')
+  const [mode, setMode] = useState<Mode>('3D View'),
+    [menu, setMenu] = useState(''),
+    [spin, setSpin] = useState(false),
+    [pins, setPins] = useState(true)
+  const [time, setTime] = useState(15.5),
+    [play, setPlay] = useState(false),
+    [weather, setWeather] = useState<Weather>('Clear')
+  const [stop, setStop] = useState(-1),
+    [tour, setTour] = useState(0),
+    [focus, setFocus] = useState<Point>([0, 0])
+  const Icon =
+    weather === 'Clear' && (time < 6 || time >= 19)
+      ? Moon
+      : weatherIcons[weather]
+  const place = places[stop],
+    route = routes[tour],
+    idx = route.indexOf(stop)
+  const sat = mode === 'Satellite',
+    walking = mode === 'Walk'
+  useEffect(() => {
+    let closed = false
+    Promise.all([
+      fetch('/village.json').then((r) => r.json()),
+      fetch('/height.json').then((r) => r.json()),
+      new TextureLoader().loadAsync('/land.webp'),
+    ])
+      .then(([d, dem, tex]) => {
+        if (!closed) {
+          view.current = new Atlas(host.current!, d, dem, tex)
+          setData(d)
+        }
+      })
+      .catch((e) => {
+        console.error(e)
+        setError(
+          'The village could not load. Check the local map files and enable WebGL 2, then reload.',
+        )
+      })
+    return () => {
+      closed = true
+      view.current?.dispose()
+    }
+  }, [])
+  useEffect(() => {
+    if (play) {
+      const id = setInterval(() => setTime((t) => (t + 0.25) % 24), 850)
+      return () => clearInterval(id)
+    }
+  }, [play])
+  useEffect(() => view.current?.light(time, weather), [time, weather])
+  useEffect(() => {
+    if (view.current) {
+      view.current.markers = pins && !sat
+      view.current.spin = spin
+    }
+  }, [pins, spin, sat, data])
+  function switchMode(m: Mode) {
+    if (m === 'Satellite' && mode !== m)
+      setFocus(view.current?.position ?? [0, 0])
+    view.current?.setMode(m, stop < 0 ? undefined : stop)
+    setMode(m)
+    setMenu('')
+    setSpin(false)
+  }
+  function close() {
+    setStop(-1)
+    setMenu('')
+    if (!sat) view.current?.home()
+  }
+  function go(i: number, routeId = tour) {
+    setSpin(false)
+    setMenu('')
+    setTour(routeId)
+    setStop(i)
+    view.current?.go(i)
+  }
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (menu) setMenu('')
+        else if (mode !== '3D View') switchMode('3D View')
+        else close()
+      }
+    }
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  })
+  function toggle(m: string) {
+    setMenu(menu === m ? '' : m)
+  }
+  return (
+    <main>
+      <div
+        className="scene"
+        ref={host}
+        onPointerDown={() => {
+          setMenu('')
+          setSpin(false)
+        }}
+      />
+      <div className="pins" hidden={sat}>
+        {places.map((p, i) => {
+          const I = icons[i]
+          return (
+            <button
+              key={i}
+              className={
+                'pin ' + (i === stop || (!place && !i) ? 'active' : '')
+              }
+              onClick={() => go(i, 0)}
+            >
+              <I size={16} />
+              {p.name}
+              <i />
+            </button>
+          )
+        })}
+      </div>
+      {sat && data && <Satellite focus={focus} data={data} />}
+      <header>
+        <div className="paper brand">
+          <img src="/pagoda.svg" alt="" />
+          <div>
+            <h1>Khokana</h1>
+            <small>Lalitpur, Nepal</small>
+          </div>
+          <button
+            aria-label="About and controls"
+            onClick={() => toggle('about')}
+          >
+            <Info size={18} />
+          </button>
+        </div>
+        <nav className="paper" aria-label="View mode">
+          {(['3D View', 'Walk', 'Satellite'] as Mode[]).map((m, i) => {
+            const I = modes[i]
+            return (
+              <button
+                key={m}
+                aria-pressed={m === mode}
+                onClick={() => switchMode(m)}
+              >
+                <I />
+                {m}
+              </button>
+            )
+          })}
+        </nav>
+        {!sat && (
+          <div className="sky">
+            <button
+              className="paper climate"
+              aria-expanded={menu === 'sky'}
+              aria-label="Time and weather"
+              onClick={() => toggle('sky')}
+            >
+              <Icon className="sun" />
+              <span>{clock(time)}</span>
+              <b />
+              {weather}
+              <ChevronDown size={16} />
+            </button>
+            {menu === 'sky' && (
+              <section className="paper forecast">
+                <div className="row">
+                  <strong>Time of day</strong>
+                  <button
+                    className="small"
+                    aria-label={play ? 'Pause day cycle' : 'Play day cycle'}
+                    onClick={() => setPlay(!play)}
+                  >
+                    {play ? <Pause /> : <Play />}
+                    {clock(time)}
+                  </button>
+                </div>
+                <input
+                  aria-label="Hour"
+                  type="range"
+                  min="0"
+                  max="23.75"
+                  step=".25"
+                  value={time}
+                  onChange={(e) => {
+                    setPlay(false)
+                    setTime(+e.target.value)
+                  }}
+                />
+                <div className="row ticks">
+                  <span>12 AM</span>
+                  <span>Noon</span>
+                  <span>12 AM</span>
+                </div>
+                <strong>Weather</strong>
+                <div className="row options">
+                  {(Object.keys(weatherIcons) as Weather[]).map((k) => {
+                    const I = weatherIcons[k]
+                    return (
+                      <button
+                        key={k}
+                        onClick={() => setWeather(k)}
+                        aria-pressed={weather === k}
+                      >
+                        <I />
+                        {k}
+                      </button>
+                    )
+                  })}
+                </div>
+              </section>
+            )}
+          </div>
+        )}
+      </header>
+      <aside hidden={sat} className="rail">
+        <button
+          className="paper compass"
+          title="Face north"
+          aria-label="Face north"
+          onClick={() => view.current?.orient()}
+        >
+          <svg id="needle" viewBox="0 0 48 48">
+            <text
+              x="24"
+              y="11"
+              textAnchor="middle"
+              fill="#793421"
+              fontSize="10"
+              fontWeight="800"
+            >
+              N
+            </text>
+            <path d="M24 13L18 27H30Z" fill="#b74228" />
+            <path d="M24 41L18 27H30Z" fill="#4e473c" />
+          </svg>
+        </button>
+        {!walking && (
+          <div className="tools paper">
+            <button
+              title="Zoom in"
+              aria-label="Zoom in"
+              onClick={() => view.current?.zoom(0.78)}
+            >
+              <Plus />
+            </button>
+            <button
+              title="Zoom out"
+              aria-label="Zoom out"
+              onClick={() => view.current?.zoom(1.28)}
+            >
+              <Minus />
+            </button>
+          </div>
+        )}
+        <div className="tools paper">
+          <button
+            title="Reset view"
+            aria-label="Reset view"
+            onClick={() => {
+              setSpin(false)
+              close()
+            }}
+          >
+            <LocateFixed />
+          </button>
+          <button
+            title={pins ? 'Hide labels' : 'Show labels'}
+            aria-label={pins ? 'Hide labels' : 'Show labels'}
+            onClick={() => setPins(!pins)}
+          >
+            {pins ? <MapPin /> : <MapPinOff />}
+          </button>
+          {!walking && (
+            <button
+              title="Auto orbit"
+              aria-label="Auto orbit"
+              aria-pressed={spin}
+              onClick={() => setSpin(!spin)}
+            >
+              <RotateCw />
+            </button>
+          )}
+        </div>
+      </aside>
+      <div hidden={sat || walking} className="mini paper">
+        <canvas
+          width={330}
+          height={220}
+          id="mini"
+          aria-label="Local map and direction"
+        />
+        <span>N</span>
+      </div>
+      {!sat &&
+        (place ? (
+          <section className="paper story" aria-live="polite">
+            <div className="row">
+              <small>
+                <BookOpen />
+                {place.type}
+              </small>
+              <button className="bare" aria-label="Close tour" onClick={close}>
+                <X />
+              </button>
+            </div>
+            <h2>{place.name}</h2>
+            <p>{place.text}</p>
+            <div className="row">
+              <button
+                className="previous"
+                disabled={!idx}
+                onClick={() => go(route[idx - 1])}
+                aria-label="Previous stop"
+              >
+                <ArrowLeft />
+              </button>
+              <span>
+                {idx + 1} of {route.length}
+              </span>
+              <button
+                className="primary"
+                onClick={() =>
+                  idx < route.length - 1 ? go(route[idx + 1]) : close()
+                }
+              >
+                {idx === route.length - 1 ? 'Finish' : 'Next stop'}
+                <ArrowRight />
+              </button>
+            </div>
+          </section>
+        ) : (
+          !walking && (
+            <section className="paper tour">
+              <small>
+                <Route />
+                Guided tour
+              </small>
+              <h2>Khokana Heritage</h2>
+              <div className="start">
+                <button className="primary" onClick={() => go(0, 0)}>
+                  Start tour <ArrowRight />
+                </button>
+                <button
+                  className="more"
+                  aria-label="Tour routes and stops"
+                  onClick={() => toggle('routes')}
+                >
+                  6 stops <ChevronDown size={14} />
+                </button>
+              </div>
+              {menu === 'routes' && (
+                <div className="paper routes">
+                  <small>Choose a route</small>
+                  <button onClick={() => go(0, 1)}>
+                    Temple to oil fields <ArrowRight />
+                  </button>
+                  <button onClick={() => go(1, 2)}>
+                    Ponds and spouts <ArrowRight />
+                  </button>
+                  <hr />
+                  <small>Jump to a stop</small>
+                  {places.map((p, i) => (
+                    <button key={i} onClick={() => go(i, 0)}>
+                      <span>0{i + 1}</span>
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </section>
+          )
+        ))}
+      {!sat && (
+        <div className="hint">
+          {walking ? (
+            'W A S D to walk　·　Drag to look　·　Esc to exit'
+          ) : (
+            <>
+              <Mouse />
+              Drag to rotate <i /> Scroll to zoom <i />
+              <Move />
+              Right-drag to pan
+            </>
+          )}
+        </div>
+      )}
+      {walking && (
+        <div className="pad">
+          {[ChevronUp, ChevronLeft, ChevronDown, ChevronRight].map((I, i) => {
+            const key = ['KeyW', 'KeyA', 'KeyS', 'KeyD'][i]
+            return (
+              <button
+                key={i}
+                className="paper"
+                aria-label={['Forward', 'Left', 'Backward', 'Right'][i]}
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId)
+                  view.current?.keys.add(key)
+                }}
+                onLostPointerCapture={() => view.current?.keys.delete(key)}
+              >
+                <I />
+              </button>
+            )
+          })}
+        </div>
+      )}
+      <footer>
+        {sat && (
+          <>
+            Imagery © Esri, Maxar, Earthstar Geographics, GIS User Community
+            ·{' '}
+          </>
+        )}
+        <a
+          target="_blank"
+          rel="noreferrer"
+          href="https://www.openstreetmap.org/copyright"
+        >
+          © OpenStreetMap contributors
+        </a>
+      </footer>
+      {menu === 'about' && (
+        <div className="shade" onClick={() => setMenu('')}>
+          <article
+            role="dialog"
+            aria-label="About Khokana"
+            className="paper"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="row">
+              <small>Village atlas · Nepal</small>
+              <button
+                className="bare"
+                aria-label="Close information"
+                onClick={() => setMenu('')}
+              >
+                <X />
+              </button>
+            </div>
+            <h2>Khokana, Lalitpur</h2>
+            <p>
+              27.63578° N, 85.29810° E · 1 km²
+              <br />
+              {data?.buildings.length} buildings · {data?.roads.length} roads
+              and paths
+            </p>
+            <strong>Explore the map</strong>
+            <p>
+              Drag to orbit, scroll to zoom, or right-drag to pan. On touch
+              screens, pinch to zoom and drag with two fingers to pan. Pick a
+              label to visit a stop.
+            </p>
+            <p>
+              In Walk, use WASD or the on-screen arrows and drag to look around.
+              In Satellite, drag the divider to compare the footprint map with
+              live-loaded imagery.
+            </p>
+            <strong>About this reconstruction</strong>
+            <p>
+              OpenStreetMap supplies the footprints, roads and four landmarks.{' '}
+              {data?.buildings.filter((b) => b[2] === 'estimate').length}{' '}
+              building heights are estimated. Architecture, oil mill locations,
+              crop patterns, traffic and weather are illustrative. Smoothed
+              terrain uses{' '}
+              <a
+                href="https://registry.opendata.aws/terrain-tiles/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                AWS Terrain Tiles
+              </a>
+              . Global GMTED2010 and SRTM terrain data courtesy of the U.S.
+              Geological Survey.
+            </p>
+            <p>
+              <a
+                href="https://en.wikipedia.org/wiki/Khokana"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Historical context
+              </a>{' '}
+              ·{' '}
+              <a
+                href="https://commons.wikimedia.org/wiki/File:Khokana-Rudrayani-Tempel-06-2014-gje.jpg"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Temple reference
+              </a>
+            </p>
+            <a className="primary" href="/village.json" download="Khokana.json">
+              <Download />
+              Save OSM data · JSON
+            </a>
+          </article>
+        </div>
+      )}
+      {!data && (
+        <div className="loading">
+          <img src="/pagoda.svg" alt="" />
+          <h2>Khokana</h2>
+          <span>{error || 'Preparing village…'}</span>
+        </div>
+      )}
+    </main>
+  )
+}
+createRoot(document.getElementById('root')!).render(<App />)

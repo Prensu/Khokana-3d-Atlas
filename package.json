@@ -1,0 +1,32 @@
+{
+  "name": "khokana-atlas",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "data": "python3 scripts/prepare.py",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "python3 -m unittest discover tests && node tests/smoke.mjs",
+    "pretest": "npm run build",
+    "standalone": "npm run build && python3 scripts/standalone.py"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.180.0",
+    "playwright": "1.56",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8"
+  }
+}

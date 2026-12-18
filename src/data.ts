@@ -1,0 +1,142 @@
+export type Point = [number, number] // metres east, north, matching the upload
+export interface Village {
+  name: string
+  lat: number
+  lon: number
+  size: number
+  buildings: [Point[], number, string, string, number][]
+  roads: [Point[], number][]
+  areas: [Point[], string][]
+  stops: [number, number, number, string, string, number][]
+}
+export interface DEM {
+  x: number
+  y: number
+  spacing: number
+  rows: number[][]
+}
+export type Mode = '3D View' | 'Walk' | 'Satellite'
+export type Weather = 'Clear' | 'Rain' | 'Fog'
+export type Place = {
+  name: string
+  type: string
+  at: Point
+  height: number
+  eye: [number, number, number]
+  walk: Point
+  text: string
+}
+export const places: Place[] = [
+  {
+    name: 'Rudrayani Temple',
+    type: 'Chwe Lachi',
+    at: [-0.17, 0.19],
+    height: 17,
+    eye: [22, 15, 26],
+    walk: [13, 5.5],
+    text: 'Look up at the inclined timber lattice beneath the first roof. This three-tiered shrine to Khokana’s guardian goddess anchors Chwe Lachi square. During the annual jatra, worship moves out into the streets.',
+  },
+  {
+    name: 'Dey Pukhu',
+    type: 'Sacred water',
+    at: [18.7, 28.9],
+    height: 0.4,
+    eye: [15, 27, 15],
+    walk: [10, 21],
+    text: 'This rectangular pond beside the temple was once fed by a rajkulo, a traditional water channel. Its water level changes with the seasons. The pond and the square share a role in the Rudrayani festivities.',
+  },
+  {
+    name: 'Mustard oil mill',
+    type: 'Illustrative workshop',
+    at: [16.2, -10.7],
+    height: 4.2,
+    eye: [4, 1.35, 9.4],
+    walk: [18, -5],
+    text: 'Under the timber shelter, look for the long press beam and the vessels below it. Khokana’s millers traditionally roasted and crushed mustard seed before pressing out the oil. This workshop illustrates the craft at an assumed location.',
+  },
+  {
+    name: 'Khaa Pukhu',
+    type: 'Eastern approach',
+    at: [241, 50],
+    height: 0.5,
+    eye: [32, 30, 37],
+    walk: [221, 53],
+    text: 'The pond marks the approach from the east. Look west along the road towards the older settlement. Open spaces around water, shrines and lanes help define the pattern of a Newar town.',
+  },
+  {
+    name: 'Mustard fields',
+    type: 'Agricultural landscape',
+    at: [362, -225],
+    height: 1,
+    eye: [28, 15, -24],
+    walk: [361, -240],
+    text: 'Mustard flowers turn parts of the valley yellow in the cool season. Khokana’s oil-making tradition links these fields with the presses in town. The farmland outline is mapped here. Individual crops and plot divisions are illustrative.',
+  },
+  {
+    name: 'Tarpa Pukhu Hiti',
+    type: 'Stone water spout',
+    at: [-433.43, 80.79],
+    height: 2,
+    eye: [5, 5, -10],
+    walk: [-430, 75],
+    text: 'A hiti is a public water spout, often reached by descending stone steps. Across the Kathmandu Valley these places supplied water and gave neighbours a place to meet. This model marks the mapped spout with an illustrative stone basin.',
+  },
+]
+export function random(seed: number) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+}
+export function inside(x: number, y: number, p: Point[]) {
+  let hit = false
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [a, b] = p[i],
+      [c, d] = p[j]
+    if (b > y != d > y && x < ((c - a) * (y - b)) / (d - b) + a) hit = !hit
+  }
+  return hit
+}
+export function center(p: Point[]): Point {
+  return p.reduce<Point>(
+    (v, q) => [v[0] + q[0] / p.length, v[1] + q[1] / p.length],
+    [0, 0],
+  )
+}
+export function terrain(d: DEM, data: Village) {
+  function sample(x: number, n: number) {
+    const u = d.x + x / d.spacing,
+      v = d.y - n / d.spacing,
+      i = Math.floor(u),
+      j = Math.floor(v)
+    const a = u - i,
+      b = v - j
+    return (
+      (1 - b) * (d.rows[j][i] * (1 - a) + d.rows[j][i + 1] * a) +
+      b * (d.rows[j + 1][i] * (1 - a) + d.rows[j + 1][i + 1] * a)
+    )
+  }
+  const base = sample(0, 0)
+  const ponds = data.areas
+    .filter(([p, k]) => k === 'water' && p.length < 15)
+    .map(([p]) => [
+      ...center(p),
+      Math.max(
+        ...p.map(([x, n]) => Math.hypot(x - center(p)[0], n - center(p)[1])),
+      ) + 5,
+    ])
+  function land(x: number, n: number) {
+    const t = Math.min(1, Math.max(0, (Math.hypot(x * 0.78, n) - 85) / 160))
+    return (sample(x, n) - base) * t * t * (3 - 2 * t)
+  }
+  return (x: number, n: number) => {
+    for (const [a, b, r] of ponds) {
+      const delta = Math.hypot(x - a, n - b) - r
+      if (delta < 18) {
+        const t = Math.max(0, delta / 18)
+        return land(a, b) * (1 - t) + land(x, n) * t
+      }
+    }
+    return land(x, n)
+  }
+}
