@@ -103,6 +103,23 @@ try {
   await click('Ponds and spouts')
   assert.match(await page.locator('.story').textContent(), /1 of 3/)
   await click('Close tour')
+  for (const [title, id] of [
+    ['Timber gallery', 'pavilion'],
+    ['Across the square', 'square'],
+    ['Brick shelter', 'shelter'],
+  ]) {
+    await click('Tour routes and stops')
+    await click(title)
+    assert.equal(new URL(page.url()).searchParams.get('view'), id)
+    await button('Show labels').waitFor()
+    await shot(id)
+  }
+  await click('Walk')
+  await check('Walk')
+  await click('3D View')
+  await click('Reset view')
+  assert.equal(new URL(page.url()).searchParams.has('view'), false)
+  await button('Hide labels').waitFor()
   await click('About and controls')
   await page.getByRole('dialog').waitFor()
   await page.keyboard.press('Escape')

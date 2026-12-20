@@ -270,21 +270,23 @@ export function heritage(b: Builder) {
     for (const h of [0.16, 2.2, 2.5]) b.drum(p(0, h, 0), 0.35, 0.17, gold)
     b.orb(p(0, 2.71, 0), 0.15, 0.24, 0.15, gold)
   }
-  const flags = (p: XYZ, q: XYZ) => {
+  const flags = (p: XYZ, q: XYZ, square = false) => {
     const at = (t: number): XYZ => [
       p[0] * (1 - t) + q[0] * t,
-      p[1] * (1 - t) + q[1] * t - 1.3 * Math.sin(t * Math.PI),
+      p[1] * (1 - t) + q[1] * t - (square ? 0.52 : 1.3) * Math.sin(t * Math.PI),
       p[2] * (1 - t) + q[2] * t,
     ]
     for (let i = 0; i < 32; i++) {
       const v = at(i / 32),
         w = at((i + 1) / 32),
         mid = at((i + 0.5) / 32)
-      mid[1] -= 0.53
+      mid[1] -= square ? 0.29 : 0.53
       b.beam(v, w, 0.024, wood)
       b.quad(
         'plain',
-        [0xc0341b, 0xfbae25, 0xffe7ac, 0xce3d22, 0x427983][i % 5],
+        (square
+          ? [0x28aab0, 0xf8f5de, 0x3a8486, 0xe9eee2, 0xb83525]
+          : [0xc0341b, 0xfbae25, 0xffe7ac, 0xce3d22, 0x427983])[i % 5],
         v,
         w,
         mid,
@@ -292,8 +294,8 @@ export function heritage(b: Builder) {
       )
     }
   }
-  flags([-13, 6, -9], [1, 6.5, -21])
-  flags([1, 6.5, -21], [23, 7.4, -10])
+  flags([-7, 5.52, -15.3], [1.7, 3.3, -15.8], true)
+  flags([1.7, 3.3, -15.8], [23, 7.4, -10], true)
   flags([-10, 6, 2], [-4, 7, 14])
   mill(b, [16.2, -10.7], 0.44)
   mill(b, [-25, -8], 0.48)

@@ -1,3 +1,4 @@
+import { squareBuilding } from './square'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { Builder, buildings, V } from './mesh'
@@ -17,6 +18,27 @@ import {
 } from './data'
 
 const clamp = T.MathUtils.clamp
+export const squareViews = [
+  {
+    id: 'pavilion',
+    title: 'Timber gallery',
+    eye: [-12.3, 3.15, -10.55],
+    target: [-11.7, 3.12, -19.5],
+  },
+  {
+    id: 'square',
+    title: 'Across the square',
+    eye: [-7.95, 4.15, -7.1],
+    target: [-6.8, 2.95, -18.3],
+  },
+  {
+    id: 'shelter',
+    title: 'Brick shelter',
+    eye: [11.6, 2.87, -18.4],
+    target: [2.35, 2.12, -18.5],
+  },
+] as const
+type SquareView = (typeof squareViews)[number]
 export class Atlas {
   mode: Mode = '3D View'
   hour = 15.5
@@ -134,7 +156,7 @@ export class Atlas {
     scene.add(sun, sun.target, fill, this.lamp)
     const b = new Builder(scene, this.m, this.ground)
     landscape(b, data, land)
-    buildings(b, data)
+    buildings(b, data, squareBuilding)
     heritage(b)
     mustard(b)
     this.updateLife = traffic(scene, data, this.ground)
@@ -202,10 +224,37 @@ export class Atlas {
     this.resize()
     this.frame()
   }
+  private square?: SquareView
+  private projection() {
+    const { cam, controls } = this
+    const street = this.mode === '3D View' && this.square
+    controls.maxPolarAngle = street ? 1.62 : 1.42
+    const width =
+      this.square?.id === 'square'
+        ? 1.12
+        : this.square?.id === 'pavilion'
+          ? 1.08
+          : 0.77
+    cam.fov =
+      this.mode === 'Walk'
+        ? 69
+        : street
+          ? clamp((2 * Math.atan(width / cam.aspect) * 180) / Math.PI, 42, 100)
+          : 42
+    cam.updateProjectionMatrix()
+  }
+  showSquare(view: SquareView) {
+    this.square = view
+    this.fly = undefined
+    this.controls.target.fromArray(view.target)
+    this.cam.position.fromArray(view.eye)
+    this.projection()
+    this.controls.update()
+  }
   resize = () => {
     const { cam, renderer } = this
     cam.aspect = innerWidth / innerHeight
-    cam.updateProjectionMatrix()
+    this.projection()
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65))
     renderer.setSize(innerWidth, innerHeight)
   }
@@ -276,8 +325,7 @@ export class Atlas {
     }
     this.fly = undefined
     this.mode = m
-    this.cam.fov = m === 'Walk' ? 69 : 42
-    this.cam.updateProjectionMatrix()
+    this.projection()
     this.controls.enabled = m === '3D View'
     this.keys.clear()
     if (m === 'Walk') this.walkAt(stop)
@@ -292,7 +340,15 @@ export class Atlas {
     const dest = places[i ?? 0]
     let [x, n] = dest.walk
     let [a, c] = dest.at
-    if (i === undefined && Math.hypot(this.anchor.x, this.anchor.z) > 35) {
+    if (i === undefined && this.square) {
+      x = this.eye.x
+      n = -this.eye.z
+      a = this.anchor.x
+      c = -this.anchor.z
+    } else if (
+      i === undefined &&
+      Math.hypot(this.anchor.x, this.anchor.z) > 35
+    ) {
       a = this.anchor.x
       c = -this.anchor.z
       x = a
@@ -312,7 +368,12 @@ export class Atlas {
     }
     this.cam.position.set(x, this.ground(x, n) + 1.72, -n)
     this.yaw = Math.hypot(x - a, n - c) < 0.1 ? 0 : Math.atan2(x - a, c - n)
-    this.pitch = i === undefined || i === 0 ? 0.39 : 0
+    this.pitch =
+      i === undefined && this.square
+        ? 0.1
+        : i === undefined || i === 0
+          ? 0.39
+          : 0
   }
   private move(dt: number) {
     const key = (k: string) => Number(this.keys.has(k)),
@@ -335,6 +396,8 @@ export class Atlas {
     cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ')
   }
   private glide(to: T.Vector3, eye: T.Vector3) {
+    this.square = undefined
+    this.projection()
     this.fly = {
       to,
       eye,

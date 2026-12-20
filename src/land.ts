@@ -223,7 +223,6 @@ export function landscape(b: Builder, data: Village, land: T.Texture) {
     }
   }
   for (const [x, y, h] of [
-    [7, 11, 5.4],
     [16, 9, 5.8],
     [5, -6, 4.1],
     [-8, -3, 4],
@@ -231,11 +230,9 @@ export function landscape(b: Builder, data: Village, land: T.Texture) {
     [30, 12, 7.6],
     [23, -14, 8.5],
     [20, 19, 6.2],
-    [-4, 14, 7],
     [12, 15, 6],
     [27, 22, 7],
     [29, 32, 5],
-    [3, 16, 4.5],
     [-17, -19, 6],
     [30, -12, 7],
     [-24, 11, 6],

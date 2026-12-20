@@ -132,7 +132,11 @@ export class Builder {
     this.batches.clear()
   }
 }
-export function buildings(b: Builder, data: Village) {
+export function buildings(
+  b: Builder,
+  data: Village,
+  custom: (b: Builder, house: Village['buildings'][number]) => boolean,
+) {
   const rnd = random(12)
   // Separate neighbourhoods so the GPU can skip blocks outside the frustum.
   const groups = new Map<string, Village['buildings']>()
@@ -144,7 +148,9 @@ export function buildings(b: Builder, data: Village) {
     groups.get(key)!.push(house)
   }
   for (const houses of groups.values()) {
-    for (const [p, h, , roof, id] of houses) {
+    for (const house of houses) {
+      if (custom(b, house)) continue
+      const [p, h, , roof, id] = house
       const [x, n] = center(p),
         base = b.ground(x, n),
         top = base + h

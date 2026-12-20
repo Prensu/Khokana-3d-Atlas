@@ -43,7 +43,7 @@ import {
   type Weather,
   type Point,
 } from './data'
-import { Atlas } from './engine'
+import { Atlas, squareViews } from './engine'
 import { Satellite } from './Satellite'
 import './style.css'
 
@@ -73,7 +73,13 @@ function App() {
   const [mode, setMode] = useState<Mode>('3D View'),
     [menu, setMenu] = useState(''),
     [spin, setSpin] = useState(false),
-    [pins, setPins] = useState(true)
+    [pins, setPins] = useState(true),
+    [squareLabels, setSquareLabels] = useState(false),
+    [square, setSquare] = useState(() =>
+      squareViews.find(
+        (v) => v.id === new URLSearchParams(location.search).get('view'),
+      ),
+    )
   const [time, setTime] = useState(15.5),
     [play, setPlay] = useState(false),
     [weather, setWeather] = useState<Weather>('Clear')
@@ -87,6 +93,7 @@ function App() {
   const place = places[stop],
     route = routes[tour],
     idx = route.indexOf(stop)
+  const labels = square ? squareLabels : pins
   const sat = mode === 'Satellite',
     walking = mode === 'Walk'
   useEffect(() => {
@@ -99,6 +106,7 @@ function App() {
       .then(([d, dem, tex]) => {
         if (!closed) {
           view.current = new Atlas(host.current!, d, dem, tex)
+          if (square) view.current.showSquare(square)
           setData(d)
         }
       })
@@ -122,10 +130,10 @@ function App() {
   useEffect(() => view.current?.light(time, weather), [time, weather])
   useEffect(() => {
     if (view.current) {
-      view.current.markers = pins && !sat
+      view.current.markers = labels && !sat
       view.current.spin = spin
     }
-  }, [pins, spin, sat, data])
+  }, [labels, spin, sat, data])
   function switchMode(m: Mode) {
     if (m === 'Satellite' && mode !== m)
       setFocus(view.current?.position ?? [0, 0])
@@ -134,7 +142,20 @@ function App() {
     setMenu('')
     setSpin(false)
   }
+  function selectSquare(next?: (typeof squareViews)[number]) {
+    if (!next && !square) return
+    setSquare(next)
+    const url = new URL(location.href)
+    if (next) {
+      setMenu('')
+      setSpin(false)
+      view.current?.showSquare(next)
+      url.searchParams.set('view', next.id)
+    } else url.searchParams.delete('view')
+    history.replaceState(null, '', url)
+  }
   function close() {
+    selectSquare()
     setStop(-1)
     setMenu('')
     if (!sat) view.current?.home()
@@ -142,6 +163,7 @@ function App() {
   function go(i: number, routeId = tour) {
     setSpin(false)
     setMenu('')
+    selectSquare()
     setTour(routeId)
     setStop(i)
     view.current?.go(i)
@@ -335,11 +357,13 @@ function App() {
             <LocateFixed />
           </button>
           <button
-            title={pins ? 'Hide labels' : 'Show labels'}
-            aria-label={pins ? 'Hide labels' : 'Show labels'}
-            onClick={() => setPins(!pins)}
+            title={labels ? 'Hide labels' : 'Show labels'}
+            aria-label={labels ? 'Hide labels' : 'Show labels'}
+            onClick={() =>
+              square ? setSquareLabels(!squareLabels) : setPins(!pins)
+            }
           >
-            {pins ? <MapPin /> : <MapPinOff />}
+            {labels ? <MapPin /> : <MapPinOff />}
           </button>
           {!walking && (
             <button
@@ -428,6 +452,13 @@ function App() {
                   <button onClick={() => go(1, 2)}>
                     Ponds and spouts <ArrowRight />
                   </button>
+                  <hr />
+                  <small>Chwe Lachi views</small>
+                  {squareViews.map((v) => (
+                    <button key={v.id} onClick={() => selectSquare(v)}>
+                      {v.title} <ArrowRight />
+                    </button>
+                  ))}
                   <hr />
                   <small>Jump to a stop</small>
                   {places.map((p, i) => (
