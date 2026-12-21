@@ -1,3 +1,4 @@
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { TextureLoader } from 'three'
@@ -106,10 +107,14 @@ function App() {
       new TextureLoader().loadAsync(
         innerWidth < 760 ? '/chwe-small.webp' : '/chwe.webp',
       ),
+      new GLTFLoader().loadAsync('/residents.glb').catch((e) => {
+        console.warn('Residents unavailable', e)
+        return undefined
+      }),
     ])
-      .then(([d, dem, tex, paving]) => {
+      .then(([d, dem, tex, paving, people]) => {
         if (!closed) {
-          view.current = new Atlas(host.current!, d, dem, tex, paving)
+          view.current = new Atlas(host.current!, d, dem, tex, paving, people)
           if (square) view.current.showSquare(square)
           setData(d)
         }
