@@ -20,6 +20,12 @@ Visit [the local atlas](http://127.0.0.1:4198/Khokana-Atlas.html) in recent Chro
 
 If you downloaded only **Khokana-Atlas.html**, run the same server command from the directory containing that file. The 3D scene and tours work without internet access. Satellite comparison requests Esri imagery over the internet. The viewer also contains links to external sources.
 
+## Around Rudrayanee Temple
+
+[Thalachhi Marg](https://www.khokana.live/?view=lane) · [Pond junction](https://www.khokana.live/?view=corner) · [Dey Pukhu bank](https://www.khokana.live/?view=pond) · [Before and after](docs/streets.md)
+
+The street views are interpretive. The project uses the supplied OSM footprints, original geometry and procedural textures. No Google photographs, tiles or extracted textures are distributed.
+
 ## Controls
 
 | Tool | How to use it |
@@ -82,7 +88,7 @@ The Python build extracts the JSON embedded in the supplied [Khokana.html](sourc
 | Rudrayani Temple | The shrine is centred on OSM node 4344434602. The three tiers, projected latticework, roof profile, struts and metal finial were modelled with a 2014 photograph as a visual guide. Exact dimensions, decoration and current condition require a field survey. |
 | Gallery and shelter | The timber gallery uses the site of way 359250126. Two open brick shelters face the lane, one at the former workshop exhibit and one in front of Dey Pukhu. Their placement and the chaitya details interpret local feedback and the supplied street views. Walk uses the modelled extents. The OSM comparison layer remains unchanged. |
 | Mills and agriculture | One timber press exhibit west of the square illustrates mustard oil production. Its location is inferred. The field stop lies in a mapped farmland polygon. Crop colours, planting patterns and property boundaries outside mapped plots are illustrative. |
-| Terrain | The included Terrarium tile supplies elevation at approximately 34 m spacing. Heights are interpolated, relative to the centre and levelled near the main square and ponds. The distant skyline is artistic. |
+| Terrain | The included Terrarium tile supplies elevation at approximately 34 m spacing. Heights are interpolated, relative to the centre and levelled near the main square and ponds. The approaches to the square have an estimated shallow grade that blends into the DEM. The distant skyline is artistic. |
 | Activity | Vehicles and walkers follow OSM polylines with simulated speeds. Actors can overlap at junctions. Walk blocks buildings, ponds and the temple core, with no indoor navigation. Time, lighting and weather are simulated. |
 | Satellite | The divider compares OSM plan geometry with imagery, with no 3D perspective on either side. Imagery acquisition dates may vary and positional discrepancies can occur. The imagery is fetched on demand and excluded from the archive. |
 
@@ -90,6 +96,9 @@ The Python build extracts the JSON embedded in the supplied [Khokana.html](sourc
 
 ## Project layout
 
+- [Street façades](src/frontages.ts) assigns estimated floor counts, materials and frontage edges to local way IDs. The edge indices refer to the current ring order. Check these after a fresh OSM import.
+- [Paving generator](scripts/paving.py) draws the 72 m central surface, with road wear, apron stones and contact shade. Run `python3 scripts/paving.py` after changing street geometry or building placement. The two WebP textures are checked in. Adjust the shelter and shrine masks with changes to [the layout](src/layout.ts).
+- [Tree geometry](src/trees.ts) batches two variants and three detail levels. Narrow screens use the smaller apron texture, shorter detail ranges, a smaller shadow map and a lower pixel ratio under load.
 - [Python preprocessing](scripts/prepare.py) extracts local metre coordinates, decodes terrain and draws the seeded ground texture. The local convention is east and north. Three.js uses east for X, height for Y and south for Z.
 - [React interface](src/main.tsx) contains controls and routes. [Tour data](src/data.ts) contains interpretive text, viewpoints and terrain sampling.
 - [Scene engine](src/engine.ts) manages lighting, cameras, walking and map labels.

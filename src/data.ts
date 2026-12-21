@@ -131,6 +131,15 @@ export function terrain(d: DEM, data: Village) {
     return (sample(x, n) - base) * t * t * (3 - 2 * t)
   }
   return (x: number, n: number) => {
+    // Keep temple, shelters and pond level. Gentle approach slopes are
+    // inferred because the DEM cannot resolve these lanes. Blend out by 70 m.
+    const reach = Math.hypot(x, n)
+    if (reach < 70) {
+      const down =
+        Math.max(0, x - 17 - n * 0.35) * Math.max(0, Math.min(1, (16 - n) / 9))
+      const grade = 0.015 * Math.max(0, -x - 10) - 0.014 * down
+      return grade * Math.min(1, (70 - reach) / 27)
+    }
     for (const [a, b, r] of ponds) {
       const delta = Math.hypot(x - a, n - b) - r
       if (delta < 18) {
@@ -140,4 +149,35 @@ export function terrain(d: DEM, data: Village) {
     }
     return land(x, n)
   }
+}
+
+// Round bends on the approaches, preserving the mapped endpoints at the
+// junction. Only the render/traffic polyline changes, never the OSM layer.
+export function streetLine(line: Point[]): Point[] {
+  const path: Point[] = []
+  for (let i = 0; i < line.length; i++) {
+    const p = line[i]
+    if (i === 0 || i === line.length - 1 || Math.hypot(...p) > 36) {
+      path.push(p)
+      continue
+    }
+    const tangent = ([x, n]: Point): Point => {
+      const f = Math.min(
+        0.35,
+        3.2 / Math.max(0.01, Math.hypot(x - p[0], n - p[1])),
+      )
+      return [p[0] + (x - p[0]) * f, p[1] + (n - p[1]) * f]
+    }
+    const [a, b] = tangent(line[i - 1]),
+      [x, n] = tangent(line[i + 1])
+    for (let k = 0; k <= 8; k++) {
+      const t = k / 8,
+        u = 1 - t
+      path.push([
+        u * u * a + 2 * u * t * p[0] + t * t * x,
+        u * u * b + 2 * u * t * p[1] + t * t * n,
+      ])
+    }
+  }
+  return path
 }

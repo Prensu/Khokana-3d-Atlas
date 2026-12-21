@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { random, type Village } from './data'
+import { streetLine, random, type Village } from './data'
 import type { Ground } from './mesh'
 
 export function traffic(scene: T.Scene, data: Village, ground: Ground) {
@@ -14,11 +14,16 @@ export function traffic(scene: T.Scene, data: Village, ground: Ground) {
     bodies.material,
     320,
   )
-  scene.add(bodies, wheels)
+  const figures = new T.InstancedMesh(
+    new T.SphereGeometry(0.5, 8, 6),
+    bodies.material,
+    3200,
+  )
+  scene.add(bodies, wheels, figures)
   const routes = data.roads
     .filter(([, w]) => w >= 4)
     .map(([p, width]) => {
-      const path = p.map(([x, n]) => new T.Vector3(x, 0, -n))
+      const path = streetLine(p).map(([x, n]) => new T.Vector3(x, 0, -n))
       const lengths = [0]
       for (let i = 1; i < path.length; i++)
         lengths.push(lengths[i - 1] + path[i].distanceTo(path[i - 1]))
@@ -42,7 +47,7 @@ export function traffic(scene: T.Scene, data: Village, ground: Ground) {
   const dir = new T.Vector3(),
     p = new T.Vector3()
   return (t: number) => {
-    bodies.count = wheels.count = 0
+    bodies.count = wheels.count = figures.count = 0
     for (const actor of agents) {
       const {
         route: { path, lengths, len, width },
@@ -67,7 +72,8 @@ export function traffic(scene: T.Scene, data: Village, ground: Ground) {
         kind === 'walk' ? width / 2 - side : kind === 'bike' ? 0.92 : 0.78
       p.x += lane * dir.z
       p.z -= lane * dir.x
-      p.y = ground(p.x, -p.z) + 0.1
+      const local = Math.max(Math.abs(p.x), Math.abs(p.z)) < 32
+      p.y = ground(p.x, -p.z) + (local ? 0.039 : 0.082)
       const angle = Math.atan2(dir.x, dir.z)
       const part = (
         x: number,
@@ -80,7 +86,11 @@ export function traffic(scene: T.Scene, data: Village, ground: Ground) {
         tilt = 0,
         wheel = false,
       ) => {
-        const mesh = wheel ? wheels : bodies
+        const mesh = wheel
+          ? wheels
+          : local && (kind === 'walk' || (kind === 'bike' && y > 1))
+            ? figures
+            : bodies
         dummy.position.set(
           p.x + x * dir.z + z * dir.x,
           p.y + y,
@@ -97,12 +107,12 @@ export function traffic(scene: T.Scene, data: Village, ground: Ground) {
         skin = 0xb6774f
       part(
         0,
-        0.03,
+        0.009,
         0,
         kind === 'car' ? 1.55 : 0.46,
-        0.028,
+        0.014,
         kind === 'car' ? 3.2 : kind === 'bike' ? 1.54 : 0.56,
-        0x857464,
+        0x735e52,
       )
       if (kind === 'car') {
         part(0, 0.61, 0, 1.65, 0.66, 3.54, color)
@@ -130,6 +140,80 @@ export function traffic(scene: T.Scene, data: Village, ground: Ground) {
         }
       } else {
         const phase = Math.sin(t * rate * 6 + offset)
+        if (local) {
+          const bob = 0.036 * phase * phase
+          part(0, 1.13 - bob, 0.015, 0.465, 0.72, 0.32, color, 0.065)
+          part(0, 0.925 - bob, 0, 0.37, 0.32, 0.29, glass)
+          part(0, 1.48 - bob, 0.03, 0.16, 0.25, 0.17, skin)
+          part(0, 1.625 - bob, 0.046, 0.228, 0.292, 0.245, skin)
+          part(0, 1.706 - bob, 0.014, 0.245, 0.18, 0.254, black)
+          for (const k of [-1, 1]) {
+            const stride = phase * k,
+              x = k * 0.098
+            const footHeight =
+              0.073 + Math.max(0, Math.cos(t * rate * 6 + offset) * k) * 0.081
+            const knee = 0.15 * stride + 0.053
+            part(
+              x,
+              0.706 - bob,
+              knee / 2,
+              0.186,
+              0.545,
+              0.205,
+              glass,
+              -knee * 2.2,
+            )
+            part(
+              x,
+              (0.5 + footHeight - bob) / 2,
+              (knee + 0.3 * stride) / 2,
+              0.145,
+              0.5,
+              0.156,
+              glass,
+              (knee - 0.3 * stride) * 2.3,
+            )
+            part(
+              x,
+              footHeight,
+              0.3 * stride + 0.061,
+              0.144,
+              0.137,
+              0.281,
+              black,
+            )
+            part(
+              0.225 * k,
+              1.24 - bob,
+              -0.088 * stride,
+              0.143,
+              0.43,
+              0.167,
+              color,
+              0.47 * stride,
+            )
+            part(
+              0.233 * k,
+              0.953 - bob,
+              -0.22 * stride + 0.056,
+              0.112,
+              0.34,
+              0.126,
+              color,
+              0.36 * stride - 0.27,
+            )
+            part(
+              0.233 * k,
+              0.812 - bob,
+              -0.28 * stride + 0.102,
+              0.095,
+              0.15,
+              0.102,
+              skin,
+            )
+          }
+          continue
+        }
         part(0, 1.1, 0, 0.43, 0.67, 0.28, color)
         part(0, 1.59, 0.04, 0.29, 0.33, 0.29, skin)
         part(0, 1.76, 0.01, 0.32, 0.13, 0.31, black)
@@ -157,7 +241,7 @@ export function traffic(scene: T.Scene, data: Village, ground: Ground) {
         }
       }
     }
-    for (const m of [bodies, wheels]) {
+    for (const m of [bodies, wheels, figures]) {
       m.frustumCulled = false
       m.instanceMatrix.needsUpdate = true
       if (m.instanceColor) m.instanceColor.needsUpdate = true

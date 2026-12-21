@@ -1,3 +1,4 @@
+import { streetFurniture } from './streets'
 import { roadsideShelters } from './square'
 import { millSite, shrineSite } from './layout'
 import { Builder, local, wood, mahogany, gold, type XYZ } from './mesh'
@@ -253,6 +254,7 @@ export function heritage(b: Builder) {
     b.prop(at(0, 15.28 + i * 0.11, 0), 1.2 - i * 0.2, 0.1, 0.98, red, a)
   chaitya(b)
   roadsideShelters(b)
+  streetFurniture(b)
   for (const v of [-1, 1]) {
     const p = local(-5.4 * v, 0, -4.4, a)
     b.drum(p(0, 1.31, 0), 0.085, 2.55, bronze)
