@@ -103,10 +103,13 @@ function App() {
       fetch('/village.json').then((r) => r.json()),
       fetch('/height.json').then((r) => r.json()),
       new TextureLoader().loadAsync('/land.webp'),
+      new TextureLoader().loadAsync(
+        innerWidth < 760 ? '/chwe-small.webp' : '/chwe.webp',
+      ),
     ])
-      .then(([d, dem, tex]) => {
+      .then(([d, dem, tex, paving]) => {
         if (!closed) {
-          view.current = new Atlas(host.current!, d, dem, tex)
+          view.current = new Atlas(host.current!, d, dem, tex, paving)
           if (square) view.current.showSquare(square)
           setData(d)
         }

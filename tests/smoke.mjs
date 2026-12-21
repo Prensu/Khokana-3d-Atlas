@@ -108,6 +108,9 @@ try {
   assert.match(await page.locator('.story').textContent(), /1 of 3/)
   await click('Close tour')
   for (const [title, id] of [
+    ['Thalachhi Marg', 'lane'],
+    ['Pond junction', 'corner'],
+    ['Dey Pukhu bank', 'pond'],
     ['Timber gallery', 'pavilion'],
     ['Across the square', 'square'],
     ['Brick shelter', 'shelter'],

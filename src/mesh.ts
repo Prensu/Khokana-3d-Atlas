@@ -1,3 +1,4 @@
+import { elevations, frontage } from './frontages'
 import * as T from 'three'
 import type { Palette } from './materials'
 import { center, random, type Village } from './data'
@@ -150,14 +151,17 @@ export function buildings(
   for (const houses of groups.values()) {
     for (const house of houses) {
       if (custom(b, house)) continue
-      const [p, h, , roof, id] = house
+      const [p, estimate, source, taggedRoof, id] = house
+      const style = source === 'estimate' ? elevations[id] : undefined
+      const h = style ? style.levels * style.storey : estimate
+      const roof = taggedRoof || style?.roof
       const [x, n] = center(p),
         base = b.ground(x, n),
         top = base + h
       let angle = 0,
         max = 0,
         area = 0
-      const detail = Math.hypot(x, n) < 140
+      const detail = Math.hypot(x, n) < (innerWidth < 760 ? 78 : 140)
       const floors = Math.max(1, Math.round(h / 3.1)),
         tint = [0xfbe2d0, 0xeba785, 0xfff6dc, 0xdac5ac, 0xf3c2a1, 0xf1ddcc][
           id % 6
@@ -174,6 +178,10 @@ export function buildings(
           angle = Math.atan2(dn, dx)
         }
         if (l < 0.03) continue
+        if (style) {
+          frontage(b, style, j, id, [a, y], [c, f], [x, n], base, h)
+          continue
+        }
         const at = local(a, base, -y, Math.atan2(dn, dx))
         const low =
           Math.min(0, b.ground(a, y) - base, b.ground(c, f) - base) - 0.45
@@ -300,7 +308,55 @@ export function buildings(
               [c, f] = p[(j + 1) % p.length]
             b.beam([a, top + 0.14, -y], [c, top + 0.14, -f], 0.27, 0xcba489)
           }
-          if (id % 2) {
+          if (style && L > 7 && W > 5 && (id % 2 || id === 359250124)) {
+            const px = -L * 0.2,
+              pz = W * 0.13
+            b.prop(
+              at(px, 1.04, pz),
+              2.87,
+              2.1,
+              2.57,
+              style.finish === 'brick' ? 0x9b5341 : style.wall,
+              angle,
+            )
+            b.prop(at(px, 2.15, pz), 3.15, 0.16, 2.87, 0xbba797, angle)
+            b.prop(at(px, 1, pz + 1.306), 0.92, 1.92, 0.08, wood, angle)
+            b.prop(
+              at(px + 0.87, 1.35, pz + 1.306),
+              0.53,
+              0.48,
+              0.08,
+              mahogany,
+              angle,
+            )
+          }
+          if (style && L > 6 && W > 4) {
+            for (let i = 0; i < p.length; i++) {
+              const [x, n] = p[i],
+                [x2, n2] = p[(i + 1) % p.length]
+              b.beam([x, top + 0.64, -n], [x2, top + 0.64, -n2], 0.04, 0x554c43)
+              const count = Math.ceil(Math.hypot(x2 - x, n2 - n) / 0.78)
+              for (let k = 0; k < count; k++) {
+                const t = k / count
+                b.prop(
+                  [x + (x2 - x) * t, top + 0.4, -n - (n2 - n) * t],
+                  0.032,
+                  0.48,
+                  0.032,
+                  0x504b45,
+                )
+              }
+            }
+          }
+          if (style && (id % 2 || id === 1248231448)) {
+            const u = L * 0.23,
+              v = -W * 0.14
+            b.drum(at(u, 0.72, v), 0.61, 1.45, 0x383739)
+            for (const y of [0.08, 0.3, 0.8, 1.24, 1.42])
+              b.drum(at(u, y, v), 0.65, 0.046, 0x29292c)
+            b.drum(at(u, 1.51, v), 0.38, 0.16, 0x26272a)
+          }
+          if (!style && id % 2) {
             b.drum([x, top + 0.63, -n], 0.61, 1.26, 0x454342)
             b.drum([x, top + 1.29, -n], 0.48, 0.1, 0x332e2b)
           }
@@ -311,7 +367,9 @@ export function buildings(
         v = W / 2 + 0.5,
         rise = Math.min(3, W * 0.28 + 0.18)
       const hip =
-        roof === 'gabled' || id % 3 === 1 ? 0 : Math.min(u - 0.12, v * 0.86)
+        roof === 'gabled' || (!roof && id % 3 === 1)
+          ? 0
+          : Math.min(u - 0.12, v * 0.86)
       const color = [
         0xffe0bb, 0xe0b994, 0xde997d, 0x979598, 0xfcc79a, 0xb9b1b8, 0xffedce,
       ][id % 7]

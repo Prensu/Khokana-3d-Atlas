@@ -55,6 +55,27 @@ export const squareViews = [
     target: [16.2, 2.1, 10.7],
     width: 0.76,
   },
+  {
+    id: 'lane',
+    title: 'Thalachhi Marg',
+    eye: [24, 2.05, 6.35],
+    target: [6, 2.7, -3.9],
+    width: 1.09,
+  },
+  {
+    id: 'corner',
+    title: 'Pond junction',
+    eye: [7.06, 2.05, -3.57],
+    target: [6, 2.75, -17.4],
+    width: 1.02,
+  },
+  {
+    id: 'pond',
+    title: 'Dey Pukhu bank',
+    eye: [19.4, 2.35, -13.1],
+    target: [23.5, 2.7, -25.3],
+    width: 1.04,
+  },
 ] as const
 type SquareView = (typeof squareViews)[number]
 export class Atlas {
@@ -75,8 +96,11 @@ export class Atlas {
   })
   controls: OrbitControls
   ground
+  private updateTrees
   private updateLife
   private rain
+  private mobileRatio = 1.35
+  private slowFrames = 0
   private last = performance.now()
   private frameId = 0
   private start = new V(70, 47, -23)
@@ -109,6 +133,7 @@ export class Atlas {
     public data: Village,
     dem: DEM,
     land: T.Texture,
+    paving: T.Texture,
   ) {
     const { scene, cam, renderer, sun, fill } = this,
       canvas = renderer.domElement
@@ -160,22 +185,23 @@ export class Atlas {
     sky.renderOrder = -1
     scene.add(sky)
     sun.castShadow = true
-    sun.shadow.mapSize.set(2048, 2048)
+    const shadowSize = innerWidth < 760 ? 1536 : 2048
+    sun.shadow.mapSize.set(shadowSize, shadowSize)
     Object.assign(sun.shadow.camera, {
-      left: -87,
-      right: 87,
-      top: 87,
-      bottom: -87,
+      left: -63,
+      right: 63,
+      top: 63,
+      bottom: -63,
       near: 0.5,
       far: 550,
     })
     sun.shadow.camera.updateProjectionMatrix()
-    sun.shadow.bias = -0.00023
-    sun.shadow.normalBias = 0.047
+    sun.shadow.bias = -0.000095
+    sun.shadow.normalBias = 0.026
     this.lamp.position.set(8, 7, -4)
     scene.add(sun, sun.target, fill, this.lamp)
     const b = new Builder(scene, this.m, this.ground)
-    landscape(b, data, land)
+    this.updateTrees = landscape(b, data, land, paving)
     buildings(b, data, squareBuilding)
     heritage(b)
     mustard(b)
@@ -280,7 +306,9 @@ export class Atlas {
     const { cam, renderer } = this
     cam.aspect = innerWidth / innerHeight
     this.projection()
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65))
+    renderer.setPixelRatio(
+      Math.min(devicePixelRatio, innerWidth < 760 ? this.mobileRatio : 1.65),
+    )
     renderer.setSize(innerWidth, innerHeight)
   }
   light(hour: number, w: Weather) {
@@ -291,20 +319,20 @@ export class Atlas {
       overcast = w !== 'Clear'
     const sunAngle = ((hour - 12) / 12) * Math.PI
     const offset = new V(
-      Math.sin(sunAngle),
+      -Math.sin(sunAngle),
       Math.max(0.24, Math.cos(sunAngle)),
       0.36,
     )
       .normalize()
       .multiplyScalar(213)
     sun.position.copy(sun.target.position).add(offset)
-    sun.color.set(0xff9e61).lerp(new T.Color(0xffe4be), day)
-    sun.intensity = (overcast ? 0.52 : 2.62) * day + 0.13
+    sun.color.set(0xff9e61).lerp(new T.Color(0xfff1df), day)
+    sun.intensity = (overcast ? 0.62 : 2.1) * day + 0.13
     fill.color
       .set(0xa5b2ea)
-      .lerp(new T.Color(overcast ? 0xdbe5f0 : 0xfff9f2), day)
-    fill.groundColor.set(overcast ? 0xa9a6ae : 0xf4d7bd)
-    fill.intensity = 0.56 + day * 1.34
+      .lerp(new T.Color(overcast ? 0xdbe5f0 : 0xe3efff), day)
+    fill.groundColor.set(overcast ? 0xa9a6ae : 0xe3d6cb)
+    fill.intensity = 0.48 + day * 1.36
     const fog = scene.fog as T.FogExp2
     fog.color
       .set(0x222844)
@@ -314,11 +342,11 @@ export class Atlas {
         ),
         Math.min(day * 2, 1),
       )
-    if (!overcast) fog.color.lerp(new T.Color(0xf9efdf), day)
+    if (!overcast) fog.color.lerp(new T.Color(0xf2f0ee), day)
     fog.density = w === 'Fog' ? 0.012 : w === 'Rain' ? 0.006 : 0.0034
     this.zenith
       .set(0x0c1235)
-      .lerp(new T.Color(overcast ? 0x8b9baa : 0x79b0dc), day)
+      .lerp(new T.Color(overcast ? 0x8b9baa : 0x98bce0), day)
     ;(scene.background as T.Color).copy(fog.color)
     this.lamp.intensity = 125 * (1 - day)
     this.m.lit.map = day < 0.6 ? this.m.night : this.m.day
@@ -568,6 +596,15 @@ export class Atlas {
       dt = Math.min((now - this.last) * 0.001, 0.1)
     this.last = now
     if (this.mode === 'Satellite' || document.hidden) return
+    // Back off fragment work after sustained slow frames, not a single
+    // compilation hitch. Never override a smaller native device scale.
+    if (innerWidth < 760 && this.mobileRatio > 1 && devicePixelRatio > 1) {
+      this.slowFrames = Math.max(0, this.slowFrames + (dt > 0.045 ? 1 : -1))
+      if (this.slowFrames >= 30) {
+        this.mobileRatio = 1
+        this.resize()
+      }
+    }
     this.elapsed += dt
     const { cam, controls: ctrl, sun } = this
     if (this.mode === 'Walk') this.move(dt)
@@ -610,6 +647,7 @@ export class Atlas {
         : this.weather === 'Rain'
           ? 0.006
           : 0.0034) * Math.min(1, 104 / Math.max(1, distance))
+    this.updateTrees(cam.position)
     this.updateLife(this.elapsed)
     this.rain(cam, this.weather === 'Rain', dt)
     this.renderer.render(this.scene, cam)

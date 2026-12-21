@@ -19,8 +19,33 @@ try {
     galleryWay,
     onMonument,
   } = await server.ssrLoadModule('/src/layout.ts')
-  const { inside, places } = await server.ssrLoadModule('/src/data.ts')
+  const { inside, places, streetLine, terrain } =
+    await server.ssrLoadModule('/src/data.ts')
   const data = JSON.parse(readFileSync('public/village.json', 'utf8'))
+  const { elevations } = await server.ssrLoadModule('/src/frontages.ts')
+  for (const [id, style] of Object.entries(elevations)) {
+    const source = data.buildings.find((h) => h[4] === Number(id))
+    assert(
+      source && source[2] === 'estimate',
+      'do not replace measured heights',
+    )
+    assert(style.street.every((i) => i >= 0 && i < source[0].length))
+  }
+  const height = terrain(
+    JSON.parse(readFileSync('public/height.json', 'utf8')),
+    data,
+  )
+  assert.equal(height(0, 0), 0)
+  assert.equal(height(18.7, 28.9), 0)
+  assert(height(27, -6) < height(19, -3))
+  assert(data.roads.some(([line]) => streetLine(line).length > line.length))
+  for (const [line] of data.roads) {
+    const path = streetLine(line)
+    assert.deepEqual(path[0], line[0])
+    assert.deepEqual(path.at(-1), line.at(-1))
+    assert(path.flat().every(Number.isFinite))
+  }
+  console.log('Frontage links, local grades and street endpoints passed.')
   const buildings = data.buildings.filter((h) => h[4] !== galleryWay)
   const pond = data.areas.filter(([, kind]) => kind === 'water').map(([p]) => p)
   assert(

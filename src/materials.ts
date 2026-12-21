@@ -190,6 +190,47 @@ export function materials() {
     plain,
     tile,
     screen,
+    render: mat(
+      paint((c, r) => {
+        c.fillStyle = '#f2eae4'
+        c.fillRect(0, 0, 512, 512)
+        for (let i = 0; i < 7400; i++) {
+          c.fillStyle = i < 300 ? '#725c4712' : '#56433b1c'
+          c.fillRect(
+            r() * 512,
+            r() * 512,
+            r() * 3,
+            i < 300 ? 28 * r() : r() * 5,
+          )
+        }
+      }),
+    ),
+    shutter: mat(
+      paint((c) => {
+        for (let i = 0; i < 64; i++) {
+          c.fillStyle = '#c4c4c4'
+          c.fillRect(0, i * 8, 512, 8)
+          c.fillStyle = '#eeeeee'
+          c.fillRect(0, i * 8, 512, 1)
+          c.fillStyle = '#464748'
+          c.fillRect(0, i * 8 + 6, 512, 2)
+        }
+      }),
+    ),
+    sign: mat(
+      paint((c) => {
+        c.fillStyle = '#216586'
+        c.fillRect(0, 0, 512, 512)
+        c.fillStyle = '#28795f'
+        c.fillRect(0, 0, 87, 512)
+        c.fillRect(425, 0, 87, 512)
+        c.scale(1, 10)
+        c.fillStyle = '#f7edd9'
+        c.font = 'bold 32px sans-serif'
+        c.textAlign = 'center'
+        c.fillText('SANDIP STORE', 256, 37, 315)
+      }),
+    ),
     brick: mat(paint(masonry)),
     stone: mat(paint((c, r) => masonry(c, r, true))),
     door: mat(facade(true)),
