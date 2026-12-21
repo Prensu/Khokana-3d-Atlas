@@ -20,6 +20,10 @@ Visit [the local atlas](http://127.0.0.1:4198/Khokana-Atlas.html) in recent Chro
 
 If you downloaded only **Khokana-Atlas.html**, run the same server command from the directory containing that file. The 3D scene and tours work without internet access. Satellite comparison requests Esri imagery over the internet. The viewer also contains links to external sources.
 
+## Village residents
+
+[Meet the neighbours](https://khokana.live/?view=residents) · [Thalachhi doorsteps](https://khokana.live/?view=doorsteps) · [Character credits, animation and build instructions](docs/residents.md)
+
 ## Around Rudrayanee Temple
 
 [Thalachhi Marg](https://www.khokana.live/?view=lane) · [Pond junction](https://www.khokana.live/?view=corner) · [Dey Pukhu bank](https://www.khokana.live/?view=pond) · [Before and after](docs/streets.md)
@@ -89,7 +93,7 @@ The Python build extracts the JSON embedded in the supplied [Khokana.html](sourc
 | Gallery and shelter | The timber gallery uses the site of way 359250126. Two open brick shelters face the lane, one at the former workshop exhibit and one in front of Dey Pukhu. Their placement and the chaitya details interpret local feedback and the supplied street views. Walk uses the modelled extents. The OSM comparison layer remains unchanged. |
 | Mills and agriculture | One timber press exhibit west of the square illustrates mustard oil production. Its location is inferred. The field stop lies in a mapped farmland polygon. Crop colours, planting patterns and property boundaries outside mapped plots are illustrative. |
 | Terrain | The included Terrarium tile supplies elevation at approximately 34 m spacing. Heights are interpolated, relative to the centre and levelled near the main square and ponds. The approaches to the square have an estimated shallow grade that blends into the DEM. The distant skyline is artistic. |
-| Activity | Vehicles and walkers follow OSM polylines with simulated speeds. Actors can overlap at junctions. Walk blocks buildings, ponds and the temple core, with no indoor navigation. Time, lighting and weather are simulated. |
+| Activity | Fictional residents use scripted conversations, seated loops and clearance-checked walks. Motor traffic follows OSM polylines. Junctions and small props have simplified collision handling. Walk blocks buildings, ponds and the temple core, with no indoor navigation. Time, lighting and weather are simulated. |
 | Satellite | The divider compares OSM plan geometry with imagery, with no 3D perspective on either side. Imagery acquisition dates may vary and positional discrepancies can occur. The imagery is fetched on demand and excluded from the archive. |
 
 ![Street view of the projected lattice and tiered roofs](docs/walk.jpg)

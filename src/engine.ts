@@ -76,6 +76,20 @@ export const squareViews = [
     target: [23.5, 2.7, -25.3],
     width: 1.04,
   },
+  {
+    id: 'residents',
+    title: 'Neighbours in the square',
+    eye: [15.37, 1.43, -4.83],
+    target: [13.16, 0.98, -8.52],
+    width: 0.43,
+  },
+  {
+    id: 'doorsteps',
+    title: 'Thalachhi doorsteps',
+    eye: [10.66, 1.33, 6.71],
+    target: [7.66, 0.85, 9.28],
+    width: 0.56,
+  },
 ] as const
 type SquareView = (typeof squareViews)[number]
 export class Atlas {
@@ -134,6 +148,7 @@ export class Atlas {
     dem: DEM,
     land: T.Texture,
     paving: T.Texture,
+    people?: import('three/addons/loaders/GLTFLoader.js').GLTF,
   ) {
     const { scene, cam, renderer, sun, fill } = this,
       canvas = renderer.domElement
@@ -205,7 +220,7 @@ export class Atlas {
     buildings(b, data, squareBuilding)
     heritage(b)
     mustard(b)
-    this.updateLife = traffic(scene, data, this.ground)
+    this.updateLife = traffic(scene, data, this.ground, people)
     this.rain = rain(scene)
     this.light(this.hour, this.weather)
     cam.position.copy(this.start)
@@ -284,6 +299,7 @@ export class Atlas {
   private projection() {
     const { cam, controls } = this
     const street = this.mode === '3D View' && this.square
+    controls.minDistance = street ? 2.3 : 6
     controls.maxPolarAngle = street ? 1.62 : 1.42
     const width = this.square?.width ?? 0.77
     cam.fov =
@@ -648,7 +664,7 @@ export class Atlas {
           ? 0.006
           : 0.0034) * Math.min(1, 104 / Math.max(1, distance))
     this.updateTrees(cam.position)
-    this.updateLife(this.elapsed)
+    this.updateLife(this.elapsed, dt, cam)
     this.rain(cam, this.weather === 'Rain', dt)
     this.renderer.render(this.scene, cam)
     this.overlay()
@@ -663,6 +679,7 @@ export class Atlas {
         o.material.map?.dispose()
         o.material.dispose()
         if (o instanceof T.InstancedMesh) o.dispose()
+        if (o instanceof T.SkinnedMesh) o.skeleton.dispose()
       }
     })
     this.m.day.dispose()

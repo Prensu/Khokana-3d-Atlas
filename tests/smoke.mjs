@@ -27,6 +27,10 @@ try {
     await page.waitForTimeout(1100)
     await page.screenshot({ path: output + '/' + name + '.jpg', quality: 94 })
   }
+  page.on('console', (message) => {
+    if (message.text().includes('Residents unavailable'))
+      issues.push(message.text())
+  })
   page.on('pageerror', (e) => issues.push(e.message))
   page.on('console', (m) => {
     if (m.type() === 'error' && !m.text().includes('net::ERR_FAILED'))
@@ -108,6 +112,8 @@ try {
   assert.match(await page.locator('.story').textContent(), /1 of 3/)
   await click('Close tour')
   for (const [title, id] of [
+    ['Neighbours in the square', 'residents'],
+    ['Thalachhi doorsteps', 'doorsteps'],
     ['Thalachhi Marg', 'lane'],
     ['Pond junction', 'corner'],
     ['Dey Pukhu bank', 'pond'],
