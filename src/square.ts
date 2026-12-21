@@ -1,4 +1,11 @@
 import type { Village } from './data'
+import {
+  gallerySite,
+  galleryWay,
+  pondSite,
+  southSite,
+  type Site,
+} from './layout'
 import { Builder, local, wood, mahogany, gold, type XYZ } from './mesh'
 
 const timber = 0x663927,
@@ -7,38 +14,23 @@ const timber = 0x663927,
   red = 0xa73624
 type Frame = ReturnType<typeof local>
 
-// June 2024 street views suggest these assignments. The ways are unlabelled.
-// Use the street edge for alignment, with the mapped lot behind it.
 export function squareBuilding(
   b: Builder,
-  [points, , , , id]: Village['buildings'][number],
+  house: Village['buildings'][number],
 ) {
-  const gallery = id === 359250124
-  if (!gallery && id !== 359250126) return false
-  const i = points.reduce(
-    (best, p, j) => (p[1] < points[best][1] ? j : best),
-    0,
-  )
-  const [x, n] = points[i]
-  const candidates = [
-    points[(i + points.length - 1) % points.length],
-    points[(i + 1) % points.length],
-  ]
-  const [left, north] = candidates.sort((a, b) => a[0] - b[0])[0]
-  const streetAngle = Math.atan2(n - north, x - left)
-  const streetHalf = Math.hypot(x - left, n - north) / 2 - 0.12
-  const lotHalf = gallery ? 3.75 : 3.18
-  const front = local(
-    (x + left) / 2,
-    b.ground(x, n),
-    -(n + north) / 2,
-    streetAngle,
-  )
-  // The shelter gate faces the square. Its porch looks along the side lane.
-  const center = front(0, 0, gallery ? -lotHalf : -lotHalf + 0.32)
-  const angle = gallery ? streetAngle : streetAngle + Math.PI / 2
-  const w = gallery ? streetHalf : lotHalf - 0.44
-  const d = gallery ? lotHalf : streetHalf
+  if (house[4] !== galleryWay) return false
+  pavilion(b, gallerySite, true)
+  return true
+}
+
+export function roadsideShelters(b: Builder) {
+  pavilion(b, pondSite, false)
+  pavilion(b, southSite, false)
+}
+
+function pavilion(b: Builder, site: Site, gallery: boolean) {
+  const { x, n, w, d, angle } = site
+  const center: XYZ = [x, b.ground(x, n), -n]
   const at = local(...center, angle)
   const box = (
     x: number,
@@ -69,16 +61,24 @@ export function squareBuilding(
     // A dark timber partition behind the colonnade.
     box(0, 1.58, -d + 1, 2 * w, 2.4, 0.22, mahogany)
     for (let j = -2; j <= 2; j++)
-      box(j * 2.5, 1.55, -d + 1.14, 2.28, 2.06, 0.09, wood)
+      box(
+        (j * 2 * w) / 5,
+        1.55,
+        -d + 1.14,
+        (2 * w) / 5 - 0.15,
+        2.06,
+        0.09,
+        wood,
+      )
     bell(b, at, angle, w - 0.72, d + 0.72)
   } else {
     // The rear room and the two open sides of the raised porch.
-    box(0, 1.78, -1.65, 2 * w - 0.04, 2.8, 3.02, 0x842819)
-    wall(b, at, -w, w, 0.4, 3.2, -0.11)
-    box(0, 1.56, -0.06, 1.12, 1.75, 0.18, mahogany)
-    box(0, 1.55, 0.05, 0.86, 1.52, 0.08, 0x2e1816)
-    box(0, 0.8, 0.14, 1.24, 0.12, 0.47, stone)
-    b.orb(at(0, 1.19, 0.18), 0.23, 0.35, 0.2, red)
+    box(0, 1.78, -d + 0.19, 2 * w - 0.04, 2.8, 0.36, 0x842819)
+    wall(b, at, -w, w, 0.4, 3.2, -d + 0.38)
+    box(0, 1.56, -d + 0.42, 1.12, 1.75, 0.18, mahogany)
+    box(0, 1.55, -d + 0.51, 0.86, 1.52, 0.08, 0x2e1816)
+    box(0, 0.8, -d + 0.66, 1.24, 0.12, 0.47, stone)
+    b.orb(at(0, 1.19, -d + 0.67), 0.23, 0.35, 0.2, red)
     for (let j = 0; j < 2; j++)
       box(
         -w + 1.1,
@@ -89,9 +89,10 @@ export function squareBuilding(
         0.52,
         stone,
       )
-    box(w + 0.56, 0.49, 0.8, 0.45, 0.1, 2.4, wood)
-    for (const z of [-0.17, 1.77])
-      box(w + 0.56, 0.25, z, 0.32, 0.48, 0.11, mahogany)
+    for (let i = -2; i <= 2; i++)
+      box(w + 0.61 + i * 0.09, 0.49, 0, 0.075, 0.07, 2.08, 0x584337)
+    for (const z of [-0.86, 0.86])
+      box(w + 0.61, 0.25, z, 0.32, 0.48, 0.11, mahogany)
   }
   for (let j = 0; j < 4; j++) {
     const a = angle + (j * Math.PI) / 2,
@@ -126,7 +127,45 @@ export function squareBuilding(
       (span - ridge) / 2.36,
     )
     b.beam(side(span, eave, lip), peak, 0.16, 0x81412b)
-    if (ridge && j < 2) b.beam(start, peak, 0.24, 0x773926)
+    if (ridge && j < 2) {
+      b.beam(start, peak, 0.24, 0x773926)
+      for (let i = -ridge; i < ridge; i += 0.31)
+        bar(i, top + 0.1, 0, 0.27, 0.1, 0.29, 0x96523b)
+    }
+    // Small louvred gable visible from the lane beside the pond.
+    if (!gallery && j === 1) {
+      const v = lip - 0.35
+      const h = eave + 0.82
+      b.quad(
+        'brick',
+        0xc38172,
+        side(-1.36, eave, v),
+        side(1.36, eave, v),
+        side(0, h, v),
+        side(0, h, v),
+      )
+      bar(0, eave + 0.24, v + 0.03, 1.26, 0.4, 0.08, mahogany)
+      for (let l = -4; l <= 4; l++)
+        bar(l * 0.14, eave + 0.24, v + 0.1, 0.052, 0.39, 0.07, edge)
+      for (const sign of [-1, 1]) {
+        b.quad(
+          'tile',
+          0xb99b87,
+          side(sign * 1.46, eave, v + 0.19),
+          side(sign * 1.46, eave, v - 1.74),
+          side(0, h, v - 1.74),
+          side(0, h, v + 0.19),
+          0.85,
+          0.83,
+        )
+        b.beam(
+          side(sign * 1.46, eave, v + 0.22),
+          side(0, h, v + 0.22),
+          0.13,
+          timber,
+        )
+      }
+    }
     bar(0, eave - 0.08, lip, 2 * span, 0.16, 0.14, timber)
     const count = Math.ceil((2 * span) / 0.28)
     for (let k = 0; k < count; k++) {
@@ -143,11 +182,16 @@ export function squareBuilding(
       galleryScreen(b, side, a, half, depth)
     } else if (j === 3 || j === 2) {
       wall(b, side, -half, half, 0.38, 3.19, depth)
-      if (j === 3) gate(b, side, a, half, depth)
+      if (j === 3) {
+        bar(0, 2.48, depth, 2 * half, 0.09, 0.12, 0xe2c39c)
+        bar(0, 1.89, depth + 0.07, 1.42, 1.3, 0.14, mahogany)
+        for (let i = -4; i <= 4; i++)
+          bar(i * 0.145, 1.9, depth + 0.16, 0.05, 1.19, 0.06, timber)
+      }
       continue
-    } else if (j === 1) wall(b, side, 0, half, 0.38, 3.18, depth)
+    }
     const left = -half + 0.14,
-      right = !gallery && j === 1 ? 0 : half - 0.14
+      right = half - 0.14
     const bays = gallery ? (j % 2 ? 3 : 5) : j === 0 ? 3 : 2
     const step = (right - left) / bays
     for (let k = 0; k <= bays; k++) {
@@ -189,7 +233,6 @@ export function squareBuilding(
         bar(x + (m * step) / slats, 0.93, z, 0.054, 0.85, 0.066, wood)
     }
   }
-  return true
 }
 
 function wall(
@@ -237,7 +280,7 @@ function galleryScreen(b: Builder, at: Frame, a: number, w: number, d: number) {
     bar(0, y, 2 * w + 0.28, 0.16, 0.22, wood)
     bar(0, y - 0.085, 2 * w + 0.32, 0.038, 0.26, edge)
   }
-  const bays = w > 5 ? 5 : 3,
+  const bays = w > 3.5 ? 5 : 3,
     step = (2 * w) / bays
   for (let i = 0; i <= bays; i++) {
     const x = -w + step * i
@@ -259,38 +302,6 @@ function galleryScreen(b: Builder, at: Frame, a: number, w: number, d: number) {
         bar(mid, 3.26 + k * 0.18, step, 0.038, 0.074, wood)
     }
   }
-}
-
-function gate(b: Builder, at: Frame, a: number, w: number, z: number) {
-  const iron = 0x635248
-  const bar = (
-    x: number,
-    y: number,
-    l: number,
-    h: number,
-    d: number,
-    c: number,
-  ) => b.prop(at(x, y, z + 0.04), l, h, d, c, a)
-  for (const y of [1.58, 2.64]) bar(0, y, w * 2, 0.08, 0.12, 0xffeccb)
-  bar(0, 1.35, 1.66, 2.07, 0.16, mahogany)
-  bar(0, 1.35, 1.43, 1.94, 0.18, 0x291813)
-  for (let j = -5; j <= 5; j++) bar(j * 0.12, 1.35, 0.023, 1.9, 0.23, iron)
-  for (const y of [0.48, 1.44, 2.25]) bar(0, y, 1.42, 0.04, 0.25, iron)
-  const ring = (i: number, r: number) =>
-    at(
-      r * Math.sin((i * Math.PI) / 12),
-      0.98 + r * Math.cos((i * Math.PI) / 12),
-      z + 0.18,
-    )
-  for (const r of [0.27, 0.41])
-    for (let i = 0; i < 24; i++) b.beam(ring(i, r), ring(i + 1, r), 0.035, iron)
-  for (const s of [-1, 1])
-    b.beam(
-      at(0.61 * s, 1.48, z + 0.18),
-      at(-0.61 * s, 2.22, z + 0.18),
-      0.038,
-      iron,
-    )
 }
 
 function bell(b: Builder, at: Frame, a: number, x: number, z: number) {

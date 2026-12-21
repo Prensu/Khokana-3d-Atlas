@@ -67,9 +67,13 @@ try {
     initial,
   )
   await page.keyboard.up('ArrowLeft')
+  await page.keyboard.press('Space')
+  await check('Walk')
+  await page.keyboard.down('ShiftRight')
   await page.keyboard.down('w')
   await page.waitForTimeout(900)
   await page.keyboard.up('w')
+  await page.keyboard.up('ShiftRight')
   await page.keyboard.press('Escape')
   await check('3D View')
   await click('Satellite')
@@ -107,6 +111,8 @@ try {
     ['Timber gallery', 'pavilion'],
     ['Across the square', 'square'],
     ['Brick shelter', 'shelter'],
+    ['Temple-side shelter', 'south'],
+    ['Rudrayani chaitya', 'chaitya'],
   ]) {
     await click('Tour routes and stops')
     await click(title)
@@ -114,8 +120,17 @@ try {
     await button('Show labels').waitFor()
     await shot(id)
   }
+  await click('Next viewpoint')
+  assert.equal(new URL(page.url()).searchParams.get('view'), 'pavilion')
+  await click('Previous viewpoint')
+  assert.equal(new URL(page.url()).searchParams.get('view'), 'chaitya')
   await click('Walk')
   await check('Walk')
+  await click('Run')
+  await check('Run')
+  await click('Jump')
+  await click('Run')
+  await check('Run', 'false')
   await click('3D View')
   await click('Reset view')
   assert.equal(new URL(page.url()).searchParams.has('view'), false)

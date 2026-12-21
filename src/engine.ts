@@ -1,3 +1,4 @@
+import { galleryWay, onMonument } from './layout'
 import { squareBuilding } from './square'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -20,22 +21,39 @@ import {
 const clamp = T.MathUtils.clamp
 export const squareViews = [
   {
-    id: 'pavilion',
-    title: 'Timber gallery',
-    eye: [-12.3, 3.15, -10.55],
-    target: [-11.7, 3.12, -19.5],
-  },
-  {
     id: 'square',
     title: 'Across the square',
-    eye: [-7.95, 4.15, -7.1],
-    target: [-6.8, 2.95, -18.3],
+    eye: [31.5, 33, 2],
+    target: [9, 1, -3.4],
+    width: 0.86,
+  },
+  {
+    id: 'chaitya',
+    title: 'Rudrayani chaitya',
+    eye: [20.6, 3.75, 4.6],
+    target: [9.3, 2.05, 4.3],
+    width: 0.78,
+  },
+  {
+    id: 'pavilion',
+    title: 'Timber gallery',
+    eye: [-4.92, 4.25, -6.75],
+    target: [-1.26, 3, -18.17],
+    width: 0.76,
   },
   {
     id: 'shelter',
     title: 'Brick shelter',
-    eye: [11.6, 2.87, -18.4],
-    target: [2.35, 2.12, -18.5],
+    eye: [15.8, 3.55, -5.45],
+    target: [14.05, 2.1, -16.1],
+    width: 0.84,
+  },
+  {
+    id: 'south',
+    title: 'Temple-side shelter',
+    eye: [17.25, 3.65, -1.1],
+    target: [16.2, 2.1, 10.7],
+    width: 0.76,
   },
 ] as const
 type SquareView = (typeof squareViews)[number]
@@ -102,17 +120,19 @@ export class Atlas {
     this.water = data.areas
       .filter(([, kind]) => kind === 'water')
       .map(([p]) => p)
-    this.lots = data.buildings.map(([p]) => {
-      const xs = p.map((a) => a[0]),
-        ys = p.map((a) => a[1])
-      return {
-        p,
-        x: Math.min(...xs),
-        u: Math.max(...xs),
-        n: Math.min(...ys),
-        v: Math.max(...ys),
-      }
-    })
+    this.lots = data.buildings
+      .filter((house) => house[4] !== galleryWay)
+      .map(([p]) => {
+        const xs = p.map((a) => a[0]),
+          ys = p.map((a) => a[1])
+        return {
+          p,
+          x: Math.min(...xs),
+          u: Math.max(...xs),
+          n: Math.min(...ys),
+          v: Math.max(...ys),
+        }
+      })
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = T.PCFSoftShadowMap
     renderer.shadowMap.autoUpdate = false
@@ -185,6 +205,16 @@ export class Atlas {
       'keydown',
       (e) => {
         if (this.mode === 'Walk' && !(e.target instanceof HTMLInputElement)) {
+          if (e.code === 'Space') {
+            if (
+              e.target instanceof HTMLButtonElement &&
+              e.target.matches(':focus-visible')
+            )
+              return
+            e.preventDefault()
+            if (!e.repeat) this.jump()
+            return
+          }
           if (e.code.startsWith('Arrow')) e.preventDefault()
           this.keys.add(e.code)
         }
@@ -229,12 +259,7 @@ export class Atlas {
     const { cam, controls } = this
     const street = this.mode === '3D View' && this.square
     controls.maxPolarAngle = street ? 1.62 : 1.42
-    const width =
-      this.square?.id === 'square'
-        ? 1.12
-        : this.square?.id === 'pavilion'
-          ? 1.08
-          : 0.77
+    const width = this.square?.width ?? 0.77
     cam.fov =
       this.mode === 'Walk'
         ? 69
@@ -309,7 +334,8 @@ export class Atlas {
     if (
       Math.max(Math.abs(x), Math.abs(n)) > 498 ||
       Math.hypot(x, n) < 5.5 ||
-      Math.hypot(x - 7.1, n - 0.65) < 1.6
+      onMonument(x, n) ||
+      Math.hypot(x - 12.58, n + 4.91) < 0.8
     )
       return false
     if (this.water.some((p) => inside(x, n, p))) return false
@@ -328,6 +354,7 @@ export class Atlas {
     this.projection()
     this.controls.enabled = m === '3D View'
     this.keys.clear()
+    this.running = false
     if (m === 'Walk') this.walkAt(stop)
     if (m === '3D View') {
       this.cam.position.copy(this.eye)
@@ -337,12 +364,15 @@ export class Atlas {
     }
   }
   private walkAt(i?: number) {
+    this.lift = this.velocity = 0
     const dest = places[i ?? 0]
     let [x, n] = dest.walk
     let [a, c] = dest.at
     if (i === undefined && this.square) {
-      x = this.eye.x
-      n = -this.eye.z
+      // Lower the aerial overview onto the open lane, clear of the roofs.
+      const overview = this.square.id === 'square' && this.eye.y > 10
+      x = overview ? 19 : this.eye.x
+      n = overview ? -3.25 : -this.eye.z
       a = this.anchor.x
       c = -this.anchor.z
     } else if (
@@ -375,6 +405,13 @@ export class Atlas {
           ? 0.39
           : 0
   }
+  private lift = 0
+  private velocity = 0
+  running = false
+  jump() {
+    if (this.mode === 'Walk' && this.lift === 0 && this.velocity === 0)
+      this.velocity = 4.65
+  }
   private move(dt: number) {
     const key = (k: string) => Number(this.keys.has(k)),
       cam = this.cam
@@ -382,9 +419,9 @@ export class Atlas {
     const forward =
         key('KeyW') + key('ArrowUp') - key('KeyS') - key('ArrowDown'),
       side = key('KeyD') - key('KeyA')
+    const run = this.running || key('ShiftLeft') || key('ShiftRight')
     const speed =
-      (dt * (key('ShiftLeft') ? 5 : 2.7)) /
-      Math.max(1, Math.hypot(forward, side))
+      (dt * (run ? 6 : 2.7)) / Math.max(1, Math.hypot(forward, side))
     const a = Math.sin(this.yaw),
       c = Math.cos(this.yaw),
       p = cam.position
@@ -392,7 +429,9 @@ export class Atlas {
       z = p.z - speed * (forward * c + side * a)
     if (this.clear(x, -p.z)) p.x = x
     if (this.clear(p.x, -z)) p.z = z
-    p.y = this.ground(p.x, -p.z) + 1.72
+    this.lift = Math.max(0, this.lift + this.velocity * dt - 4.905 * dt * dt)
+    this.velocity = this.lift ? this.velocity - 9.81 * dt : 0
+    p.y = this.ground(p.x, -p.z) + 1.72 + this.lift
     cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ')
   }
   private glide(to: T.Vector3, eye: T.Vector3) {
@@ -421,8 +460,10 @@ export class Atlas {
     this.glide(focus, focus.clone().add(new V(e, h, -v).multiplyScalar(mul)))
   }
   home() {
-    if (this.mode === 'Walk') this.walkAt(0)
-    else this.glide(this.focus, this.start)
+    if (this.mode === 'Walk') {
+      this.square = undefined
+      this.walkAt(0)
+    } else this.glide(this.focus, this.start)
   }
   orient() {
     if (this.mode === 'Walk') {

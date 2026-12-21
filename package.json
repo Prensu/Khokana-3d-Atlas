@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "python3 -m unittest discover tests && node tests/smoke.mjs",
+    "test": "python3 -m unittest discover tests && node tests/walk.mjs && node tests/smoke.mjs",
     "pretest": "npm run build",
     "standalone": "npm run build && python3 scripts/standalone.py"
   },

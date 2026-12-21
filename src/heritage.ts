@@ -1,3 +1,5 @@
+import { roadsideShelters } from './square'
+import { millSite, shrineSite } from './layout'
 import { Builder, local, wood, mahogany, gold, type XYZ } from './mesh'
 import { places, type Point } from './data'
 const red = 0xb42918,
@@ -249,21 +251,8 @@ export function heritage(b: Builder) {
   b.drum(at(0, 16.92, 0), 0.13, 0.7, gold, true)
   for (let i = 0; i < 3; i++)
     b.prop(at(0, 15.28 + i * 0.11, 0), 1.2 - i * 0.2, 0.1, 0.98, red, a)
-  // Small votive chaitya, lamps and a suspended festive pennant line.
-  const chaitya = local(7.1, 0, -0.65, a)
-  for (let i = 0; i < 4; i++)
-    b.prop(
-      chaitya(0, 0.15 + 0.26 * i, 0),
-      2.7 - i * 0.33,
-      0.28,
-      2.7 - i * 0.33,
-      i % 2 ? 0xb5805b : 0x897064,
-      a,
-    )
-  b.orb(chaitya(0, 1.36, 0), 0.83, 0.77, 0.83, 0xeee2ca)
-  b.prop(chaitya(0, 2.06, 0), 0.62, 0.33, 0.62, bone, a)
-  for (let j = 0; j < 6; j++)
-    b.drum(chaitya(0, 2.27 + j * 0.13, 0), 0.36 - j * 0.048, 0.12, gold)
+  chaitya(b)
+  roadsideShelters(b)
   for (const v of [-1, 1]) {
     const p = local(-5.4 * v, 0, -4.4, a)
     b.drum(p(0, 1.31, 0), 0.085, 2.55, bronze)
@@ -294,11 +283,10 @@ export function heritage(b: Builder) {
       )
     }
   }
-  flags([-7, 5.52, -15.3], [1.7, 3.3, -15.8], true)
-  flags([1.7, 3.3, -15.8], [23, 7.4, -10], true)
+  flags([1.9, 5.52, -14.4], [9.5, 3.3, -16.8], true)
+  flags([16.95, 3.3, -12.3], [23, 7.4, -10], true)
   flags([-10, 6, 2], [-4, 7, 14])
-  mill(b, [16.2, -10.7], 0.44)
-  mill(b, [-25, -8], 0.48)
+  mill(b, places[2].at, millSite.angle)
   // Clay containers and marigolds along the edge of the plinth.
   for (const [x, z] of [
     [5.6, -1.2],
@@ -399,4 +387,154 @@ function mill(b: Builder, [x, n]: Point, a: number) {
     b.drum(at(k * 0.73, 0.96, -0.96), 0.139, 0.026, 0x824215)
     b.drum(at(k * 0.73, 0.62, -0.96), 0.295, 0.056, 0xc08227)
   }
+}
+
+// The chaitya faces down Thalachhi Marg. Heights are interpreted from
+// the relative sizes of the white drum, entrance and masonry courses.
+function chaitya(b: Builder) {
+  const { x, n, angle: a } = shrineSite
+  const at = local(x, b.ground(x, n), -n, a)
+  const lime = 0xfff7e7,
+    vermilion = 0xac4232,
+    sandstone = 0xb89b83,
+    basalt = 0x57423a
+  const box = (
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    color: number,
+  ) => b.prop(at(x, y, z), w, h, d, color, a)
+  const course = (
+    y: number,
+    w: number,
+    d: number,
+    h: number,
+    color: number,
+    z = 0,
+  ) => box(0, y, z, w, h, d, color)
+  for (const [y, w, d, h, color] of [
+    [0.12, 3.68, 4.14, 0.28, sandstone],
+    [0.32, 3.58, 4, 0.18, lime],
+    [0.62, 3.48, 3.92, 0.46, vermilion],
+    [0.87, 3.58, 4, 0.09, 0xc7664f],
+    [1, 3.79, 4.18, 0.18, 0xa58e80],
+  ])
+    course(y, w, d, h, color)
+  const z = -0.29
+  for (let j = 0; j < 4; j++) {
+    const w = 2.72 - j * 0.36,
+      y = 1.09 + j * 0.32
+    course(y + 0.12, w, w, 0.25, j % 2 ? 0xb74636 : 0x963727, z)
+    course(y + 0.24, w + 0.04, w + 0.04, 0.08, 0xd2755b, z)
+    course(y + 0.3, w - 0.12, w - 0.12, 0.07, 0x8a3125, z)
+  }
+  // Rounded plaster shoulder, modelled as a surface of revolution.
+  const profile = [
+    [2.36, 0.75],
+    [2.41, 0.79],
+    [2.72, 0.81],
+    [2.89, 0.78],
+    [3.03, 0.68],
+    [3.13, 0.48],
+    [3.19, 0.28],
+    [3.2, 0],
+  ]
+  function ring(i: number, j: number) {
+    const [y, r] = profile[j],
+      t = (i * Math.PI) / 16
+    return at(r * Math.sin(t), y, z + r * Math.cos(t))
+  }
+  for (let j = 0; j < profile.length - 1; j++)
+    for (let i = 0; i < 32; i++)
+      b.quad(
+        'plain',
+        lime,
+        ring(i, j),
+        ring(i + 1, j),
+        ring(i + 1, j + 1),
+        ring(i, j + 1),
+      )
+  course(3.26, 0.57, 0.57, 0.26, lime, z)
+  course(3.43, 0.86, 0.86, 0.11, gold, z)
+  course(3.61, 0.61, 0.61, 0.28, 0x315471, z)
+  for (let i = 0; i < 4; i++) {
+    const side = local(...at(0, 0, z), a + (i * Math.PI) / 2)
+    for (const sign of [-1, 1]) {
+      b.beam(side(0, 3.87, 0.32), side(sign * 0.31, 3.5, 0.32), 0.055, gold)
+      b.orb(side(sign * 0.108, 3.6, 0.315), 0.075, 0.037, 0.028, lime)
+      b.orb(side(sign * 0.106, 3.6, 0.339), 0.023, 0.026, 0.017, mahogany)
+    }
+  }
+  for (let j = 0; j < 7; j++) {
+    b.drum(at(0, 3.79 + j * 0.092, z), 0.3 - j * 0.029, 0.1, bronze)
+    b.drum(at(0, 3.825 + j * 0.092, z), 0.316 - j * 0.029, 0.048, gold)
+  }
+  b.drum(at(0, 4.5, z), 0.14, 0.29, gold, true)
+  // Projecting, pointed niche with a stepped dark archivolt.
+  course(1.64, 1.56, 1.35, 1.12, lime, 1.1)
+  course(1.59, 1.03, 0.18, 1.05, 0x301f1a, 1.78)
+  course(1.18, 1.15, 0.44, 0.16, basalt, 1.83)
+  b.orb(at(0, 1.48, 1.92), 0.2, 0.23, 0.12, 0x873526)
+  b.orb(at(0, 1.77, 1.91), 0.13, 0.14, 0.11, bronze)
+  for (const s of [-1, 1]) {
+    box(s * 0.67, 1.62, 1.73, 0.27, 1.1, 0.23, lime)
+    box(s * 0.52, 1.66, 1.88, 0.115, 1, 0.14, basalt)
+    box(s * 0.62, 2.13, 1.8, 0.46, 0.12, 0.38, sandstone)
+    const arch = [
+      [0.86, 2.18],
+      [0.73, 2.4],
+      [0.39, 2.77],
+      [0, 3.17],
+    ]
+    for (let i = 1; i < arch.length; i++) {
+      const [u, h] = arch[i - 1],
+        [v, k] = arch[i]
+      b.quad(
+        'plain',
+        lime,
+        at(s * u, h, 1.9),
+        at(s * v, k, 1.9),
+        at(s * v, k, 0.4),
+        at(s * u, h, 0.4),
+      )
+      b.quad(
+        'plain',
+        basalt,
+        at(s * u, h, 1.9),
+        at(s * v, k, 1.9),
+        at(0, k, 1.9),
+        at(0, h, 1.9),
+      )
+      b.beam(at(s * u, h, 1.92), at(s * v, k, 1.92), 0.14, lime)
+      b.beam(
+        at(s * u * 0.66, h * 0.78 + 0.46, 1.97),
+        at(s * v * 0.66, k * 0.78 + 0.46, 1.97),
+        0.08,
+        sandstone,
+      )
+    }
+    // Side votive niches and paired stone guardians.
+    box(s * 1.2, 1.62, z, 0.43, 1.04, 0.56, lime)
+    box(s * 1.43, 1.52, z, 0.08, 0.55, 0.33, basalt)
+    b.drum(at(s * 1.22, 2.23, z), 0.41, 0.33, lime, true)
+    const u = s * 1.38
+    box(u, 0.17, 2.51, 0.65, 0.34, 0.74, sandstone)
+    b.orb(at(u, 0.58, 2.51), 0.22, 0.34, 0.29, basalt)
+    b.orb(at(u, 0.93, 2.6), 0.24, 0.24, 0.23, basalt)
+    b.orb(at(u, 0.9, 2.78), 0.16, 0.1, 0.11, 0x927569)
+    for (const side of [-1, 1]) {
+      b.orb(at(u + side * 0.13, 0.46, 2.72), 0.08, 0.16, 0.13, basalt)
+      b.orb(at(u + side * 0.16, 1.1, 2.6), 0.07, 0.1, 0.065, basalt)
+    }
+  }
+  for (const [i, r] of [0.64, 0.56, 0.49, 0.42].entries())
+    b.drum(
+      at(0, 0.11 + i * 0.14, 3.32),
+      r,
+      0.16,
+      i === 3 ? vermilion : sandstone,
+    )
 }
