@@ -1,3 +1,4 @@
+import { millSite } from './layout'
 export type Point = [number, number] // metres east, north, matching the upload
 export interface Village {
   name: string
@@ -48,10 +49,10 @@ export const places: Place[] = [
   {
     name: 'Mustard oil mill',
     type: 'Illustrative workshop',
-    at: [16.2, -10.7],
+    at: [millSite.x, millSite.n],
     height: 4.2,
-    eye: [4, 1.35, 9.4],
-    walk: [18, -5],
+    eye: [-7.8, 2.4, 2.8],
+    walk: [-43, -10.5],
     text: 'Under the timber shelter, look for the long press beam and the vessels below it. Khokana’s millers traditionally roasted and crushed mustard seed before pressing out the oil. This workshop illustrates the craft at an assumed location.',
   },
   {

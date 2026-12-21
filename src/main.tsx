@@ -73,6 +73,7 @@ function App() {
   const [mode, setMode] = useState<Mode>('3D View'),
     [menu, setMenu] = useState(''),
     [spin, setSpin] = useState(false),
+    [running, setRunning] = useState(false),
     [pins, setPins] = useState(true),
     [squareLabels, setSquareLabels] = useState(false),
     [square, setSquare] = useState(() =>
@@ -139,6 +140,9 @@ function App() {
       setFocus(view.current?.position ?? [0, 0])
     view.current?.setMode(m, stop < 0 ? undefined : stop)
     setMode(m)
+    if (m !== mode) setRunning(false)
+    if (m === 'Walk' && document.activeElement instanceof HTMLButtonElement)
+      document.activeElement.blur()
     setMenu('')
     setSpin(false)
   }
@@ -153,6 +157,13 @@ function App() {
       url.searchParams.set('view', next.id)
     } else url.searchParams.delete('view')
     history.replaceState(null, '', url)
+  }
+  function stepSquare(delta: number) {
+    if (!square) return
+    const index =
+      (squareViews.indexOf(square) + delta + squareViews.length) %
+      squareViews.length
+    selectSquare(squareViews[index])
   }
   function close() {
     selectSquare()
@@ -425,27 +436,60 @@ function App() {
           </section>
         ) : (
           !walking && (
-            <section className="paper tour">
-              <small>
-                <Route />
-                Guided tour
-              </small>
-              <h2>Khokana Heritage</h2>
-              <div className="start">
-                <button className="primary" onClick={() => go(0, 0)}>
-                  Start tour <ArrowRight />
-                </button>
-                <button
-                  className="more"
-                  aria-label="Tour routes and stops"
-                  onClick={() => toggle('routes')}
-                >
-                  6 stops <ChevronDown size={14} />
-                </button>
-              </div>
+            <section
+              className={square ? 'paper tour viewpoints' : 'paper tour'}
+            >
+              {square ? (
+                <div className="start">
+                  <button
+                    aria-label="Previous viewpoint"
+                    onClick={() => stepSquare(-1)}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  <button
+                    aria-label="Tour routes and stops"
+                    aria-expanded={menu === 'routes'}
+                    onClick={() => toggle('routes')}
+                  >
+                    {square.title} <ChevronDown size={15} />
+                  </button>
+                  <button
+                    aria-label="Next viewpoint"
+                    onClick={() => stepSquare(1)}
+                  >
+                    <ChevronRight />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <small>
+                    <Route />
+                    Guided tour
+                  </small>
+                  <h2>Khokana Heritage</h2>
+                  <div className="start">
+                    <button className="primary" onClick={() => go(0, 0)}>
+                      Start tour <ArrowRight />
+                    </button>
+                    <button
+                      className="more"
+                      aria-label="Tour routes and stops"
+                      onClick={() => toggle('routes')}
+                    >
+                      6 stops <ChevronDown size={14} />
+                    </button>
+                  </div>
+                </>
+              )}
               {menu === 'routes' && (
                 <div className="paper routes">
                   <small>Choose a route</small>
+                  {square && (
+                    <button onClick={() => go(0, 0)}>
+                      Start tour <ArrowRight />
+                    </button>
+                  )}
                   <button onClick={() => go(0, 1)}>
                     Temple to oil fields <ArrowRight />
                   </button>
@@ -475,7 +519,7 @@ function App() {
       {!sat && (
         <div className="hint">
           {walking ? (
-            'W A S D to walk　·　Drag to look　·　Esc to exit'
+            'WASD move · Shift run · Space jump · Drag to look · Esc exit'
           ) : (
             <>
               <Mouse />
@@ -488,6 +532,26 @@ function App() {
       )}
       {walking && (
         <div className="pad">
+          <button
+            className="paper action"
+            aria-pressed={running}
+            onClick={(e) => {
+              if (view.current) view.current.running = !running
+              setRunning(!running)
+              e.currentTarget.blur()
+            }}
+          >
+            Run
+          </button>
+          <button
+            className="paper action"
+            onClick={(e) => {
+              view.current?.jump()
+              e.currentTarget.blur()
+            }}
+          >
+            Jump
+          </button>
           {[ChevronUp, ChevronLeft, ChevronDown, ChevronRight].map((I, i) => {
             const key = ['KeyW', 'KeyA', 'KeyS', 'KeyD'][i]
             return (
@@ -555,7 +619,9 @@ function App() {
             </p>
             <p>
               In Walk, use WASD or the on-screen arrows and drag to look around.
-              In Satellite, drag the divider to compare the footprint map with
+              Hold either Shift key to run and press Space to jump. On
+              touchscreens, tap Run to toggle speed and Jump to leap. In
+              Satellite, drag the divider to compare the footprint map with
               live-loaded imagery.
             </p>
             <strong>About this reconstruction</strong>
