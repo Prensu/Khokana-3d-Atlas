@@ -1,3 +1,5 @@
+import { Sound } from './sound'
+import { Story, chapters } from './stories'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -85,7 +87,13 @@ function App() {
   const [time, setTime] = useState(15.5),
     [play, setPlay] = useState(false),
     [weather, setWeather] = useState<Weather>('Clear')
-  const [stop, setStop] = useState(-1),
+  const [stop, setStop] = useState(() =>
+      square
+        ? -1
+        : chapters.indexOf(
+            new URLSearchParams(location.search).get('story') ?? '',
+          ),
+    ),
     [tour, setTour] = useState(0),
     [focus, setFocus] = useState<Point>([0, 0])
   const Icon =
@@ -116,6 +124,7 @@ function App() {
         if (!closed) {
           view.current = new Atlas(host.current!, d, dem, tex, paving, people)
           if (square) view.current.showSquare(square)
+          else if (stop >= 0) view.current.go(stop)
           setData(d)
         }
       })
@@ -173,7 +182,14 @@ function App() {
       squareViews.length
     selectSquare(squareViews[index])
   }
+  function storyUrl(i: number) {
+    const url = new URL(location.href)
+    if (i < 0) url.searchParams.delete('story')
+    else url.searchParams.set('story', chapters[i])
+    history.replaceState(null, '', url)
+  }
   function close() {
+    storyUrl(-1)
     selectSquare()
     setStop(-1)
     setMenu('')
@@ -183,6 +199,7 @@ function App() {
     setSpin(false)
     setMenu('')
     selectSquare()
+    storyUrl(i)
     setTour(routeId)
     setStop(i)
     view.current?.go(i)
@@ -324,6 +341,7 @@ function App() {
           </div>
         )}
       </header>
+      {!sat && <Sound atlas={view} />}
       <aside hidden={sat} className="rail">
         <button
           className="paper compass"
@@ -407,7 +425,7 @@ function App() {
       </div>
       {!sat &&
         (place ? (
-          <section className="paper story" aria-live="polite">
+          <section key={stop} className="paper story" aria-live="polite">
             <div className="row">
               <small>
                 <BookOpen />
@@ -419,6 +437,7 @@ function App() {
             </div>
             <h2>{place.name}</h2>
             <p>{place.text}</p>
+            <Story stop={stop} atlas={view.current} />
             <div className="row">
               <button
                 className="previous"
