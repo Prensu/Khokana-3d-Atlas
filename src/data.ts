@@ -35,7 +35,7 @@ export const places: Place[] = [
     height: 17,
     eye: [22, 15, 26],
     walk: [13, 5.5],
-    text: 'Look up at the inclined timber lattice beneath the first roof. This three-tiered shrine to Khokana’s guardian goddess anchors Chwe Lachi square. Each year, Sikali Jatra brings the community together in honour of Rudrayani. Masked dancers carry the story of the deities into the village.',
+    text: 'Look up at the three roofs of Rudrayani Temple. Each year, people in Khokana come together for Sikali Jatra. Masked dancers tell stories about the gods and goddesses.',
   },
   {
     name: 'Dey Pukhu',
@@ -44,7 +44,7 @@ export const places: Place[] = [
     height: 0.4,
     eye: [15, 27, 15],
     walk: [10, 21],
-    text: 'Dey Pukhu sits beside Chwe Lachi. On 23 May 1996, Nepal submitted Khokana and its mustard-oil heritage to UNESCO’s Tentative List. The proposal links the industry to the village courtyards and drainage. World Heritage inscription is a separate step.',
+    text: 'This pond is next to the village square. On 23 May 1996, Nepal added Khokana and its mustard oil tradition to UNESCO’s Tentative List. This is a first step towards World Heritage status.',
   },
   {
     name: 'Mustard oil mill',
@@ -53,7 +53,7 @@ export const places: Place[] = [
     height: 4.2,
     eye: [-7.8, 2.4, 2.8],
     walk: [-43, -10.5],
-    text: 'Khokana’s millers worked wooden presses by hand. Compare the beam with a later machine.',
+    text: 'Khokana is famous for mustard oil. This model shows how a mill works. Its location is an estimate.',
   },
   {
     name: 'Khaa Pukhu',
@@ -62,7 +62,7 @@ export const places: Place[] = [
     height: 0.5,
     eye: [32, 30, 37],
     walk: [221, 53],
-    text: 'Look west from the pond towards the village. In the story of Bijuli Ghar, a home in Khokana was the first in Nepal to receive electric light, around 1911. This is a family account. This pond marks the eastern approach to the village.',
+    text: 'Look towards the village from this pond. One family remembers their home, Bijuli Ghar, as the first house in Nepal to have electric lights, around 1911.',
   },
   {
     name: 'Mustard fields',
@@ -71,7 +71,7 @@ export const places: Place[] = [
     height: 1,
     eye: [28, 15, -24],
     walk: [361, -240],
-    text: 'Mustard flowers turn parts of the valley yellow in the cool season. Khokana’s oil-making tradition links these fields with the presses in town. The farmland outline is mapped here. Individual crops and plot divisions are illustrative.',
+    text: 'In the cooler months, yellow mustard flowers cover parts of the valley. The map shows real farmland. The crops shown here may change from year to year.',
   },
   {
     name: 'Tarpa Pukhu Hiti',
@@ -80,7 +80,7 @@ export const places: Place[] = [
     height: 2,
     eye: [5, 5, -10],
     walk: [-430, 75],
-    text: 'A hiti is a public water spout, often reached by descending stone steps. Across the Kathmandu Valley these places supplied water and gave neighbours a place to meet. This model marks the mapped spout with an illustrative stone basin.',
+    text: 'A hiti is a public water spout. People walked down the steps to collect water and meet their neighbours. The spout is on the map. We estimated the shape of the stone basin.',
   },
 ]
 export function random(seed: number) {

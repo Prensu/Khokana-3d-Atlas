@@ -122,4 +122,4 @@ The Python build extracts the JSON embedded in the supplied [Khokana.html](sourc
 
 [Festival introduction](https://khokana.live/?story=temple) · [UNESCO submission](https://khokana.live/?story=pond) · [Seed to oil](https://khokana.live/?story=oil) · [Bijuli Ghar](https://khokana.live/?story=light)
 
-Turn on **Sound** for captioned, simulated bells and press sounds. Open the names in the mill and electricity stories for summaries of published interviews and optional device narration. [Sources, fieldwork and testing](docs/stories.md)
+Turn on **Sound** for captioned, simulated bells and press sounds. Tap a name in the mill or electricity story to hear a short summary and read along. The AI narrator works independently of the Sound switch. [Sources, fieldwork and testing](docs/stories.md)
