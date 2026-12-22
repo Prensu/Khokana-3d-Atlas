@@ -35,7 +35,7 @@ export const places: Place[] = [
     height: 17,
     eye: [22, 15, 26],
     walk: [13, 5.5],
-    text: 'Look up at the inclined timber lattice beneath the first roof. This three-tiered shrine to Khokana’s guardian goddess anchors Chwe Lachi square. During the annual jatra, worship moves out into the streets.',
+    text: 'Look up at the inclined timber lattice beneath the first roof. This three-tiered shrine to Khokana’s guardian goddess anchors Chwe Lachi square. Each year, Sikali Jatra brings the community together in honour of Rudrayani. Masked dancers carry the story of the deities into the village.',
   },
   {
     name: 'Dey Pukhu',
@@ -44,7 +44,7 @@ export const places: Place[] = [
     height: 0.4,
     eye: [15, 27, 15],
     walk: [10, 21],
-    text: 'This rectangular pond beside the temple was once fed by a rajkulo, a traditional water channel. Its water level changes with the seasons. The pond and the square share a role in the Rudrayani festivities.',
+    text: 'Dey Pukhu sits beside Chwe Lachi. On 23 May 1996, Nepal submitted Khokana and its mustard-oil heritage to UNESCO’s Tentative List. The proposal links the industry to the village courtyards and drainage. World Heritage inscription is a separate step.',
   },
   {
     name: 'Mustard oil mill',
@@ -53,7 +53,7 @@ export const places: Place[] = [
     height: 4.2,
     eye: [-7.8, 2.4, 2.8],
     walk: [-43, -10.5],
-    text: 'Under the timber shelter, look for the long press beam and the vessels below it. Khokana’s millers traditionally roasted and crushed mustard seed before pressing out the oil. This workshop illustrates the craft at an assumed location.',
+    text: 'Khokana’s millers worked wooden presses by hand. Compare the beam with a later machine.',
   },
   {
     name: 'Khaa Pukhu',
@@ -62,7 +62,7 @@ export const places: Place[] = [
     height: 0.5,
     eye: [32, 30, 37],
     walk: [221, 53],
-    text: 'The pond marks the approach from the east. Look west along the road towards the older settlement. Open spaces around water, shrines and lanes help define the pattern of a Newar town.',
+    text: 'Look west from the pond towards the village. In the story of Bijuli Ghar, a home in Khokana was the first in Nepal to receive electric light, around 1911. This is a family account. This pond marks the eastern approach to the village.',
   },
   {
     name: 'Mustard fields',

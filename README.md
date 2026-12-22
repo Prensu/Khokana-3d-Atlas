@@ -117,3 +117,9 @@ The Python build extracts the JSON embedded in the supplied [Khokana.html](sourc
 - [World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer) © Esri, Maxar, Earthstar Geographics and the GIS User Community. Review the provider's terms before public deployment.
 - [Khokana local history and traditions](https://en.wikipedia.org/wiki/Khokana) and [Rudrayani Temple photograph](https://commons.wikimedia.org/wiki/File:Khokana-Rudrayani-Tempel-06-2014-gje.jpg). The photograph is a modelling reference. The scene uses original procedural geometry and textures.
 - Visual reference supplied for the project, [Naksa · Patan](https://naksa.therashverse.com/patan). The atlas uses its own graphics.
+
+## Listen to Khokana
+
+[Festival introduction](https://khokana.live/?story=temple) · [UNESCO submission](https://khokana.live/?story=pond) · [Seed to oil](https://khokana.live/?story=oil) · [Bijuli Ghar](https://khokana.live/?story=light)
+
+Turn on **Sound** for captioned, simulated bells and press sounds. Open the names in the mill and electricity stories for summaries of published interviews and optional device narration. [Sources, fieldwork and testing](docs/stories.md)

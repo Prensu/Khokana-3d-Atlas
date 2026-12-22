@@ -1,4 +1,4 @@
-import { galleryWay, onMonument } from './layout'
+import { millSite, galleryWay, onMonument } from './layout'
 import { squareBuilding } from './square'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -296,6 +296,7 @@ export class Atlas {
     this.frame()
   }
   private square?: SquareView
+  private millClose = false
   private projection() {
     const { cam, controls } = this
     const street = this.mode === '3D View' && this.square
@@ -308,9 +309,24 @@ export class Atlas {
         : street
           ? clamp((2 * Math.atan(width / cam.aspect) * 180) / Math.PI, 42, 100)
           : 42
+    cam.clearViewOffset()
+    if (this.millClose && this.mode === '3D View') {
+      controls.minDistance = 1
+      cam.fov = clamp(54 / cam.aspect, 54, 96)
+      if (cam.aspect < 1)
+        cam.setViewOffset(
+          innerWidth,
+          innerHeight,
+          0,
+          innerHeight * 0.1,
+          innerWidth,
+          innerHeight,
+        )
+    }
     cam.updateProjectionMatrix()
   }
   showSquare(view: SquareView) {
+    this.millClose = false
     this.square = view
     this.fly = undefined
     this.controls.target.fromArray(view.target)
@@ -479,6 +495,7 @@ export class Atlas {
     cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ')
   }
   private glide(to: T.Vector3, eye: T.Vector3) {
+    this.millClose = false
     this.square = undefined
     this.projection()
     this.fly = {
@@ -488,6 +505,32 @@ export class Atlas {
       at: this.controls.target.clone(),
       start: performance.now(),
     }
+  }
+  inspectMill(stage: number) {
+    const { x, n, angle } = millSite
+    const u = [-2.2, -1.02, 0.56, 1.38][stage]
+    const c = Math.cos(angle),
+      s = Math.sin(angle)
+    const at = (v: number, h: number) =>
+      new V(x + u * c + v * s, this.ground(x, n) + h, -n - u * s + v * c)
+    const eye = at(2.79, 2.06),
+      target = at(stage === 3 ? 1.35 : 0.92, [1, 0.98, 1.12, 0.59][stage])
+    this.fly = undefined
+    this.spin = false
+    if (this.mode === 'Walk') {
+      this.cam.position.copy(eye)
+      this.yaw = angle
+      this.pitch = -Math.atan2(
+        eye.y - target.y,
+        Math.hypot(eye.x - target.x, eye.z - target.z),
+      )
+      return
+    }
+    this.millClose = true
+    this.projection()
+    this.controls.target.copy(target)
+    this.cam.position.copy(eye)
+    this.controls.update()
   }
   go(i: number) {
     if (this.mode === 'Walk') {
@@ -521,7 +564,11 @@ export class Atlas {
   zoom(mult: number) {
     const p = this.controls.target
     this.fly = undefined
-    this.cam.position.sub(p).multiplyScalar(mult).clampLength(6, 1100).add(p)
+    this.cam.position
+      .sub(p)
+      .multiplyScalar(mult)
+      .clampLength(this.controls.minDistance, 1100)
+      .add(p)
   }
   private drawMap() {
     this.map.width = this.map.height = 1200

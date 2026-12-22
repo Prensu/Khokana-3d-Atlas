@@ -843,3 +843,101 @@ button[aria-pressed] {
     display: none;
   }
 }
+.sound {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: var(--edge);
+  top: 116px;
+  border-radius: 18px;
+  z-index: 3;
+  font-size: 13px;
+}
+.sound button {
+  border-radius: 18px;
+  padding: 9px 13px;
+}
+.sound span:not(:empty) {
+  padding: 0 12px 0 7px;
+  font-size: 12px;
+}
+.stages {
+  display: flex;
+  gap: 4px;
+  background: #eee3d1;
+  padding: 4px;
+  border-radius: 13px;
+}
+.stages button {
+  flex: 1;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.source {
+  font-size: 12px;
+  margin: -6px 0 14px;
+  color: #81523c;
+}
+.source a {
+  text-underline-offset: 3px;
+}
+.story {
+  max-height: calc(100dvh - 190px);
+  overflow: auto;
+}
+@media (max-width: 760px) {
+  .sound {
+    top: 137px;
+  }
+  .story {
+    max-height: 39dvh;
+    width: min(325px, calc(100% - 65px));
+  }
+  .sound span:not(:empty) {
+    max-width: 190px;
+  }
+}
+@media (max-height: 570px) {
+  .sound {
+    top: 80px;
+  }
+  .story {
+    max-height: 48dvh;
+  }
+}
+.account {
+  margin: 10px 0 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  color: #624936;
+  font-size: 12px;
+}
+.account summary {
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  color: var(--accent);
+}
+.account button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+}
+.account .row {
+  margin-bottom: 6px;
+}
+.account p {
+  margin-bottom: 6px;
+}
+.story > .row:last-child {
+  position: sticky;
+  bottom: -15px;
+  background: var(--paper);
+  padding: 7px 0;
+  box-shadow: 0 -5px 6px var(--paper);
+}
+@media (max-width: 760px) {
+  .sound span:not(:empty) {
+    font-size: 11px;
+    max-width: 212px;
+  }
+}

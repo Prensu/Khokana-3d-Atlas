@@ -352,6 +352,7 @@ export function heritage(b: Builder) {
 }
 function mill(b: Builder, [x, n]: Point, a: number) {
   const at = local(x, b.ground(x, n), -n, a)
+  const rear = (u: number, h: number, v: number) => at(u, h, v - 0.61)
   b.prop(at(0, 0.14, 0), 6.6, 0.28, 3.2, 0xa08971, a)
   for (const k of [-1, 1]) {
     b.prop(at(0, 3.12, k * 1.27), 6.7, 0.24, 0.24, wood, a)
@@ -367,22 +368,93 @@ function mill(b: Builder, [x, n]: Point, a: number) {
       3,
       0.8,
     )
-    b.prop(at(-1.9, 1.47, k * 0.39), 0.28, 2.42, 0.28, mahogany, a)
+    b.prop(rear(-1.9, 1.47, k * 0.39), 0.28, 2.42, 0.28, mahogany, a)
   }
-  b.prop(at(-1.9, 2.5, 0), 0.5, 0.33, 1.23, wood, a)
-  b.beam(at(-2.43, 1.35, 0), at(2.67, 1.98, 0), 0.48, 0x85502a)
-  b.drum(at(-0.86, 0.65, 0), 0.57, 0.8, 0x724223)
-  b.drum(at(-0.86, 1.19, 0), 0.43, 0.45, wood)
+  b.prop(rear(-1.9, 2.5, 0), 0.5, 0.33, 1.23, wood, a)
+  b.beam(rear(-2.43, 1.35, 0), rear(2.67, 1.98, 0), 0.48, 0x85502a)
+  b.drum(rear(-0.86, 0.65, 0), 0.57, 0.8, 0x724223)
+  b.drum(rear(-0.86, 1.19, 0), 0.43, 0.45, wood)
   for (let j = 0; j < 4; j++)
-    b.drum(at(2.24, 0.68 + 0.11 * j, 0), 0.41, 0.1, 0x655043)
+    b.drum(rear(2.24, 0.68 + 0.11 * j, 0), 0.41, 0.1, 0x655043)
   for (const j of [-1, 1]) {
-    b.prop(at(2.24, 0.56, j * 0.4), 0.09, 0.56, 0.09, wood, a)
-    b.beam(at(2.24, 0.8, j * 0.4), at(2.24, 1.91, 0), 0.065, 0xe5c082)
+    b.prop(rear(2.24, 0.56, j * 0.4), 0.09, 0.56, 0.09, wood, a)
+    b.beam(rear(2.24, 0.8, j * 0.4), rear(2.24, 1.91, 0), 0.065, 0xe5c082)
   }
   for (let j = 0; j < 5; j++) {
-    b.prop(at(-0.86, 0.45 + 0.148 * j, 0), 1.07, 0.06, 1.07, 0x3b2419, a)
-    b.drum(at(-0.86, 1.19 + 0.03 * j, 0), 0.434, 0.019, 0xc79047)
+    b.prop(rear(-0.86, 0.45 + 0.148 * j, 0), 1.07, 0.06, 1.07, 0x3b2419, a)
+    b.drum(rear(-0.86, 1.19 + 0.03 * j, 0), 0.434, 0.019, 0xc79047)
   }
+  // Timber handwheel and lower compression beam.
+  b.beam(rear(-2.43, 0.68, 0), rear(1.87, 0.68, 0), 0.25, wood)
+  const rim = (t: number) =>
+    rear(2.23 + 0.46 * Math.cos(t), 1.65 + 0.46 * Math.sin(t), 0.46)
+  for (let i = 0; i < 24; i++) {
+    b.beam(rim((i * Math.PI) / 12), rim(((i + 1) * Math.PI) / 12), 0.078, wood)
+    if (i % 4 === 0)
+      b.beam(rear(2.23, 1.65, 0.46), rim((i * Math.PI) / 12), 0.046, wood)
+  }
+  b.beam(rear(2.23, 1.65, 0.56), rear(2.23, 1.65, -0.17), 0.16, mahogany)
+  // The front bench shows the sequence from left to right. Keep the
+  // older beam behind it so the two technologies are distinguishable.
+  const iron = 0x38302c,
+    vermilion = 0x9c3221
+  for (const j of [-1, 0, 1]) {
+    const u = -2.23 + 0.26 * j
+    b.orb(at(u, 0.65, 0.51 + j * 0.39), 0.36, 0.44, 0.31, 0xdac69d)
+    b.drum(at(u, 1.02, 0.51 + j * 0.39), 0.24, 0.12, 0xbca481)
+    b.drum(at(u, 1.085, 0.51 + j * 0.39), 0.21, 0.048, 0x604321)
+    for (let k = 1; k <= 24; k++) {
+      const r = Math.sqrt(k) * 0.037
+      b.orb(
+        at(
+          u + r * Math.cos(k * 2.4),
+          1.12,
+          0.51 + j * 0.39 + r * Math.sin(k * 2.4),
+        ),
+        0.024,
+        0.021,
+        0.024,
+        k % 3 ? 0x412b19 : 0xa2712f,
+      )
+    }
+  }
+  // Fired brick hearth with an iron roasting pan and long stirring paddle.
+  for (let i = 0; i < 5; i++)
+    for (let k = -1; k <= 1; k++) {
+      if (!k && i < 3) continue
+      b.prop(
+        at(-1.02 + k * 0.33, 0.35 + i * 0.13, 0.87),
+        0.32,
+        0.121,
+        0.81,
+        (i + k) % 2 ? 0x9a4d32 : 0xad6547,
+        a,
+      )
+    }
+  b.prop(at(-1.02, 0.49, 0.96), 0.35, 0.38, 0.32, iron, a)
+  for (let i = -1; i <= 1; i++)
+    b.orb(at(-1.02 + i * 0.086, 0.38, 1.15), 0.05, 0.04, 0.11, 0xdf6c26)
+  b.drum(at(-1.02, 0.98, 0.87), 0.52, 0.16, iron)
+  b.drum(at(-1.02, 1.066, 0.87), 0.47, 0.02, 0x6c421a)
+  b.beam(at(-1.25, 1.09, 0.88), at(-0.59, 1.63, 1.16), 0.053, wood)
+  // Red mechanical expeller and feed hopper, after the 2014 mill photos.
+  for (const u of [0.03, 1.11]) {
+    b.prop(at(u, 0.89, 0.88), 0.16, 1.21, 0.58, vermilion, a)
+    b.prop(at(u, 0.36, 0.88), 0.32, 0.13, 0.74, iron, a)
+  }
+  for (const h of [0.64, 1.28])
+    b.prop(at(0.57, h, 0.88), 1.4, 0.13, 0.62, vermilion, a)
+  for (let i = 0; i < 11; i++) {
+    b.prop(at(0.14 + i * 0.087, 0.96, 0.94), 0.069, 0.52, 0.43, iron, a)
+    b.orb(at(0.14 + i * 0.087, 1.22, 1.18), 0.025, 0.026, 0.025, 0xc4ab86)
+  }
+  for (let j = 0; j < 7; j++)
+    b.drum(at(0.28, 1.36 + j * 0.085, 0.86), 0.13 + 0.033 * j, 0.092, vermilion)
+  b.drum(at(0.28, 1.915, 0.86), 0.31, 0.021, iron)
+  b.beam(at(0.72, 0.66, 1.18), at(1.39, 0.59, 1.38), 0.066, 0xaf8e51)
+  b.drum(at(1.4, 0.41, 1.36), 0.21, 0.26, bronze)
+  b.drum(at(1.4, 0.545, 1.36), 0.185, 0.017, 0xe3a126)
+  b.drum(at(1.39, 0.568, 1.38), 0.012, 0.061, 0xe8a52a)
   for (const k of [-2, -1, 0]) {
     b.orb(at(k * 0.73, 0.55, -0.96), 0.29, 0.37, 0.29, bronze)
     b.drum(at(k * 0.73, 0.91, -0.96), 0.19, 0.08, gold)
