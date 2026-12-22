@@ -1,111 +1,113 @@
 import { useState, useRef, useEffect } from 'react'
+import { Play, Pause } from 'lucide-react'
 import type { Atlas } from './engine'
 export const chapters = ['temple', 'pond', 'oil', 'light', 'fields', 'hiti']
 const process = [
   [
     'Seed',
-    'Clean and sort the mustard seed. Look for the open sack beside the hearth.',
+    'First, clean the mustard seeds. Look for the sacks next to the stove.',
   ],
-  [
-    'Roast',
-    'Warm the seed in a broad pan, stirring it so the batch roasts evenly.',
-  ],
+  ['Roast', 'Stir the seeds in a hot pan so they roast evenly.'],
   [
     'Press',
-    'Crush and press the roasted seed. The wooden beam shows the older method. The red machine is a later mechanical press.',
+    'The wooden press squeezes oil from the seeds. Today, some mills use machines like the red one.',
   ],
   [
     'Oil',
-    'Collect the golden oil and let the sediment settle. The compressed seed remains as a solid cake called peena.',
+    'The oil flows into a bowl. The seeds left behind form a hard cake called peena.',
   ],
 ]
 const accounts = [
   {
     name: 'Bhim Lal Maharjan',
-    year: 2020,
-    slug: 'khokana-hasnt-stopped-producing-mustard-oil-but-the-mode-of-production-has-changed',
-    text: 'At 81, Bhim Lal Maharjan remembered balancing oil on a bamboo shoulder pole called a kharpan. In Patan, some customers paid him in cash. Others traded mustard seed for the oil.',
+    file: '/bhim-lal.mp3',
+    text: 'Bhim Lal Maharjan used to carry mustard oil to Patan. He balanced the oil on a bamboo pole called a kharpan. Some people paid him in cash. Others gave him mustard seeds in return.',
   },
   {
     name: 'Kanchha Maharjan',
-    year: 2017,
-    slug: 'khokana-oil-capital-kathmandu',
-    text: 'At Gabu Jyaasha mill, Kanchha Maharjan explained what made Khokana oil distinctive. He valued its fragrance and reddish colour. He worried that changes in the seed supply would alter the oil.',
+    file: '/kanchha.mp3',
+    text: 'Kanchha Maharjan knew Khokana’s oil by its rich smell and red colour. At the mill, he noticed that the oil smelled different when the seeds came from far away.',
   },
   {
     name: 'Madan Krishna Maharjan',
-    year: 2021,
-    slug: 'bijuli-ghar-the-story-of-nepals-first-house-with-electricity',
-    text: 'Madan Krishna Maharjan grew up hearing his grandfather’s story of the evening neighbours gathered to see electric bulbs light up their family home. The house became known as Bijuli Ghar.',
+    file: '/madan-krishna.mp3',
+    text: 'Madan Krishna Maharjan grew up hearing a story from his grandfather. One evening, neighbours gathered at their house to see electric lights for the first time. People called it Bijuli Ghar, the house of light.',
   },
 ]
-function Account({ index }: { index: number }) {
-  const item = accounts[index]
-  const [playing, setPlaying] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const current = useRef<SpeechSynthesisUtterance | null>(null)
-  function cancel() {
-    if (!current.current) return
-    current.current = null
-    window.speechSynthesis.cancel()
-  }
-  useEffect(() => cancel, [])
-  function read() {
-    if (playing) {
-      cancel()
-      setPlaying(false)
+function Accounts({ ids }: { ids: number[] }) {
+  const [selected, select] = useState(-1),
+    [playing, setPlaying] = useState(false),
+    [failed, fail] = useState(false)
+  const audio = useRef<HTMLAudioElement>(null)
+  useEffect(() => {
+    const player = audio.current!
+    const hide = () => {
+      if (document.hidden) player.pause()
+    }
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      document.removeEventListener('visibilitychange', hide)
+      player.pause()
+    }
+  }, [])
+  function listen(i: number) {
+    const player = audio.current!
+    if (i === selected && !player.paused) {
+      player.pause()
       return
     }
-    const speech = new SpeechSynthesisUtterance(item.text)
-    current.current = speech
-    speech.lang = 'en-US'
-    speech.rate = 0.93
-    speech.onend = speech.onerror = (event: Event) => {
-      if (current.current !== speech) return
-      current.current = null
-      setPlaying(false)
-      if (event.type === 'error') setFailed(true)
+    if (i !== selected || failed) {
+      player.src = accounts[i].file
+      select(i)
+      fail(false)
     }
-    setPlaying(true)
-    window.speechSynthesis.speak(speech)
+    player.play().catch((e) => {
+      if (e.name !== 'AbortError') fail(true)
+    })
   }
   return (
-    <details
-      className="account"
-      onToggle={(e) => {
-        if (!e.currentTarget.open) {
-          cancel()
+    <div className="accounts">
+      <div className="voice-label">Listen to a story · AI narration</div>
+      {ids.map((i) => {
+        const item = accounts[i],
+          active = selected === i,
+          live = active && playing
+        const Icon = live ? Pause : Play
+        return (
+          <div key={i} className="account">
+            <button
+              aria-label={(live ? 'Pause ' : 'Play ') + item.name}
+              aria-expanded={active}
+              onClick={() => listen(i)}
+            >
+              <Icon size={15} fill="currentColor" />
+              {item.name}
+            </button>
+            {active && <p>{item.text}</p>}
+          </div>
+        )
+      })}
+      <audio
+        ref={audio}
+        preload="none"
+        controls={selected >= 0}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onEnded={() => setPlaying(false)}
+        onError={() => {
           setPlaying(false)
-        }
-      }}
-    >
-      <summary>
-        {item.name} · {item.year}
-      </summary>
-      <p>{item.text}</p>
-      <div className="row">
-        {!failed &&
-        'speechSynthesis' in window &&
-        'SpeechSynthesisUtterance' in window ? (
-          <button onClick={read} aria-pressed={playing}>
-            {playing ? 'Stop narration' : 'Read aloud'}
-          </button>
-        ) : (
-          <span>Text only</span>
-        )}
-        <a
-          target="_blank"
-          rel="noreferrer"
-          href={'https://english.onlinekhabar.com/' + item.slug + '.html'}
-        >
-          Onlinekhabar ↗
-        </a>
-      </div>
-      <div>Interview summary · Device voice</div>
-    </details>
+          fail(true)
+        }}
+      />
+      {failed && selected >= 0 && (
+        <p role="alert">
+          Couldn’t play the story. Tap the name to retry or{' '}
+          <a href={accounts[selected].file}>open the audio</a>.
+        </p>
+      )}
+    </div>
   )
 }
-
 export function Story({ stop, atlas }: { stop: number; atlas: Atlas | null }) {
   const [stage, select] = useState(-1)
   if (stop === 2)
@@ -127,38 +129,12 @@ export function Story({ stop, atlas }: { stop: number; atlas: Atlas | null }) {
         </div>
         <p>
           {stage < 0
-            ? 'Choose a stage to follow the seed through the mill.'
+            ? 'Pick a step to see how people make mustard oil.'
             : process[stage][1]}
         </p>
-        <div className="source">
-          Illustrative site ·{' '}
-          <a
-            href="https://commons.wikimedia.org/wiki/File:Khokana-60-Oelmuehle-2014-gje.jpg"
-            target="_blank"
-            rel="noreferrer"
-          >
-            2014 mill photograph
-          </a>
-        </div>
-        <Account index={0} />
-        <Account index={1} />
+        <Accounts ids={[0, 1]} />
       </>
     )
-  const links = [
-    ['Sikali Jatra', 'https://en.wikipedia.org/wiki/Khokana#Sikhali_Jatra'],
-    [
-      'UNESCO · Tentative List 844',
-      'https://whc.unesco.org/en/tentativelists/844/',
-    ],
-    [],
-  ]
-  if (stop === 3) return <Account index={2} />
-  const link = links[stop]
-  return link ? (
-    <div className="source">
-      <a href={link[1]} target="_blank" rel="noreferrer">
-        {link[0]} ↗
-      </a>
-    </div>
-  ) : null
+  if (stop === 3) return <Accounts ids={[2]} />
+  return null
 }

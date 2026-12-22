@@ -651,6 +651,17 @@ function App() {
               Satellite, drag the divider to compare the footprint map with
               live-loaded imagery.
             </p>
+            <p>
+              Tap a name to hear a short story. The voice is an AI narrator from
+              ElevenLabs. Sound controls the bell and oil press separately.{' '}
+              <a
+                href="https://github.com/Prensu/Khokana-3d-Atlas/blob/Main/docs/stories.md"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Story sources
+              </a>
+            </p>
             <strong>About this reconstruction</strong>
             <p>
               OpenStreetMap supplies the footprints, roads and four landmarks.{' '}

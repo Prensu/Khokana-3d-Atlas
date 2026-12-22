@@ -11,17 +11,27 @@ try {
   })
   p.setDefaultTimeout(90000)
   const issues = []
-  // Test speech dispatch without requiring an OS voice on headless Linux.
+  const assets = new Set()
+  p.on('response', (r) => {
+    if (r.ok() && r.url().endsWith('.mp3'))
+      assets.add(new URL(r.url()).pathname)
+  })
   await p.addInitScript(() => {
-    window.spoken = []
-    Object.defineProperty(window, 'speechSynthesis', {
-      value: {
-        speak(u) {
-          window.spoken.push(u.text)
-        },
-        cancel() {},
+    window.heard = []
+    document.addEventListener(
+      'timeupdate',
+      (e) => {
+        const a = e.target
+        if (
+          a instanceof HTMLAudioElement &&
+          a.currentTime > 0.25 &&
+          !a.error &&
+          a.duration > 5
+        )
+          window.heard.push(new URL(a.currentSrc).pathname)
       },
-    })
+      true,
+    )
   })
   p.on('pageerror', (e) => issues.push(e.message))
   const button = (name) => p.getByRole('button', { name, exact: true })
@@ -38,26 +48,32 @@ try {
       })
     console.log(name)
   }
-  const account = p.locator('.account').first()
-  await account.locator('summary').click()
-  await account.getByText(/kharpan/).waitFor()
-  await button('Read aloud').click()
-  assert.match(await p.evaluate(() => window.spoken[0]), /Bhim Lal/)
-  await button('Stop narration').click()
+  async function play(name, file) {
+    await button('Play ' + name).click()
+    await p.waitForFunction((f) => window.heard.includes(f), file)
+    assert(assets.has(file))
+    console.log('Audio advanced', file)
+  }
+  assert.equal(await p.locator('.accounts a').count(), 0)
+  await play('Bhim Lal Maharjan', '/bhim-lal.mp3')
+  await play('Kanchha Maharjan', '/kanchha.mp3')
   await button('Next stop').click()
-  await p
-    .locator('.story')
-    .getByText(/In the story of Bijuli Ghar/)
-    .waitFor()
+  await play('Madan Krishna Maharjan', '/madan-krishna.mp3')
   await button('Previous stop').click()
   await button('Previous stop').click()
   await p.getByText(/23 May 1996/).waitFor()
   await button('Previous stop').click()
   await p
     .locator('.story')
-    .getByText(/Each year, Sikali/)
+    .getByText(/Sikali Jatra/)
     .waitFor()
   await p.getByText(/Temple bell rings/).waitFor()
+  await p.waitForFunction(() =>
+    performance
+      .getEntriesByType('resource')
+      .some((e) => e.name.endsWith('/temple-bell.mp3')),
+  )
+  assert(assets.has('/temple-bell.mp3'))
   await button('Village sounds').click()
   assert.equal(
     await button('Village sounds').getAttribute('aria-pressed'),

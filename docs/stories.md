@@ -1,8 +1,8 @@
 # Listening to Khokana
 
-Choose **Sound** to hear the bell near Rudrayani Temple or the press at the model workshop. The sounds are original Web Audio simulations with captions. Volume follows the camera's ground position in Walk and the point being explored in orbit mode. Switching to Satellite turns sound off.
+Choose **Sound** to hear the bell near Rudrayani Temple or the press at the model workshop. The bell is an ElevenLabs sound effect with a short courtyard echo. A second, quieter strike sometimes follows. After each group of strikes, the bell rests for 24 to 57 seconds. Web Audio creates the press sound. Both have captions. Volume follows the camera's ground position in Walk and the point being explored in orbit mode. Switching to Satellite turns sound off.
 
-The mill and electricity stories have expandable interview summaries. **Read aloud** uses the device's speech synthesizer if available. The text stays visible while it plays. These summaries paraphrase published interviews in the third person. No speaker was recorded or impersonated for the atlas.
+Tap a name to play or pause the story, or use the audio controls to skip back. The text stays visible during playback. Each MP3 uses George, an ElevenLabs AI narrator. The atlas hosts these files directly. Ambient sounds fade down while the narrator speaks. These summaries paraphrase published interviews in the third person. No speaker was recorded or impersonated for the atlas.
 
 ## Evidence for the tour
 
@@ -22,4 +22,4 @@ The mill and electricity stories have expandable interview summaries. **Read alo
 
 ## Verification
 
-After npm run build, serve dist on port 4197 and run node tests/stories.mjs. The test uses browser audio synthesis for ambient sounds and a mock speech queue to check the narration text and stop control. Device pronunciation and speaker quality need a listening review on target phones.
+After npm run build, serve dist on port 4197 and run node tests/stories.mjs. The test opens the mill at phone width, plays all three story files, checks playback time and confirms the bell file loads. Device pronunciation and speaker quality still need a listening review on target phones.
