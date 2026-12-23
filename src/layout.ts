@@ -31,23 +31,6 @@ export const shrineSite: Site = {
   d: 2.03,
 }
 export const millSite: Site = { x: -37, n: -12.45, angle: -0.4, w: 3.3, d: 1.6 }
-const obstacles = [gallerySite, pondSite, southSite, shrineSite, millSite].map(
-  (site) => ({
-    ...site,
-    c: Math.cos(site.angle),
-    s: Math.sin(site.angle),
-  }),
-)
-export function onMonument(x: number, n: number) {
-  return obstacles.some(({ x: a, n: b, c, s, w, d }) => {
-    const dx = x - a,
-      dn = n - b
-    return (
-      Math.abs(dx * c + dn * s) < w + 0.2 && Math.abs(dx * s - dn * c) < d + 0.2
-    )
-  })
-}
-
 // Approximate reconstruction on the lane about 50 m north of Rudrayani.
 // Way 359250129 supplies a footprint only. It is not a confirmed address.
 export const museumSite = {
@@ -57,6 +40,28 @@ export const museumSite = {
   angle: 2.52,
   w: 7.6,
   d: 6.2,
+}
+
+const obstacles = [
+  gallerySite,
+  pondSite,
+  southSite,
+  shrineSite,
+  millSite,
+  museumSite,
+].map((site) => ({
+  ...site,
+  c: Math.cos(site.angle),
+  s: Math.sin(site.angle),
+}))
+export function onMonument(x: number, n: number) {
+  return obstacles.some(({ x: a, n: b, c, s, w, d }) => {
+    const dx = x - a,
+      dn = n - b
+    return (
+      Math.abs(dx * c + dn * s) < w + 0.4 && Math.abs(dx * s - dn * c) < d + 0.4
+    )
+  })
 }
 
 export const shikali = { x: -1242, n: 860, radius: 150 }

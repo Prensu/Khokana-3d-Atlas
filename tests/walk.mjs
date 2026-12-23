@@ -1,11 +1,12 @@
 import { strict as assert } from 'node:assert'
-import { PerspectiveCamera, Vector3 } from 'three'
+import { PerspectiveCamera, Vector3, MeshLambertMaterial, Scene } from 'three'
 import { createServer } from 'vite'
 import { readFileSync } from 'node:fs'
 
 // Exercise the same walk integrator without depending on display frame rate.
 const server = await createServer({
   server: { middlewareMode: true, hmr: false },
+  optimizeDeps: { noDiscovery: true },
   appType: 'custom',
 })
 try {
@@ -104,6 +105,116 @@ try {
     water: [],
     lots: [],
   })
+  const { Clearance, nearWall } =
+    await server.ssrLoadModule('/src/clearance.ts')
+  const { Builder, buildings: generate } =
+    await server.ssrLoadModule('/src/mesh.ts')
+  const { heritage } = await server.ssrLoadModule('/src/heritage.ts')
+  const { squareBuilding } = await server.ssrLoadModule('/src/square.ts')
+  const { shikali, museumSite } = await server.ssrLoadModule('/src/layout.ts')
+  assert.deepEqual(
+    places.map((p) => p.id),
+    ['temple', 'pond', 'light', 'oil', 'kha', 'shikali', 'fields', 'hiti'],
+  )
+  assert(atlas.clear(shikali.x, shikali.n - 15))
+  assert(!atlas.clear(shikali.x + 151, shikali.n))
+  assert(!atlas.clear(shikali.x, shikali.n))
+  const block = [
+    [0, 0],
+    [2, 0],
+    [2, 2],
+    [0, 2],
+  ]
+  assert(nearWall(2.39, 1, block))
+  assert(!nearWall(2.41, 1, block))
+  atlas.lots = buildings.map(([p]) => ({ p, x: -500, u: 500, n: -500, v: 500 }))
+  atlas.water = pond
+  for (let stage = 0; stage < 4; stage++) {
+    atlas.cam.position.set(0, 0, 0)
+    atlas.inspectMill(stage)
+    assert(
+      atlas.clear(...atlas.position),
+      'mill stage ' + stage + ' too close to wall',
+    )
+  }
+  for (const [i, place] of places.entries()) {
+    atlas.walkAt(i)
+    assert(atlas.clear(...atlas.position), place.name + ' walk entry blocked')
+  }
+  atlas.lots = []
+  atlas.water = []
+  const roofs = new Clearance(),
+    scene = new Scene()
+  const mat = new MeshLambertMaterial()
+  const builder = new Builder(
+    scene,
+    new Proxy({}, { get: () => mat }),
+    height,
+    roofs,
+  )
+  globalThis.innerWidth = 1440
+  let tankCount = 0
+  const drum = builder.drum.bind(builder)
+  builder.drum = (pos, r, h, color, ...args) => {
+    if (color === 0x817971) {
+      tankCount++
+      assert(Math.hypot(pos[0], pos[2]) > 60)
+    }
+    drum(pos, r, h, color, ...args)
+  }
+  generate(
+    builder,
+    data,
+    (b, house) => house[4] === museumSite.way || squareBuilding(b, house),
+  )
+  assert.equal(tankCount, 8)
+  heritage(builder)
+  assert(
+    scene.children.some(
+      (m) => m.isInstancedMesh && m.geometry.getAttribute('buildingId'),
+    ),
+  )
+  let count = 0
+  for (const {
+    at: [x, n],
+  } of places.filter((p) => ['temple', 'pond'].includes(p.id))) {
+    for (let i = 0; i < 360; i++) {
+      const angle = (i * Math.PI) / 180
+      for (const radius of [2, 6, 12, 15, 20, 25, 30, 40, 60]) {
+        const eye = new Vector3(
+          x + radius * Math.cos(angle),
+          2,
+          -n + radius * Math.sin(angle),
+        )
+        eye.y = roofs.floor(eye.x, eye.z, eye.y)
+        for (const box of roofs.boxes) {
+          if (
+            eye.x >= box.min.x - 1 &&
+            eye.x <= box.max.x + 1 &&
+            eye.z >= box.min.z - 1 &&
+            eye.z <= box.max.z + 1
+          )
+            assert(eye.y >= box.max.y + 3 - 1e-6)
+        }
+        count++
+      }
+    }
+  }
+  const screen = new Clearance()
+  const slot = screen.add()
+  screen.boxes[slot].set(new Vector3(-2, 0, -2), new Vector3(2, 8, 2))
+  const eye = new Vector3(0, 8, 10),
+    aim = new Vector3(0, 1, -10)
+  screen.fade(eye, aim, 0.1, true)
+  assert(screen.opacity[slot] < 255 && screen.opacity[slot] > 51)
+  screen.fade(eye, aim, 0.3, true)
+  assert.equal(screen.opacity[slot], 51)
+  screen.fade(eye, aim, 0.3, false)
+  assert.equal(screen.opacity[slot], 255)
+  console.log(
+    count,
+    'orbit and zoom positions cleared model roofs. Fade and tank counts passed.',
+  )
   const overview = squareViews.find((view) => view.id === 'square')
   atlas.square = overview
   atlas.eye = new Vector3().fromArray(overview.eye)

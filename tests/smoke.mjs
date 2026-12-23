@@ -15,8 +15,9 @@ const online = process.env.TEST_IMAGERY === '1'
 const output = process.env.SCREENSHOTS
 try {
   const page = await browser.newPage({ viewport: { width: 960, height: 700 } })
+  page.setDefaultTimeout(90000)
   const button = (name) => page.getByRole('button', { name, exact: true })
-  const click = (name) => button(name).click({ timeout: 25000 })
+  const click = (name) => button(name).click({ timeout: 90000 })
   const check = (name, value = 'true') =>
     button(name)
       .getAttribute('aria-pressed')

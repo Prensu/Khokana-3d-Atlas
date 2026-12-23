@@ -1,3 +1,4 @@
+import type { Clearance } from './clearance'
 import { elevations, frontage } from './frontages'
 import * as T from 'three'
 import type { Palette } from './materials'
@@ -26,16 +27,36 @@ export function local(x: number, y: number, z: number, a: number) {
 }
 // Static faces are batched by material. Repeated props share geometry.
 export class Builder {
+  private slot = 0
+  private point = new V()
+  private bounds = new T.Box3()
+  private faded = new Map<T.Material, T.Material>()
+  beginBuilding() {
+    this.slot = this.clearance?.add() ?? 0
+  }
+  endBuilding() {
+    this.slot = 0
+  }
+  material(source: T.Material) {
+    if (!this.clearance) return source
+    if (!this.faded.has(source))
+      this.faded.set(source, this.clearance.material(source))
+    return this.faded.get(source)!
+  }
   private batches = new Map<
     Surface,
-    { p: number[]; uv: number[]; color: number[] }
+    { p: number[]; uv: number[]; color: number[]; ids: number[] }
   >()
   private instancedMat = new T.MeshLambertMaterial({ flatShading: true })
-  private instances = new Map<T.BufferGeometry, [T.Matrix4, T.Color][]>()
+  private instances = new Map<
+    T.BufferGeometry,
+    [T.Matrix4, T.Color, number][]
+  >()
   constructor(
     public scene: T.Scene,
     public m: Palette,
     public ground: Ground,
+    public clearance?: Clearance,
   ) {}
   quad(
     mat: Surface,
@@ -50,11 +71,14 @@ export class Builder {
   ) {
     let batch = this.batches.get(mat)
     if (!batch) {
-      batch = { p: [], uv: [], color: [] }
+      batch = { p: [], uv: [], color: [], ids: [] }
       this.batches.set(mat, batch)
     }
     const col = new T.Color(color)
     for (const q of [a, b, c, a, c, d]) {
+      batch.ids.push(this.slot)
+      if (this.slot)
+        this.clearance!.boxes[this.slot].expandByPoint(this.point.set(...q))
       batch.p.push(...q)
       batch.color.push(col.r, col.g, col.b)
     }
@@ -82,7 +106,15 @@ export class Builder {
         new V(w, h, d),
       ),
       new T.Color(color),
+      this.slot,
     ])
+    if (this.slot) {
+      if (!shape.boundingBox) shape.computeBoundingBox()
+      this.bounds
+        .copy(shape.boundingBox!)
+        .applyMatrix4(list[list.length - 1][0])
+      this.clearance!.boxes[this.slot].union(this.bounds)
+    }
   }
   orb(p: XYZ, w: number, h: number, d: number, color: number) {
     this.prop(p, w, h, d, color, 0, ball)
@@ -106,7 +138,7 @@ export class Builder {
     )
   }
   flush() {
-    for (const [key, { p, uv, color }] of this.batches) {
+    for (const [key, { p, uv, color, ids }] of this.batches) {
       const g = new T.BufferGeometry()
       for (const [k, v, n] of [
         ['position', p, 3],
@@ -115,13 +147,28 @@ export class Builder {
       ] as const)
         g.setAttribute(k, new T.Float32BufferAttribute(v, n))
       g.computeVertexNormals()
-      const mesh = new T.Mesh(g, this.m[key])
+      if (this.clearance)
+        g.setAttribute('buildingId', new T.Float32BufferAttribute(ids, 1))
+      const mesh = new T.Mesh(g, this.material(this.m[key]))
       mesh.receiveShadow = true
       mesh.castShadow = key !== 'stone'
       this.scene.add(mesh)
     }
     for (const [g, list] of this.instances) {
-      const mesh = new T.InstancedMesh(g, this.instancedMat, list.length)
+      const geometry = this.clearance ? g.clone() : g
+      if (this.clearance)
+        geometry.setAttribute(
+          'buildingId',
+          new T.InstancedBufferAttribute(
+            Float32Array.from(list, (v) => v[2]),
+            1,
+          ),
+        )
+      const mesh = new T.InstancedMesh(
+        geometry,
+        this.material(this.instancedMat),
+        list.length,
+      )
       list.forEach(([m, c], i) => {
         mesh.setMatrixAt(i, m)
         mesh.setColorAt(i, c)
@@ -155,6 +202,7 @@ export function buildings(
   }
   for (const houses of groups.values()) {
     for (const house of houses) {
+      b.beginBuilding()
       if (custom(b, house)) continue
       const [p, estimate, source, taggedRoof, id] = house
       const style = source === 'estimate' ? elevations[id] : undefined
@@ -409,6 +457,7 @@ export function buildings(
         angle,
       )
     }
+    b.endBuilding()
     b.flush()
   }
 }

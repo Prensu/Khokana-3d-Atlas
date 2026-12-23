@@ -1,8 +1,14 @@
+import { Clearance, nearWall } from './clearance'
 import { buildShikali } from './shikali'
-import { shikali, distanceToShikali } from './layout'
 import { museum } from './museum'
-import { museumSite } from './layout'
-import { millSite, galleryWay, onMonument } from './layout'
+import {
+  millSite,
+  galleryWay,
+  onMonument,
+  museumSite,
+  shikali,
+  distanceToShikali,
+} from './layout'
 import { squareBuilding } from './square'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
@@ -87,6 +93,10 @@ export class Atlas {
   })
   controls: OrbitControls
   ground
+  private roofs = new Clearance()
+  private lastOrbit?: T.Vector3
+  private pendingFrame: WebGLSync | null = null
+  private reduced = matchMedia('(prefers-reduced-motion: reduce)')
   private shikaliBuilt = false
   private museumLight
   private updateTrees
@@ -196,6 +206,8 @@ export class Atlas {
     scene.add(sun, sun.target, fill, this.lamp)
     const b = new Builder(scene, this.m, this.ground)
     this.updateTrees = landscape(b, data, land, paving)
+    b.clearance = this.roofs
+    b.beginBuilding()
     this.museumLight = museum(b)
     buildings(
       b,
@@ -204,6 +216,9 @@ export class Atlas {
         house[4] === museumSite.way || squareBuilding(builder, house),
     )
     heritage(b)
+    // The batched window shader needs the same dusk updates as the original.
+    this.m.lit = b.material(this.m.lit) as T.MeshLambertMaterial
+    b.clearance = undefined
     mustard(b)
     this.updateLife = traffic(scene, data, this.ground, people)
     this.rain = rain(scene)
@@ -213,7 +228,7 @@ export class Atlas {
     ctrl.target.copy(this.focus)
     Object.assign(ctrl, {
       maxPolarAngle: 1.42,
-      minDistance: 6,
+      minDistance: 12,
       maxDistance: 1100,
       screenSpacePanning: false,
       enableDamping: true,
@@ -282,10 +297,12 @@ export class Atlas {
   }
   private square?: SquareView
   private millClose = false
+  private touring = false
+  private portraitOffset = 0.16
   private projection() {
     const { cam, controls } = this
     const street = this.mode === '3D View' && this.square
-    controls.minDistance = street ? 2.3 : 6
+    controls.minDistance = street ? 2.3 : 12
     controls.maxPolarAngle = street ? 1.62 : 1.42
     const width = this.square?.width ?? 0.77
     cam.fov =
@@ -295,6 +312,22 @@ export class Atlas {
           ? clamp((2 * Math.atan(width / cam.aspect) * 180) / Math.PI, 42, 100)
           : 42
     cam.clearViewOffset()
+    // Frame the subject above the story card on tall phone displays.
+    if (
+      this.touring &&
+      !street &&
+      !this.millClose &&
+      cam.aspect < 0.78 &&
+      this.mode === '3D View'
+    )
+      cam.setViewOffset(
+        innerWidth,
+        innerHeight,
+        0,
+        innerHeight * this.portraitOffset,
+        innerWidth,
+        innerHeight,
+      )
     if (this.millClose && this.mode === '3D View') {
       controls.minDistance = 1
       cam.fov = clamp(54 / cam.aspect, 54, 96)
@@ -311,6 +344,7 @@ export class Atlas {
     cam.updateProjectionMatrix()
   }
   showSquare(view: SquareView) {
+    this.touring = false
     this.millClose = false
     this.square = view
     this.fly = undefined
@@ -390,7 +424,12 @@ export class Atlas {
       return false
     if (this.water.some((p) => inside(x, n, p))) return false
     return !this.lots.some(
-      (l) => x >= l.x && x <= l.u && n >= l.n && n <= l.v && inside(x, n, l.p),
+      (l) =>
+        x >= l.x - 0.4 &&
+        x <= l.u + 0.4 &&
+        n >= l.n - 0.4 &&
+        n <= l.v + 0.4 &&
+        nearWall(x, n, l.p),
     )
   }
   setMode(m: Mode, stop?: number) {
@@ -485,9 +524,27 @@ export class Atlas {
     cam.rotation.set(this.pitch, this.yaw, 0, 'YXZ')
   }
   private glide(to: T.Vector3, eye: T.Vector3) {
+    eye = eye.clone()
     this.millClose = false
     this.square = undefined
     this.projection()
+    this.lastOrbit = undefined
+    if (this.reduced.matches) {
+      this.fly = undefined
+      this.renderer.domElement.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 160,
+        easing: 'ease-out',
+      })
+      this.controls.target.copy(to)
+      this.cam.position.copy(eye)
+      this.controls.update()
+      return
+    }
+    // Start descending only toward a destination already clear of roofs.
+    eye.y = Math.max(
+      eye.y,
+      this.roofs.floor(eye.x, eye.z, this.ground(eye.x, -eye.z) + 3),
+    )
     this.fly = {
       to,
       eye,
@@ -505,6 +562,7 @@ export class Atlas {
       new V(x + u * c + v * s, this.ground(x, n) + h, -n - u * s + v * c)
     const eye = at(2.79, 2.06),
       target = at(stage === 3 ? 1.35 : 0.92, [1, 0.98, 1.12, 0.59][stage])
+    if (!this.clear(eye.x, -eye.z)) return
     this.fly = undefined
     this.spin = false
     if (this.mode === 'Walk') {
@@ -523,8 +581,9 @@ export class Atlas {
     this.controls.update()
   }
   go(i: number) {
+    this.touring = true
     if (places[i].id === 'shikali' && !this.shikaliBuilt) {
-      buildShikali(new Builder(this.scene, this.m, this.ground))
+      buildShikali(new Builder(this.scene, this.m, this.ground, this.roofs))
       this.shikaliBuilt = true
       this.renderer.shadowMap.needsUpdate = true
     }
@@ -537,11 +596,23 @@ export class Atlas {
       height,
       eye: [e, h, v],
     } = places[i]
-    const focus = new V(x, this.ground(x, n) + height * 0.45, -n)
-    const mul = innerWidth < 670 ? 1.68 : 1
-    this.glide(focus, focus.clone().add(new V(e, h, -v).multiplyScalar(mul)))
+    const focus = new V(
+      x,
+      this.ground(x, n) + height * (places[i].id === 'light' ? 0.64 : 0.45),
+      -n,
+    )
+    // Keep tall landmarks below the mode bar and above the story card.
+    const id = places[i].id
+    this.portraitOffset = id === 'light' || id === 'shikali' ? 0.105 : 0.16
+    const offset = new V(e, h, -v)
+    if (innerWidth < 670) {
+      if (id === 'light') offset.set(18, 20, -29)
+      else offset.multiplyScalar(1.68)
+    }
+    this.glide(focus, focus.clone().add(offset))
   }
   home() {
+    this.touring = false
     if (this.mode === 'Walk') {
       this.square = undefined
       this.walkAt(placeIndex('temple'))
@@ -692,15 +763,20 @@ export class Atlas {
     else {
       if (this.fly) {
         const { start, from, eye, at, to } = this.fly
-        const t = clamp((now - start) / 1050, 0, 1),
+        const length = from.distanceTo(eye)
+        const t = clamp(
+            (now - start) / (1250 + Math.min(1250, length * 1.25)),
+            0,
+            1,
+          ),
           s = t * t * (3 - 2 * t)
         ctrl.target.lerpVectors(at, to, s)
         cam.position.lerpVectors(from, eye, s)
         cam.position.y +=
-          Math.sin(t * Math.PI) * Math.min(110, from.distanceTo(eye) * 0.35)
+          Math.sin(s * Math.PI) * Math.min(225, 6 + length * 0.48)
         if (t === 1) this.fly = undefined
       }
-      ctrl.autoRotate = this.spin && !this.fly
+      ctrl.autoRotate = this.spin && !this.fly && !this.reduced.matches
       if (!this.fly) {
         const d = distanceToShikali(ctrl.target.x, -ctrl.target.z)
         if (this.shikaliBuilt && d < 680) {
@@ -721,6 +797,42 @@ export class Atlas {
       }
       ctrl.update(dt)
     }
+    const orbit = this.mode === '3D View' && !this.square && !this.millClose
+    if (orbit) {
+      const p = cam.position
+      const floor = (x: number, z: number) =>
+        this.roofs.floor(x, z, this.ground(x, -z) + 3)
+      const min = floor(p.x, p.z)
+      if (
+        !this.fly &&
+        this.lastOrbit &&
+        !this.reduced.matches &&
+        min > this.lastOrbit.y + dt * 24
+      ) {
+        // A fast drag can cross the entire easing zone in one event. Slow
+        // horizontal travel while climbing instead of snapping up a storey.
+        const limit = this.lastOrbit.y + dt * 24
+        const requested = p.clone()
+        let lo = 0,
+          hi = 1
+        for (let j = 0; j < 9; j++) {
+          const mid = (lo + hi) / 2
+          p.lerpVectors(this.lastOrbit, requested, mid)
+          if (floor(p.x, p.z) > limit) hi = mid
+          else lo = mid
+        }
+        p.lerpVectors(this.lastOrbit, requested, lo)
+        p.y = Math.max(limit, p.y)
+      } else p.y = Math.max(p.y, min)
+      cam.lookAt(ctrl.target)
+      if (!this.fly) (this.lastOrbit ??= new V()).copy(p)
+    } else this.lastOrbit = undefined
+    this.roofs.fade(
+      cam.position,
+      ctrl.target,
+      this.reduced.matches ? 1 : dt,
+      orbit,
+    )
     const [a, n] = this.position
     if (sun.target.position.distanceTo(new V(a, this.ground(a, n), -n)) > 32) {
       sun.target.position.set(a, this.ground(a, n), -n)
@@ -738,12 +850,27 @@ export class Atlas {
     this.updateTrees(cam.position)
     this.updateLife(this.elapsed, dt, cam)
     this.rain(cam, this.weather === 'Rain', dt)
+    // Keep UI input and camera updates responsive on software WebGL.
+    // Avoid queueing another expensive draw while a slow GPU is busy.
+    const gl = this.renderer.getContext() as WebGL2RenderingContext
+    if (this.pendingFrame) {
+      if (gl.clientWaitSync(this.pendingFrame, 0, 0) === gl.TIMEOUT_EXPIRED)
+        return
+      gl.deleteSync(this.pendingFrame)
+      this.pendingFrame = null
+    }
     this.renderer.render(this.scene, cam)
+    if (dt > 0.06)
+      this.pendingFrame = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
     this.overlay()
   }
   dispose() {
     cancelAnimationFrame(this.frameId)
     this.events.abort()
+    if (this.pendingFrame)
+      (this.renderer.getContext() as WebGL2RenderingContext).deleteSync(
+        this.pendingFrame,
+      )
     this.controls.dispose()
     this.scene.traverse((o) => {
       if (o instanceof T.Mesh || o instanceof T.LineSegments) {
@@ -754,6 +881,7 @@ export class Atlas {
         if (o instanceof T.SkinnedMesh) o.skeleton.dispose()
       }
     })
+    this.roofs.texture.dispose()
     this.m.day.dispose()
     this.m.night.dispose()
     this.m.glow.dispose()

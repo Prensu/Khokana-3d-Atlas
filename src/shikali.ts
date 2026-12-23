@@ -1,9 +1,11 @@
+import * as T from 'three'
 import { Builder, local, wood, mahogany, gold, type XYZ } from './mesh'
 import { random } from './data'
 import { shikali } from './layout'
 
 // Two low, broad tiled roofs and three gilded pinnacles in the Commons photo.
 export function buildShikali(b: Builder) {
+  b.beginBuilding()
   const { x, n } = shikali,
     y = b.ground(x, n),
     at = local(x, y, -n, 0)
@@ -70,13 +72,25 @@ export function buildShikali(b: Builder) {
       b.beam(edge(1, 0), edge(1, 1), 0.135, 0xad8f64)
     }
   }
+  for (const h of [0.73, 2.71, 3.41]) box(0, h, 2.77, 4.68, 0.095, 0.12, wood)
+  for (const s of [-1, 1]) {
+    box(s * 2.28, 2.05, 2.77, 0.2, 2.96, 0.27, wood)
+    box(s * 2.28, 3.31, 2.77, 0.41, 0.26, 0.41, red)
+    box(s * 4.84, 0.79, 3.24, 0.42, 0.45, 0.42, 0xae9b83)
+    b.beam(at(s * 4.84, 2.87, 3.24), at(s * 4.14, 3.56, 3.24), 0.14, wood)
+  }
+  for (const h of [8.14, 8.66]) box(0, h, 0, 3.95, 0.095, 1.28, 0x766956)
   box(0, 8.38, 0, 3.68, 0.62, 1.14, cream)
   for (const i of [-1, 0, 1]) {
     b.drum(at(i * 1.22, 8.8, 0), 0.4, 0.2, gold)
-    b.drum(at(i * 1.22, 9.38, 0), 0.37, 1.08, gold, true)
+    b.drum(at(i * 1.22, 9.04, 0), 0.345, 0.24, 0xd49a32)
+    b.drum(at(i * 1.22, 9.17, 0), 0.36, 0.065, gold)
+    b.drum(at(i * 1.22, 9.51, 0), 0.33, 0.69, gold, true)
+    b.orb(at(i * 1.22, 9.89, 0), 0.063, 0.09, 0.063, gold)
   }
   b.beam(at(0, 9.7, 0.18), at(0, 6.68, 3), 0.095, gold)
   b.beam(at(0, 6.68, 3), at(0, 3.55, 4.45), 0.095, gold)
+  b.beginBuilding()
   // Keep the centre of the meadow open.
   box(-30, 0.18, -12, 9, 0.4, 5, 0xa8876b)
   for (const u of [-34, -30, -26])
@@ -92,6 +106,7 @@ export function buildShikali(b: Builder) {
       4,
       2,
     )
+  b.endBuilding()
   for (let i = 0; i < 18; i++) {
     const a = i * 2.4,
       dist = 48 + 55 * r(),
@@ -109,4 +124,46 @@ export function buildShikali(b: Builder) {
       )
   }
   b.flush()
+  meadow(b, x, n, y)
+}
+
+// A single feathered texture on the level crown keeps the open grass
+// legible at walking height without adding thousands of individual meshes.
+function meadow(b: Builder, x: number, n: number, h: number) {
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = 1024
+  const c = canvas.getContext('2d')!,
+    r = random(1611)
+  c.fillStyle = '#92aa57'
+  c.fillRect(0, 0, 1024, 1024)
+  for (let i = 0; i < 700; i++) {
+    const u = r() * 1024,
+      v = r() * 1024
+    const wash = c.createRadialGradient(u, v, 0, u, v, 10 + 60 * r())
+    wash.addColorStop(0, i % 2 ? '#dcca6944' : '#42682f33')
+    wash.addColorStop(1, '#91ac5800')
+    c.fillStyle = wash
+    c.fillRect(u - 72, v - 72, 144, 144)
+  }
+  for (let i = 0; i < 135000; i++) {
+    c.fillStyle = i % 2 ? '#53713558' : '#e6d57c60'
+    c.fillRect(r() * 1024, r() * 1024, 1 + r() * 2, 0.9)
+  }
+  const fade = c.createRadialGradient(512, 512, 394, 512, 512, 512)
+  fade.addColorStop(0, 'black')
+  fade.addColorStop(1, 'transparent')
+  c.globalCompositeOperation = 'destination-in'
+  c.fillStyle = fade
+  c.fillRect(0, 0, 1024, 1024)
+  const map = new T.CanvasTexture(canvas)
+  map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 4
+  const grass = new T.Mesh(
+    new T.PlaneGeometry(82, 82),
+    new T.MeshLambertMaterial({ map, transparent: true, depthWrite: false }),
+  )
+  grass.rotation.x = -Math.PI / 2
+  grass.position.set(x, h + 0.025, -n)
+  grass.receiveShadow = true
+  b.scene.add(grass)
 }

@@ -241,7 +241,7 @@ function App() {
           const I = icons[p.id]
           return (
             <button
-              key={i}
+              key={p.id}
               className={
                 'pin ' +
                 (i === stop || (!place && p.id === 'temple') ? 'active' : '')
@@ -547,7 +547,7 @@ function App() {
                     <hr />
                     <small>Jump to a stop</small>
                     {places.map((p, i) => (
-                      <button key={i} onClick={() => go(i, 0)}>
+                      <button key={p.id} onClick={() => go(i, 0)}>
                         <span>0{i + 1}</span>
                         {p.name}
                       </button>
@@ -648,7 +648,7 @@ function App() {
             </div>
             <h2>Khokana, Lalitpur</h2>
             <p>
-              27.63578° N, 85.29810° E · 1 km²
+              27.63578° N, 85.29810° E · 1 km² village map and Shikali
               <br />
               {data?.buildings.length} buildings · {data?.roads.length} roads
               and paths
@@ -657,7 +657,8 @@ function App() {
             <p>
               Drag to orbit, scroll to zoom, or right-drag to pan. On touch
               screens, pinch to zoom and drag with two fingers to pan. Pick a
-              label to visit a stop.
+              label to visit a stop. Select Shikali from the tour to visit the
+              field northwest of the village.
             </p>
             <p>
               In Walk, use WASD or the on-screen arrows and drag to look around.

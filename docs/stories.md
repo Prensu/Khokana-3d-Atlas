@@ -24,7 +24,7 @@ The tour text supplied for this revision describes the fallen roofs at Dey Pukhu
 
 ## Verification
 
-After npm run build, serve dist on port 4197 and run node tests/stories.mjs. The test opens the mill at phone width, plays all three story files, checks playback time and checks the press caption and the removal of the Sound control outside the mill. Device pronunciation and speaker quality still need a listening review on target phones.
+After npm run build, serve dist on port 4197 and run node tests/stories.mjs. The test opens the mill at phone width, plays all three story files, checks playback time and checks the press caption and the removal of the Sound control outside the mill. For desktop and 390 × 844 captures of home, the ponds, the museum by day and night, and Shikali, run `node tests/captures.mjs` against the same server. Set `SCREENSHOTS` to choose the output folder. Device pronunciation and speaker quality still need a listening review on target phones.
 
 ## Pronunciation review
 
@@ -32,7 +32,7 @@ The scripts retain the spellings from the selected Molly sample for [Khokana](ht
 
 ## Bijuli Ghar
 
-The museum is shown at an **approximate** site on [way 359250129](https://www.openstreetmap.org/way/359250129), about 46 m north of Rudrayani, following the requested northern location. The [supplied Google Maps pin](https://maps.google.com/?q=27.6356995,85.2984419) lies east of the temple. Neither establishes the historic footprint. The [Dialogue Earth photo essay](https://dialogue.earth/en/energy/the-forgotten-tale-of-nepals-first-hydro-project/) and Onlinekhabar photographs above show the frontage, sign, and windows. The pre-earthquake dimensions, exposed brick, poles, roof, and bulb are interpretive. The priority claim is presented from the family account. [Old Photos of Nepal](https://oldphotosofnepal.com/post/43) could not be retrieved for comparison.
+The museum is shown at an **approximate** site on [way 359250129](https://www.openstreetmap.org/way/359250129), about 46 m north of Rudrayani, following the requested northern location. The [supplied Google Maps pin](https://maps.google.com/?q=27.6356995,85.2984419) lies east of the temple. Neither establishes the historic footprint. The [Dialogue Earth photo essay](https://dialogue.earth/en/energy/the-forgotten-tale-of-nepals-first-hydro-project/) and Onlinekhabar photographs above show the frontage, sign, and windows. The pre-earthquake dimensions, exposed brick, poles, roof, and bulb are interpretive. The priority claim is presented from the family account. [Old Photos of Nepal](https://oldphotosofnepal.com/post/43) could not be retrieved for comparison. Google Maps blocked access to its photos at both locations.
 
 ## Shikali
 
