@@ -40,7 +40,7 @@ The street views are interpretive. The project uses the supplied OSM footprints,
 | Time and weather | Select the time at top right. Use the slider or play the cycle. Select clear, rain or fog. |
 | Street views | Open the stops menu and select [Across the square](https://www.khokana.live/?view=square), [Rudrayani chaitya](https://www.khokana.live/?view=chaitya), Thalachhi Marg, Pond junction, Dey Pukhu bank or Neighbours in the square. Enter Walk to explore from there. Retired view links open the overview. |
 | Satellite | Drag the divider horizontally. Both sides share a north-up Web Mercator view. Drag the map to move it and use the wheel or + and − to zoom. |
-| Right toolbar | Face north, zoom, reset, hide labels or start automatic orbit. The small map indicates the view centre and heading. |
+| Right toolbar | Face north, zoom, reset, hide labels or start automatic orbit. The small map indicates the view centre, heading and direction to Shikali. |
 | Information | Open the information icon beside Khokana for sources, controls and the original processed map data download. |
 
 ## Ubuntu development setup
@@ -91,6 +91,7 @@ The Python build extracts the JSON embedded in the supplied [Khokana.html](sourc
 | Streets and water | All 71 road/path records, 18 area records and four landmark records remain in the data. Widths, stone paving, pond edging, water levels, trees and street furniture are reconstructed. Pond labels use the interiors of the mapped polygons. |
 | Rudrayani Temple | The shrine is centred on OSM node 4344434602. The three tiers, projected latticework, roof profile, struts and metal finial were modelled with a 2014 photograph as a visual guide. Exact dimensions, decoration and current condition require a field survey. |
 | Gallery and shelter | The timber gallery uses the site of way 359250126. Two open brick shelters face the lane, one at the former workshop exhibit and one in front of Dey Pukhu. Their placement and the chaitya details interpret local feedback and the supplied street views. Walk uses the modelled extents. The OSM comparison layer remains unchanged. |
+| Museum and Shikali | The museum is a pre-earthquake interpretation about 50 m north of the temple. Shikali is a separate 150 m exploration area northwest of the village. Use the tour to travel between them. See [site references](docs/stories.md). |
 | Mills and agriculture | One timber press exhibit west of the square illustrates mustard oil production. Its location is inferred. The field stop lies in a mapped farmland polygon. Crop colours, planting patterns and property boundaries outside mapped plots are illustrative. |
 | Terrain | The included Terrarium tile supplies elevation at approximately 34 m spacing. Heights are interpolated, relative to the centre and levelled near the main square and ponds. The approaches to the square have an estimated shallow grade that blends into the DEM. The distant skyline is artistic. |
 | Activity | Fictional residents use scripted conversations, seated loops and clearance-checked walks. Motor traffic follows OSM polylines. Junctions and small props have simplified collision handling. Walk blocks buildings, ponds and the temple core, with no indoor navigation. Time, lighting and weather are simulated. |

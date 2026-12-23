@@ -61,6 +61,8 @@ export function landscape(
             pt(a + 1, c + 1),
             pt(a, c + 1),
           )
+          if (near > 65 && steps > 1 && a === 0)
+            b.beam(pt(0, c), pt(0, c + 1), 0.28, 0x899149)
           if (near > 65 && steps > 1 && c === 0)
             b.beam(pt(a, 0), pt(a + 1, 0), 0.34, 0x718244)
         }
