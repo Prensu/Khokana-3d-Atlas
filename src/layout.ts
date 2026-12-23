@@ -67,3 +67,26 @@ export function onMonument(x: number, n: number) {
 export const shikali = { x: -1242, n: 860, radius: 150 }
 export const distanceToShikali = (x: number, n: number) =>
   Math.hypot(x - shikali.x, n - shikali.n)
+
+// Local metres east and south of the shrine. Estimated from the supplied views.
+export const grounds = {
+  temple: [0, 0, 6.4, 4.8],
+  shrine: [11, 7, 2.35, 2.35],
+  hall: [19, 9, 11, 5],
+  falcha: [-53, -16, 12, 4.6],
+  chautara: [14, -4, 3.2],
+  grove: [32, -22, 8.5],
+} as const
+export function onShikaliStructure(x: number, n: number) {
+  const u = x - shikali.x,
+    v = shikali.n - n
+  return Object.values(grounds).some((site) =>
+    site.length === 3
+      ? Math.hypot(u - site[0], v - site[1]) < site[2] + 0.3
+      : Math.abs(u - site[0]) < site[2] / 2 + 0.35 &&
+        Math.abs(v - site[1]) < site[3] / 2 + 0.35,
+  )
+}
+export const museumForecourt = new Set([
+  452527051, 452527052, 452527053, 452533031, 452533032,
+])

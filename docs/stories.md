@@ -37,3 +37,9 @@ The museum is shown at an **approximate** site on [way 359250129](https://www.op
 ## Shikali
 
 The supplied [temple pin](https://maps.google.com/?q=27.6435357,85.2855023) places Shikali northwest of the village. The two roof tiers and three finials follow [the Wikimedia Commons photograph](https://commons.wikimedia.org/wiki/File:Sikali_temple,_Khokana,_Lalitpur.jpg). The open field, low rise, pavilion, trees and paddies are illustrative. [Terrarium elevation data](https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/3018/1720.png) provides the broader relief. The dance ground is left clear.
+
+The later close-ups and field views supplied by the site owner guide the brick sanctuary, two guardian lions, bells, garlands and roof ribbon. The plan in `grounds` estimates distances in metres from those photographs. The small shrine and low hall stand to the right as seen from the front. The falcha sits about 55 m away within the field. Neither distances nor orientation are surveyed.
+
+Bilinear interpolation of the terrain tile gives approximately 1,295 m at Shikali and 1,342 m at the village origin. The surrounding samples 100 m north, west, east and south are about 1,270–1,281 m. The field is locally elevated. The model levels the dance ground and adds the bank behind the grove from the photographs.
+
+For a clear museum view, the atlas omits five nearby building footprints (452527051, 452527052, 452527053, 452533031 and 452533032) from the rendered village, minimap and walking obstacles. The original map dataset is unchanged.

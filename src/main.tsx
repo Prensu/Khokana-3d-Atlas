@@ -446,6 +446,21 @@ function App() {
               </button>
             </div>
             <h2>{place.name}</h2>
+            {place.id === 'shikali' && !walking && (
+              <div
+                className="ground-views"
+                role="group"
+                aria-label="Shikali views"
+              >
+                <button onClick={() => view.current?.go(stop)}>Temple</button>
+                <button onClick={() => view.current?.viewGrounds(false)}>
+                  Grounds
+                </button>
+                <button onClick={() => view.current?.viewGrounds(true)}>
+                  Falcha
+                </button>
+              </div>
+            )}
             <p>{place.text}</p>
             <Story stop={place.id} atlas={view.current} />
             <div className="row">

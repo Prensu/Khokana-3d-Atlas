@@ -6,6 +6,9 @@ import {
   galleryWay,
   onMonument,
   museumSite,
+  grounds,
+  onShikaliStructure,
+  museumForecourt,
   shikali,
   distanceToShikali,
 } from './layout'
@@ -141,6 +144,10 @@ export class Atlas {
   ) {
     const { scene, cam, renderer, sun, fill } = this,
       canvas = renderer.domElement
+    this.data = data = {
+      ...data,
+      buildings: data.buildings.filter((h) => !museumForecourt.has(h[4])),
+    }
     this.ground = terrain(dem, data)
     this.pins = Array.from(document.querySelectorAll('.pin'))
     this.compass = document.querySelector('#needle')
@@ -414,9 +421,7 @@ export class Atlas {
     if (
       (Math.max(Math.abs(x), Math.abs(n)) > 498 &&
         distanceToShikali(x, n) > shikali.radius) ||
-      (Math.abs(x - shikali.x) < 5.9 && Math.abs(n - shikali.n) < 4.4) ||
-      (Math.abs(x - shikali.x + 30) < 4.9 &&
-        Math.abs(n - shikali.n - 12) < 2.9) ||
+      onShikaliStructure(x, n) ||
       Math.hypot(x, n) < 5.5 ||
       onMonument(x, n) ||
       Math.hypot(x - 12.58, n + 4.91) < 0.8
@@ -580,6 +585,19 @@ export class Atlas {
     this.cam.position.copy(eye)
     this.controls.update()
   }
+  viewGrounds(falcha: boolean) {
+    const [u, v] = falcha ? grounds.falcha : [-6, -5]
+    const x = shikali.x + u,
+      n = shikali.n - v
+    const target = new V(x, this.ground(x, n) + (falcha ? 2.45 : 0), -n)
+    const portrait = innerWidth < 670
+    const offset = falcha
+      ? new V(-6, 2.6, 19).multiplyScalar(portrait ? 2.55 : 1)
+      : portrait
+        ? new V(155, 167, 35)
+        : new V(7, 65, 71)
+    this.glide(target, target.clone().add(offset))
+  }
   go(i: number) {
     this.touring = true
     if (places[i].id === 'shikali' && !this.shikaliBuilt) {
@@ -603,12 +621,16 @@ export class Atlas {
     )
     // Keep tall landmarks below the mode bar and above the story card.
     const id = places[i].id
-    this.portraitOffset = id === 'light' || id === 'shikali' ? 0.105 : 0.16
+    this.portraitOffset = id === 'shikali' ? 0.105 : 0.16
     const offset = new V(e, h, -v)
     if (innerWidth < 670) {
-      if (id === 'light') offset.set(18, 20, -29)
-      else offset.multiplyScalar(1.68)
-    }
+      if (id === 'light') {
+        // Leave the right-hand zoom rail clear of the facade.
+        focus.x -= 2.5
+        focus.z -= 1.8
+        offset.set(34, 22, -47)
+      } else offset.multiplyScalar(id === 'shikali' ? 2.38 : 1.68)
+    } else if (id === 'shikali') offset.multiplyScalar(1.13)
     this.glide(focus, focus.clone().add(offset))
   }
   home() {
@@ -680,8 +702,21 @@ export class Atlas {
         c.arc(0, 0, 52, 0, Math.PI * 2)
         c.fill()
         c.fillStyle = '#984a32'
-        c.fillRect(-6, -4, 12, 8)
-        c.fillRect(-35, -15, 10, 6)
+        for (const site of Object.values(grounds)) {
+          if (site.length === 4)
+            c.fillRect(
+              site[0] - site[2] / 2,
+              site[1] - site[3] / 2,
+              site[2],
+              site[3],
+            )
+          else {
+            c.fillStyle = '#456632'
+            c.beginPath()
+            c.arc(site[0], site[1], site[2], 0, Math.PI * 2)
+            c.fill()
+          }
+        }
         c.restore()
       } else {
         c.drawImage(this.map, -600 - x, -600 + n)
