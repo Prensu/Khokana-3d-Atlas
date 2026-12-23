@@ -47,3 +47,14 @@ export function onMonument(x: number, n: number) {
     )
   })
 }
+
+// Approximate reconstruction on the lane about 50 m north of Rudrayani.
+// Way 359250129 supplies a footprint only. It is not a confirmed address.
+export const museumSite = {
+  way: 359250129,
+  x: -0.65,
+  n: 45.78,
+  angle: 2.52,
+  w: 7.6,
+  d: 6.2,
+}

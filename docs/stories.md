@@ -29,3 +29,7 @@ After npm run build, serve dist on port 4197 and run node tests/stories.mjs. The
 ## Pronunciation review
 
 The scripts retain the spellings from the selected Molly sample for [Khokana](https://en.wikipedia.org/wiki/Khokana) (खोकना) and [Maharjan](https://en.wikipedia.org/wiki/Maharjan) (महर्जन). Pukhu and Shikali appear only in the written tour. Confirm the local pronunciation of all four names with a speaker of Nepal Bhasa before expanding the audio.
+
+## Bijuli Ghar
+
+The museum is shown at an **approximate** site on [way 359250129](https://www.openstreetmap.org/way/359250129), about 46 m north of Rudrayani, following the requested northern location. The [supplied Google Maps pin](https://maps.google.com/?q=27.6356995,85.2984419) lies east of the temple. Neither establishes the historic footprint. The [Dialogue Earth photo essay](https://dialogue.earth/en/energy/the-forgotten-tale-of-nepals-first-hydro-project/) and Onlinekhabar photographs above show the frontage, sign, and windows. The pre-earthquake dimensions, exposed brick, poles, roof, and bulb are interpretive. The priority claim is presented from the family account. [Old Photos of Nepal](https://oldphotosofnepal.com/post/43) could not be retrieved for comparison.

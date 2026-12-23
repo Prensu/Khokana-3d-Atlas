@@ -68,6 +68,10 @@ try {
   assert.equal(await p.locator('.accounts').count(), 0)
   await button('Previous stop').click()
   await button('Previous stop').click()
+  assert.equal(new URL(p.url()).searchParams.get('story'), 'light')
+  assert.equal(await p.locator('.story h2').innerText(), 'Khokana Museum')
+  await play('Madan Krishna Maharjan', '/madan-krishna.mp3')
+  await button('Previous stop').click()
   await p
     .getByText(/Dey Pukhu means God’s Pond|Dey Pukhu means God's Pond/)
     .waitFor()
