@@ -1,6 +1,6 @@
 # Listening to Khokana
 
-Choose **Sound** to hear the bell near Rudrayani Temple or the press at the model workshop. The bell is an ElevenLabs sound effect with a short courtyard echo. A second, quieter strike sometimes follows. After each group of strikes, the bell rests for 24 to 57 seconds. Web Audio creates the press sound. Both have captions. Volume follows the camera's ground position in Walk and the point being explored in orbit mode. Switching to Satellite turns sound off.
+Near the mill, choose **Sound** to hear the simulated oil press with captions. Web Audio adjusts its volume with distance from the mill, using your position in Walk or the orbit target in 3D. Leaving the area or switching to Satellite turns it off.
 
 Tap a name to play or pause the story, or use the audio controls to skip back. The text stays visible during playback. Each MP3 uses Molly, an ElevenLabs AI narrator, with [Eleven v4](https://elevenlabs.io/docs/overview/models). The atlas hosts these files directly. Ambient sounds fade down while the narrator speaks. These summaries paraphrase published interviews in the third person. No speaker was recorded or impersonated for the atlas.
 
@@ -22,7 +22,7 @@ Tap a name to play or pause the story, or use the audio controls to skip back. T
 
 ## Verification
 
-After npm run build, serve dist on port 4197 and run node tests/stories.mjs. The test opens the mill at phone width, plays all three story files, checks playback time and confirms the bell file loads. Device pronunciation and speaker quality still need a listening review on target phones.
+After npm run build, serve dist on port 4197 and run node tests/stories.mjs. The test opens the mill at phone width, plays all three story files, checks playback time and checks the press caption and the removal of the Sound control outside the mill. Device pronunciation and speaker quality still need a listening review on target phones.
 
 ## Pronunciation review
 
