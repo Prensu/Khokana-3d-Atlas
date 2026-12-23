@@ -1,5 +1,5 @@
 import { Sound } from './sound'
-import { Story, chapters } from './stories'
+import { Story } from './stories'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -41,6 +41,7 @@ import {
 } from 'lucide-react'
 import {
   places,
+  placeIndex,
   type Village,
   type Mode,
   type Weather,
@@ -51,7 +52,15 @@ import { Satellite } from './Satellite'
 import './style.css'
 
 const modes = [Box, Footprints, Layers]
-const icons = [Landmark, Waves, House, Waves, Wheat, Droplets]
+const icons = {
+  temple: Landmark,
+  pond: Waves,
+  oil: House,
+  kha: Waves,
+  fields: Wheat,
+  hiti: Droplets,
+  light: House,
+}
 const weatherIcons = { Clear: Sun, Rain: CloudRain, Fog: CloudFog }
 function clock(time: number) {
   const n = Math.floor(time),
@@ -64,9 +73,9 @@ function clock(time: number) {
   )
 }
 const routes = [
-  [0, 1, 2, 3, 4, 5],
-  [0, 2, 4],
-  [1, 3, 5],
+  places.map((_, i) => i),
+  ['temple', 'oil', 'fields'].map(placeIndex),
+  ['pond', 'kha', 'hiti'].map(placeIndex),
 ]
 function App() {
   const host = useRef<HTMLDivElement>(null),
@@ -90,9 +99,7 @@ function App() {
   const [stop, setStop] = useState(() =>
       square
         ? -1
-        : chapters.indexOf(
-            new URLSearchParams(location.search).get('story') ?? '',
-          ),
+        : placeIndex(new URLSearchParams(location.search).get('story') ?? ''),
     ),
     [tour, setTour] = useState(0),
     [focus, setFocus] = useState<Point>([0, 0])
@@ -185,7 +192,7 @@ function App() {
   function storyUrl(i: number) {
     const url = new URL(location.href)
     if (i < 0) url.searchParams.delete('story')
-    else url.searchParams.set('story', chapters[i])
+    else url.searchParams.set('story', places[i].id)
     history.replaceState(null, '', url)
   }
   function close() {
@@ -230,12 +237,13 @@ function App() {
       />
       <div className="pins" hidden={sat}>
         {places.map((p, i) => {
-          const I = icons[i]
+          const I = icons[p.id]
           return (
             <button
               key={i}
               className={
-                'pin ' + (i === stop || (!place && !i) ? 'active' : '')
+                'pin ' +
+                (i === stop || (!place && p.id === 'temple') ? 'active' : '')
               }
               onClick={() => go(i, 0)}
             >
@@ -437,7 +445,7 @@ function App() {
             </div>
             <h2>{place.name}</h2>
             <p>{place.text}</p>
-            <Story stop={stop} atlas={view.current} />
+            <Story stop={place.id} atlas={view.current} />
             <div className="row">
               <button
                 className="previous"
@@ -496,7 +504,10 @@ function App() {
                   </small>
                   <h2>Khokana Heritage</h2>
                   <div className="start">
-                    <button className="primary" onClick={() => go(0, 0)}>
+                    <button
+                      className="primary"
+                      onClick={() => go(routes[0][0], 0)}
+                    >
                       Start tour <ArrowRight />
                     </button>
                     <button
@@ -504,7 +515,7 @@ function App() {
                       aria-label="Tour routes and stops"
                       onClick={() => toggle('routes')}
                     >
-                      6 stops <ChevronDown size={14} />
+                      {places.length} stops <ChevronDown size={14} />
                     </button>
                   </div>
                 </>
@@ -513,14 +524,14 @@ function App() {
                 <div className="paper routes">
                   <small>Choose a route</small>
                   {square && (
-                    <button onClick={() => go(0, 0)}>
+                    <button onClick={() => go(routes[0][0], 0)}>
                       Start tour <ArrowRight />
                     </button>
                   )}
-                  <button onClick={() => go(0, 1)}>
+                  <button onClick={() => go(routes[1][0], 1)}>
                     Temple to oil fields <ArrowRight />
                   </button>
-                  <button onClick={() => go(1, 2)}>
+                  <button onClick={() => go(routes[2][0], 2)}>
                     Ponds and spouts <ArrowRight />
                   </button>
                   <hr />
