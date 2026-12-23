@@ -133,6 +133,11 @@ export class Builder {
     this.batches.clear()
   }
 }
+// One spacious flat roof per compass octant, independent of screen size.
+const tankWays = new Set([
+  452526966, 1246877595, 452533095, 452532987, 428846652, 1248231474, 341000235,
+  340999731,
+])
 export function buildings(
   b: Builder,
   data: Village,
@@ -348,18 +353,12 @@ export function buildings(
               }
             }
           }
-          if (style && (id % 2 || id === 1248231448)) {
-            const u = L * 0.23,
-              v = -W * 0.14
-            b.drum(at(u, 0.72, v), 0.61, 1.45, 0x383739)
-            for (const y of [0.08, 0.3, 0.8, 1.24, 1.42])
-              b.drum(at(u, y, v), 0.65, 0.046, 0x29292c)
-            b.drum(at(u, 1.51, v), 0.38, 0.16, 0x26272a)
-          }
-          if (!style && id % 2) {
-            b.drum([x, top + 0.63, -n], 0.61, 1.26, 0x454342)
-            b.drum([x, top + 1.29, -n], 0.48, 0.1, 0x332e2b)
-          }
+        }
+        if (tankWays.has(id) && Math.hypot(x, n) > 60) {
+          b.drum([x, top + 0.45, -n], 0.42, 0.9, 0x817971)
+          for (const y of [0.08, 0.44, 0.84])
+            b.drum([x, top + y, -n], 0.44, 0.04, 0x726c65)
+          b.drum([x, top + 0.94, -n], 0.29, 0.08, 0x67625d)
         }
         continue
       }
