@@ -652,7 +652,7 @@ function App() {
               live-loaded imagery.
             </p>
             <p>
-              Tap a name to hear a short story. The voice is an AI narrator from
+              Tap a name to hear a short story. Molly is the AI narrator from
               ElevenLabs. Sound controls the bell and oil press separately.{' '}
               <a
                 href="https://github.com/Prensu/Khokana-3d-Atlas/blob/Main/docs/stories.md"

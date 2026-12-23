@@ -2,7 +2,7 @@
 
 Choose **Sound** to hear the bell near Rudrayani Temple or the press at the model workshop. The bell is an ElevenLabs sound effect with a short courtyard echo. A second, quieter strike sometimes follows. After each group of strikes, the bell rests for 24 to 57 seconds. Web Audio creates the press sound. Both have captions. Volume follows the camera's ground position in Walk and the point being explored in orbit mode. Switching to Satellite turns sound off.
 
-Tap a name to play or pause the story, or use the audio controls to skip back. The text stays visible during playback. Each MP3 uses George, an ElevenLabs AI narrator. The atlas hosts these files directly. Ambient sounds fade down while the narrator speaks. These summaries paraphrase published interviews in the third person. No speaker was recorded or impersonated for the atlas.
+Tap a name to play or pause the story, or use the audio controls to skip back. The text stays visible during playback. Each MP3 uses Molly, an ElevenLabs AI narrator, with [Eleven v4](https://elevenlabs.io/docs/overview/models). The atlas hosts these files directly. Ambient sounds fade down while the narrator speaks. These summaries paraphrase published interviews in the third person. No speaker was recorded or impersonated for the atlas.
 
 ## Evidence for the tour
 
@@ -23,3 +23,7 @@ Tap a name to play or pause the story, or use the audio controls to skip back. T
 ## Verification
 
 After npm run build, serve dist on port 4197 and run node tests/stories.mjs. The test opens the mill at phone width, plays all three story files, checks playback time and confirms the bell file loads. Device pronunciation and speaker quality still need a listening review on target phones.
+
+## Pronunciation review
+
+The scripts retain the spellings from the selected Molly sample for [Khokana](https://en.wikipedia.org/wiki/Khokana) (खोकना) and [Maharjan](https://en.wikipedia.org/wiki/Maharjan) (महर्जन). Pukhu and Shikali appear only in the written tour. Confirm the local pronunciation of all four names with a speaker of Nepal Bhasa before expanding the audio.

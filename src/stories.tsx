@@ -21,17 +21,17 @@ const accounts = [
   {
     name: 'Bhim Lal Maharjan',
     file: '/bhim-lal.mp3',
-    text: 'Bhim Lal Maharjan used to carry mustard oil to Patan. He balanced the oil on a bamboo pole called a kharpan. Some people paid him in cash. Others gave him mustard seeds in return.',
+    text: 'Bhim Lal Maharjan used to carry mustard oil to Patan. He balanced it on a bamboo pole called a kharpan. Some people paid him in cash. Others gave him mustard seeds.',
   },
   {
     name: 'Kanchha Maharjan',
     file: '/kanchha.mp3',
-    text: 'Kanchha Maharjan knew Khokana’s oil by its rich smell and red colour. At the mill, he noticed that the oil smelled different when the seeds came from far away.',
+    text: 'Kanchha Maharjan knew Khokana’s mustard oil by its rich smell and deep red colour. At the mill, he noticed something. When the seeds came from far away, the oil smelled different.',
   },
   {
     name: 'Madan Krishna Maharjan',
     file: '/madan-krishna.mp3',
-    text: 'Madan Krishna Maharjan grew up hearing a story from his grandfather. One evening, neighbours gathered at their house to see electric lights for the first time. People called it Bijuli Ghar, the house of light.',
+    text: 'In Khokana, Madan Krishna Maharjan grew up hearing this story from his grandfather. One evening, neighbours gathered at their house to see electric lights for the first time. People called it Bijuli Ghar, the house of light.',
   },
 ]
 function Accounts({ ids }: { ids: number[] }) {
