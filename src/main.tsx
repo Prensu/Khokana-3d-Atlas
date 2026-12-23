@@ -453,11 +453,14 @@ function App() {
                 aria-label="Shikali views"
               >
                 <button onClick={() => view.current?.go(stop)}>Temple</button>
-                <button onClick={() => view.current?.viewGrounds(false)}>
+                <button onClick={() => view.current?.viewGrounds('grounds')}>
                   Grounds
                 </button>
-                <button onClick={() => view.current?.viewGrounds(true)}>
+                <button onClick={() => view.current?.viewGrounds('falcha')}>
                   Falcha
+                </button>
+                <button onClick={() => view.current?.viewGrounds('grove')}>
+                  Pond
                 </button>
               </div>
             )}

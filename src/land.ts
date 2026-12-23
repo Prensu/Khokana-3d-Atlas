@@ -1,4 +1,4 @@
-import { distanceToShikali, museumSite } from './layout'
+import { distanceToShikali, museumSite, grounds, shikali } from './layout'
 import { grove } from './trees'
 import * as T from 'three'
 import { Builder, local, type XYZ } from './mesh'
@@ -319,6 +319,21 @@ export function landscape(
     )
       continue
     trees.push([x, n, 3 + r() * 6.6])
+  }
+  // Use the same branching geometry, leaf detail and distance switching as the village.
+  const seed = random(782)
+  const plant = (u: number, v: number, h: number) =>
+    trees.push([shikali.x + u, shikali.n - v, h])
+  plant(grounds.chautara[0], grounds.chautara[1], 8.2)
+  const [gx, gz] = grounds.grove
+  for (const i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]) {
+    const t = (i * Math.PI) / 6 + 0.08 * seed()
+    plant(gx + 6.85 * Math.sin(t), gz + 6.85 * Math.cos(t), 6.3 + seed() * 3.8)
+  }
+  for (let i = 0; i < 29; i++) {
+    const t = i * 2.4,
+      d = 67 + seed() * 34
+    plant(Math.sin(t) * d, Math.cos(t) * d, 5.5 + seed() * 5)
   }
   // Keep procedural trees out of the cleared museum sightline.
   const { x, n, angle } = museumSite

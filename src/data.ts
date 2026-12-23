@@ -1,4 +1,10 @@
-import { millSite, museumSite, shikali, distanceToShikali } from './layout'
+import {
+  millSite,
+  museumSite,
+  shikali,
+  grounds,
+  distanceToShikali,
+} from './layout'
 export type Point = [number, number] // metres east, north, matching the upload
 export interface Village {
   name: string
@@ -86,8 +92,8 @@ export const places: Place[] = [
     name: 'Shikali',
     type: 'Home of Shikali Jatra',
     at: [shikali.x, shikali.n],
-    height: 7.2,
-    eye: [-6, 1.35, -16],
+    height: 9.3,
+    eye: [-9, 1, -18],
     walk: [shikali.x + 2, shikali.n - 14],
     text: "Shikali is Khokana's mother goddess, also called Ajima. When much of Nepal celebrates Dashain, Khokana celebrates Shikali Jatra instead. Rudrayani's chariot comes here from the village, and masked dancers become gods on this open field.",
   },
@@ -171,7 +177,16 @@ export function terrain(d: DEM, data: Village) {
     if (dist < 112) {
       // Level dance area with a shallow grassy bank behind the grove.
       const t = Math.max(0, (dist - 62) / 50)
+      // Level the pond bed through the outer railing, including nearby terrain vertices.
+      const pondDistance = Math.hypot(
+        x - shikali.x - grounds.grove[0],
+        n - shikali.n + grounds.grove[1],
+      )
+      const bank = Math.max(0, Math.min(1, (pondDistance - 11) / 8))
       const shoulder =
+        bank *
+        bank *
+        (3 - 2 * bank) *
         3.2 *
         Math.exp(
           -(

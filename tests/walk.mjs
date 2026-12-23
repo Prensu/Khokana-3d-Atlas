@@ -111,7 +111,7 @@ try {
     await server.ssrLoadModule('/src/mesh.ts')
   const { heritage } = await server.ssrLoadModule('/src/heritage.ts')
   const { squareBuilding } = await server.ssrLoadModule('/src/square.ts')
-  const { shikali, museumSite, grounds, museumForecourt } =
+  const { shikali, museumSite, grounds, falchaAngle, museumForecourt } =
     await server.ssrLoadModule('/src/layout.ts')
   assert.deepEqual(
     places.map((p) => p.id),
@@ -124,6 +124,25 @@ try {
     assert(!atlas.clear(shikali.x + u, shikali.n - v))
     assert(Math.hypot(u, v) < shikali.radius)
   }
+  const [fu, fv] = grounds.falcha
+  assert(
+    atlas.clear(shikali.x - 53, shikali.n + 16),
+    'previous falcha site is open',
+  )
+  assert(
+    !atlas.clear(
+      shikali.x + fu + 5 * Math.cos(falchaAngle),
+      shikali.n - fv + 5 * Math.sin(falchaAngle),
+    ),
+    'rotated falcha end wall',
+  )
+  assert(
+    atlas.clear(
+      shikali.x + fu + 4 * Math.sin(falchaAngle),
+      shikali.n - fv - 4 * Math.cos(falchaAngle),
+    ),
+    'falcha approach is clear',
+  )
   assert(atlas.clear(shikali.x - 30, shikali.n + 12))
   assert(height(shikali.x, shikali.n) > height(shikali.x - 100, shikali.n))
   assert.equal(

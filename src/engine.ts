@@ -7,6 +7,7 @@ import {
   onMonument,
   museumSite,
   grounds,
+  falchaAngle,
   onShikaliStructure,
   museumForecourt,
   shikali,
@@ -585,17 +586,32 @@ export class Atlas {
     this.cam.position.copy(eye)
     this.controls.update()
   }
-  viewGrounds(falcha: boolean) {
-    const [u, v] = falcha ? grounds.falcha : [-6, -5]
+  viewGrounds(view: 'grounds' | 'falcha' | 'grove') {
+    const [u, v] = view === 'grounds' ? grounds.temple : grounds[view]
     const x = shikali.x + u,
       n = shikali.n - v
-    const target = new V(x, this.ground(x, n) + (falcha ? 2.45 : 0), -n)
+    const target = new V(
+      x,
+      this.ground(x, n) + (view === 'falcha' ? 2.45 : 0.4),
+      -n,
+    )
     const portrait = innerWidth < 670
-    const offset = falcha
-      ? new V(-6, 2.6, 19).multiplyScalar(portrait ? 2.55 : 1)
-      : portrait
-        ? new V(155, 167, 35)
-        : new V(7, 65, 71)
+    if (view === 'falcha' && !portrait) {
+      target.x -= 2.35 * Math.cos(falchaAngle)
+      target.z += 2.35 * Math.sin(falchaAngle)
+    }
+    const offset =
+      view === 'falcha'
+        ? new V(
+            20 * Math.sin(falchaAngle),
+            2.6,
+            20 * Math.cos(falchaAngle),
+          ).multiplyScalar(portrait ? 2.55 : 1.29)
+        : view === 'grove'
+          ? new V(0, 20, 6).multiplyScalar(portrait ? 2.25 : 1)
+          : portrait
+            ? new V(155, 167, 35)
+            : new V(49, 76, 67)
     this.glide(target, target.clone().add(offset))
   }
   go(i: number) {
@@ -703,18 +719,23 @@ export class Atlas {
         c.fill()
         c.fillStyle = '#984a32'
         for (const site of Object.values(grounds)) {
-          if (site.length === 4)
-            c.fillRect(
-              site[0] - site[2] / 2,
-              site[1] - site[3] / 2,
-              site[2],
-              site[3],
-            )
-          else {
+          if (site.length === 4) {
+            c.save()
+            c.translate(site[0], site[1])
+            if (site === grounds.falcha) c.rotate(-falchaAngle)
+            c.fillRect(-site[2] / 2, -site[3] / 2, site[2], site[3])
+            c.restore()
+          } else {
             c.fillStyle = '#456632'
             c.beginPath()
             c.arc(site[0], site[1], site[2], 0, Math.PI * 2)
             c.fill()
+            if (site === grounds.grove) {
+              c.beginPath()
+              c.fillStyle = '#69b7bc'
+              c.arc(site[0], site[1], 4.46, 0, Math.PI * 2)
+              c.fill()
+            }
           }
         }
         c.restore()
