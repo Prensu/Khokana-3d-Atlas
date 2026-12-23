@@ -1,4 +1,4 @@
-import { distanceToShikali } from './layout'
+import { distanceToShikali, museumSite } from './layout'
 import { grove } from './trees'
 import * as T from 'three'
 import { Builder, local, type XYZ } from './mesh'
@@ -320,7 +320,18 @@ export function landscape(
       continue
     trees.push([x, n, 3 + r() * 6.6])
   }
-  return grove(b, trees)
+  // Keep procedural trees out of the cleared museum sightline.
+  const { x, n, angle } = museumSite
+  const c = Math.cos(angle),
+    s = Math.sin(angle)
+  return grove(
+    b,
+    trees.filter(([u, v]) => {
+      const forward = (u - x) * s - (v - n) * c
+      const across = (u - x) * c + (v - n) * s
+      return forward < 2 || forward > 37 || Math.abs(across) > 10
+    }),
+  )
 }
 
 // Rows of flowering mustard inside a mapped farmland polygon, clear of mapped structures.

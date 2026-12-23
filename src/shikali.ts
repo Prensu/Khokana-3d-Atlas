@@ -1,15 +1,169 @@
 import * as T from 'three'
 import { Builder, local, wood, mahogany, gold, type XYZ } from './mesh'
 import { random } from './data'
-import { shikali } from './layout'
+import { shikali, grounds } from './layout'
 
-// Two low, broad tiled roofs and three gilded pinnacles in the Commons photo.
+const crimson = 0xa0182a,
+  stone = 0x62534e,
+  ivory = 0xf3e4ce,
+  iron = 0x271e1b
+type Frame = ReturnType<typeof local>
+
+// Each course follows the curved hip, with a pleated fringe below the eave.
+function roof(
+  b: Builder,
+  at: Frame,
+  h: number,
+  w: number,
+  d: number,
+  rise: number,
+  rw: number,
+  rd: number,
+  festive = false,
+) {
+  for (let j = 0; j < 4; j++) {
+    const W = j % 2 ? d : w,
+      D = j % 2 ? w : d,
+      R = j % 2 ? rd : rw,
+      S = j % 2 ? rw : rd
+    const face = (x: number, y: number, z: number) =>
+      [at(x, y, z), at(z, y, -x), at(-x, y, -z), at(-z, y, x)][j]
+    const edge = (t: number, f: number): XYZ =>
+      face(
+        t * (W + (R - W) * f),
+        h + rise * f * (0.78 + 0.22 * f) + 0.115 * t ** 8 * (1 - f),
+        D + (S - D) * f,
+      )
+    const count = Math.ceil(W * 5)
+    for (let i = -count; i < count; i++) {
+      const u = i / count,
+        v = (i + 1) / count
+      for (let k = 0; k < 5; k++)
+        b.quad(
+          'tile',
+          festive ? 0xb8d7ca : 0xffd0b1,
+          edge(u, k / 5),
+          edge(v, k / 5),
+          edge(v, (k + 1) / 5),
+          edge(u, (k + 1) / 5),
+          0.125,
+          0.4,
+        )
+      b.beam(edge(u, 0), edge(v, 0), 0.105, mahogany)
+      const fringe = (t: number, low: boolean) =>
+        face(
+          t * W,
+          h +
+            0.115 * t ** 8 -
+            (low ? 0.32 + 0.045 * Math.cos(t * Math.PI * 6) : 0.035),
+          D - 0.04 + 0.027 * Math.cos(t * count * Math.PI),
+        )
+      b.quad(
+        'plain',
+        i % 2 ? crimson : 0xc72b39,
+        fringe(u, true),
+        fringe(v, true),
+        fringe(v, false),
+        fringe(u, false),
+      )
+      b.beam(fringe(u, true), fringe(v, true), 0.019, 0xe7ae57)
+      if (i % 2 === 0)
+        b.beam(
+          face(u * W, h - 0.075, D - 0.1),
+          face(u * W * 0.65, h - 0.28, D * 0.52),
+          0.075,
+          mahogany,
+        )
+    }
+    b.beam(edge(1, 0), edge(1, 1), 0.105, wood)
+    if (festive && h < 4) {
+      const loops = Math.round(W * 3)
+      for (let i = 0; i < loops; i++) {
+        const garland = (k: number) =>
+          face(
+            W * ((2 * (i + k / 8)) / loops - 1),
+            h - 0.22 - 0.31 * Math.sin((Math.PI * k) / 8),
+            D + 0.015,
+          )
+        for (let k = 0; k < 8; k++)
+          b.beam(garland(k), garland(k + 1), 0.048, k % 3 ? 0xf0881c : 0xe45014)
+      }
+    }
+  }
+  b.prop(at(0, h - 0.045, 0), 2 * w - 0.14, 0.09, 2 * d - 0.14, mahogany)
+}
+
+// Painted sitting lions, including striped forelegs, paws, mane and collar.
+function guardian(b: Builder, p: Frame) {
+  const red = 0x9e3e2b,
+    blue = 0x426788
+  const oval = (
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+  ) => b.orb(p(x, y, z), w, h, d, c)
+  for (const [y, w, h] of [
+    [0.09, 0.73, 0.18],
+    [0.28, 0.59, 0.26],
+    [0.44, 0.69, 0.09],
+  ])
+    b.prop(p(0, y, 0), w, h, 0.92, stone)
+  oval(0, 0.81, -0.13, 0.31, 0.36, 0.39, wood)
+  oval(0, 1.19, 0.03, 0.32, 0.43, 0.29, red)
+  oval(0, 1.5, -0.11, 0.32, 0.49, 0.24, iron)
+  oval(0, 1.69, 0.09, 0.295, 0.28, 0.3, wood)
+  oval(0, 1.62, 0.31, 0.23, 0.115, 0.15, red)
+  oval(0, 1.69, 0.39, 0.097, 0.056, 0.062, iron)
+  b.drum(p(0, 1.42, 0.04), 0.328, 0.065, gold)
+  b.drum(p(0, 1.98, 0.08), 0.09, 0.14, gold, true)
+  for (const s of [-1, 1]) {
+    oval(s * 0.23, 1.86, 0.05, 0.091, 0.141, 0.075, gold)
+    oval(s * 0.128, 1.77, 0.305, 0.063, 0.061, 0.033, ivory)
+    oval(s * 0.128, 1.77, 0.334, 0.03, 0.034, 0.016, iron)
+    oval(s * 0.195, 0.55, 0.26, 0.125, 0.106, 0.154, red)
+    oval(s * 0.238, 0.7, -0.21, 0.13, 0.2, 0.246, red)
+    for (let j = 0; j < 12; j++)
+      b.drum(
+        p(s * 0.196, 0.64 + j * 0.052, 0.21),
+        0.089 + j * 0.002,
+        0.054,
+        [wood, red, ivory, red, blue, red][j % 6],
+      )
+    for (let j = -1; j <= 1; j++) {
+      oval(s * 0.195 + j * 0.052, 0.53, 0.384, 0.02, 0.036, 0.035, ivory)
+      oval(s * 0.095 + j * 0.036, 1.594, 0.436, 0.016, 0.024, 0.015, ivory)
+    }
+    oval(s * 0.125, 1.25, 0.289, 0.095, 0.095, 0.031, gold)
+    oval(s * 0.125, 1.25, 0.32, 0.06, 0.06, 0.018, mahogany)
+  }
+}
+function bell(b: Builder, p: Frame, c: number) {
+  for (const s of [-1, 1]) {
+    b.prop(p(s * 0.43, 0.98, 0), 0.154, 1.96, 0.19, c)
+    for (const y of [0.15, 1.72, 1.86])
+      b.prop(p(s * 0.43, y, 0), 0.23, 0.12, 0.25, c)
+  }
+  b.prop(p(0, 1.99, 0), 1.32, 0.21, 0.26, c)
+  b.drum(p(0, 1.62, 0), 0.025, 0.58, iron)
+  for (const [y, r, h] of [
+    [1.44, 0.09, 0.14],
+    [1.27, 0.165, 0.27],
+    [1.13, 0.21, 0.09],
+    [1.06, 0.245, 0.055],
+    [0.975, 0.035, 0.14],
+  ])
+    b.drum(p(0, y, 0), r, h, gold)
+}
+
 export function buildShikali(b: Builder) {
-  b.beginBuilding()
   const { x, n } = shikali,
     y = b.ground(x, n),
     at = local(x, y, -n, 0)
-  const r = random(782)
+  const frame = (u: number, v: number, h = 0) => local(x + u, y + h, -n + v, 0)
   const box = (
     u: number,
     h: number,
@@ -19,116 +173,224 @@ export function buildShikali(b: Builder) {
     d: number,
     color = wood,
   ) => b.prop(at(u, h, v), w, t, d, color)
-  const red = 0x983829,
-    cream = 0xf3e4c7
-  for (let i = 0; i < 3; i++)
-    box(0, 0.1 + i * 0.2, 0, 11 - i * 0.7, 0.2, 8 - i * 0.7, 0xb19980)
-  box(0, 2.19, 0, 8.2, 3.22, 5.2, red)
-  box(0, 2.02, 2.61, 4.4, 2.94, 0.13, mahogany)
-  for (let i = -10; i <= 10; i++) box(i * 0.2, 2, 2.72, 0.048, 2.83, 0.07, wood)
-  for (const s of [-1, 1]) {
-    box(3.08 * s, 2.11, 2.65, 1.46, 3, 0.16, cream)
-    for (const v of [-3.24, 3.24]) {
-      box(s * 4.84, 2.1, v, 0.26, 3.25, 0.26, mahogany)
-      box(s * 4.84, 3.35, v, 0.54, 0.32, 0.54, red)
-    }
-  }
-  box(0, 6.04, 0, 5.86, 1.52, 3.35, wood)
-  for (let i = -6; i <= 6; i++) box(0.44 * i, 6.21, 1.7, 0.17, 1, 0.1, cream)
-  for (const [h, w, d, rise, ridge] of [
-    [3.68, 6, 4.35, 1.96, 2.22],
-    [6.67, 4, 2.95, 1.49, 1.87],
-  ]) {
-    box(0, h - 0.1, 0, 2 * w, 0.22, 2 * d, red)
-    for (let j = 0; j < 4; j++) {
-      const side = local(x, y + h, -n, (j * Math.PI) / 2),
-        W = j % 2 ? d : w,
-        D = j % 2 ? w : d
-      function edge(t: number, f: number): XYZ {
-        const k = t * (1 - f)
-        return side(
-          k * W + (j % 2 ? 0 : ridge * t * f),
-          rise * (0.7 * f + 0.3 * f * f) + 0.29 * k ** 6,
-          D * (1 - f) + (j % 2 ? ridge * f : 0),
-        )
-      }
-      for (let i = -12; i < 12; i++) {
-        const u = i / 12,
-          v = (i + 1) / 12
-        for (let l = 0; l < 4; l++)
-          b.quad(
-            'tile',
-            r() > 0.5 ? 0x8b7660 : 0x958069,
-            edge(u, l / 4),
-            edge(v, l / 4),
-            edge(v, (l + 1) / 4),
-            edge(u, (l + 1) / 4),
-            0.3,
-            0.45,
-          )
-        b.beam(edge(u, 0), edge(v, 0), 0.13, mahogany)
-        b.prop(side(u * W, -0.2, D), 0.055, 0.31, 0.06, i % 3 ? cream : red)
-      }
-      b.beam(edge(1, 0), edge(1, 1), 0.135, 0xad8f64)
-    }
-  }
-  for (const h of [0.73, 2.71, 3.41]) box(0, h, 2.77, 4.68, 0.095, 0.12, wood)
-  for (const s of [-1, 1]) {
-    box(s * 2.28, 2.05, 2.77, 0.2, 2.96, 0.27, wood)
-    box(s * 2.28, 3.31, 2.77, 0.41, 0.26, 0.41, red)
-    box(s * 4.84, 0.79, 3.24, 0.42, 0.45, 0.42, 0xae9b83)
-    b.beam(at(s * 4.84, 2.87, 3.24), at(s * 4.14, 3.56, 3.24), 0.14, wood)
-  }
-  for (const h of [8.14, 8.66]) box(0, h, 0, 3.95, 0.095, 1.28, 0x766956)
-  box(0, 8.38, 0, 3.68, 0.62, 1.14, cream)
-  for (const i of [-1, 0, 1]) {
-    b.drum(at(i * 1.22, 8.8, 0), 0.4, 0.2, gold)
-    b.drum(at(i * 1.22, 9.04, 0), 0.345, 0.24, 0xd49a32)
-    b.drum(at(i * 1.22, 9.17, 0), 0.36, 0.065, gold)
-    b.drum(at(i * 1.22, 9.51, 0), 0.33, 0.69, gold, true)
-    b.orb(at(i * 1.22, 9.89, 0), 0.063, 0.09, 0.063, gold)
-  }
-  b.beam(at(0, 9.7, 0.18), at(0, 6.68, 3), 0.095, gold)
-  b.beam(at(0, 6.68, 3), at(0, 3.55, 4.45), 0.095, gold)
+  // Paved apron and low perimeter kerbs.
+  b.quad(
+    'brick',
+    0xffd3bf,
+    at(-6, 0.045, 8),
+    at(6, 0.045, 8),
+    at(6, 0.045, -5),
+    at(-6, 0.045, -5),
+    6,
+    4,
+  )
+  for (const s of [-1, 1]) box(s * 6, 0.095, 1.5, 0.16, 0.19, 13, 0x9c5843)
+  box(0, 0.052, 5.8, 0.55, 0.018, 0.48, iron)
   b.beginBuilding()
-  // Keep the centre of the meadow open.
-  box(-30, 0.18, -12, 9, 0.4, 5, 0xa8876b)
-  for (const u of [-34, -30, -26])
-    for (const v of [-14, -10]) box(u, 1.85, v, 0.19, 3, 0.19)
-  for (const s of [-1, 1])
+  box(0, 1.53, -0.75, 6.4, 3.06, 3.3, 0x84372a)
+  box(0, 1.48, 0.94, 3.85, 2.93, 0.14, 0x231817)
+  // Timber screen and the low fabric-covered offering table inside the gates.
+  for (let i = -12; i <= 12; i++)
+    box(i * 0.14, 1.47, 1.04, 0.046, 2.73, 0.07, mahogany)
+  for (const h of [0.2, 1.7, 2.58]) box(0, h, 1.09, 3.61, 0.095, 0.09, wood)
+  box(0, 0.28, 1.55, 1.62, 0.49, 0.76, mahogany)
+  box(0, 0.48, 1.55, 1.71, 0.21, 0.85, 0x8c1923)
+  for (let i = -6; i <= 6; i++)
+    b.orb(at(i * 0.123, 0.414, 1.99), 0.034, 0.04, 0.016, gold)
+  for (const i of [-1, 1]) b.drum(at(i * 0.56, 0.635, 1.55), 0.09, 0.12, gold)
+  for (const s of [-1, 1]) {
+    box(s * 2.54, 1.54, 1.55, 1.32, 3.08, 1.72, 0x903e32)
     b.quad(
-      'tile',
-      0xb25f43,
-      at(-35, 3.3, -12 + s * 3),
-      at(-25, 3.3, -12 + s * 3),
-      at(-25, 4.8, -12),
-      at(-35, 4.8, -12),
-      4,
+      'brick',
+      0xcd8976,
+      at(s * 3.21, 0, 2.42),
+      at(s * 3.21, 0, -2.4),
+      at(s * 3.21, 3, -2.4),
+      at(s * 3.21, 3, 2.42),
       2,
+      1.5,
     )
-  b.endBuilding()
-  for (let i = 0; i < 18; i++) {
-    const a = i * 2.4,
-      dist = 48 + 55 * r(),
-      u = x + Math.cos(a) * dist,
-      v = n + Math.sin(a) * dist,
-      h = b.ground(u, v)
-    b.drum([u, h + 2.3, -v], 0.23, 5, wood)
-    for (let j = 0; j < 13; j++)
-      b.orb(
-        [u + r() * 4 - 2, h + 4 + r() * 3, -v + r() * 4 - 2],
-        1.8,
-        1.72,
-        1.9,
-        j % 2 ? 0x657e39 : 0x496332,
-      )
+    for (const v of [-1.28, 0, 1.28])
+      box(s * 3.23, 1.83, v, 0.04, 0.16, 0.13, iron)
+    for (let i = 0; i < 9; i++)
+      box(s * 1.85, 1.15, 2.4 + i * 0.15, 0.04, 2.25, 0.033, iron)
+    for (const h of [0.13, 1.39, 2.21])
+      box(s * 1.85, h, 3, 0.05, 0.056, 1.26, iron)
+    guardian(b, frame(s * 2.42, 2.92, 0.05))
+    bell(b, frame(s * 3.56, 2.84, 0.05), s < 0 ? stone : ivory)
   }
+  box(0, 2.88, 0, 6.58, 0.108, 4.94, ivory)
+  box(0, 3, 0, 6.7, 0.17, 5, wood)
+  roof(b, at, 3.36, 4.65, 3.85, 1.49, 2.07, 1.19, true)
+  box(0, 5.08, 0, 4.16, 0.56, 2.4, 0x86392e)
+  box(0, 5.39, 0, 4.43, 0.105, 2.67, ivory)
+  for (const s of [-1, 1]) {
+    for (let i = -9; i <= 9; i++)
+      box(i * 0.23, 5.26, s * 1.24, 0.098, 0.18, 0.15, ivory)
+    for (let i = -5; i <= 5; i++)
+      box(s * 2.1, 5.26, i * 0.23, 0.15, 0.18, 0.098, ivory)
+  }
+  roof(b, at, 5.72, 3.27, 2.53, 0.89, 1.28, 0.42, true)
+  box(0, 6.8, 0, 2.66, 0.42, 0.92, 0xd5d0c4)
+  for (const h of [6.65, 6.92, 7.04]) box(0, h, 0, 2.83, 0.066, 1.02, ivory)
+  for (const i of [-1, 0, 1])
+    b.drum(at(i * 0.83, 7.32, 0), 0.257, i ? 0.58 : 0.75, gold, true)
+  const ribbon = [
+    [7.06, 0.51],
+    [5.8, 2.6],
+    [5.21, 2.69],
+    [3.52, 3.98],
+    [3.02, 4],
+  ]
+  for (let i = 1; i < ribbon.length; i++) {
+    const [h, z] = ribbon[i - 1],
+      [k, v] = ribbon[i]
+    b.quad(
+      'plain',
+      gold,
+      at(-0.085, h, z),
+      at(0.085, h, z),
+      at(0.085, k, v),
+      at(-0.085, k, v),
+    )
+  }
+  b.endBuilding()
+  surroundings(b, x, n)
   b.flush()
   meadow(b, x, n, y)
 }
 
-// A single feathered texture on the level crown keeps the open grass
-// legible at walking height without adding thousands of individual meshes.
+function surroundings(b: Builder, x: number, n: number) {
+  const r = random(782)
+  const frame = (u: number, v: number) =>
+    local(x + u, b.ground(x + u, n - v), -n + v, 0)
+  const site = (a: readonly number[]) => frame(a[0], a[1])
+  const shrine = site(grounds.shrine),
+    hall = site(grounds.hall),
+    falcha = site(grounds.falcha)
+  b.beginBuilding()
+  b.prop(shrine(0, 1, 0), 2.35, 2.18, 2.35, 0xbd563f)
+  b.prop(shrine(0, 0.8, 1.18), 1, 0.6 + 1, 0.05, iron)
+  b.orb(shrine(0, 1.58, 1.18), 0.5, 0.41, 0.04, iron)
+  roof(b, shrine, 2.21, 1.55, 1.55, 1.11, 0.37, 0.37)
+  b.prop(shrine(0, 3.39, 0), 0.83, 0.17, 0.83, ivory)
+  b.drum(shrine(0, 3.75, 0), 0.234, 0.65, gold, true)
+  b.beginBuilding()
+  b.prop(hall(0, 1.22, 0), 11, 2.61, 5, 0xb75c49)
+  b.prop(hall(0, 2.59, 0), 11.64, 0.17, 5.6, stone)
+  b.prop(hall(0, 0.14, 0), 11.23, 0.35, 5.23, stone)
+  for (const i of [-2, -1, 0, 1, 2]) {
+    b.prop(hall(i * 2, 1.55, -2.53), 1.65, 1.57, 0.06, iron)
+    b.prop(hall(i * 2, 0.76, -2.6), 1.69, 0.093, 0.23, wood)
+  }
+  b.prop(hall(3.5, 1.42, 2.51), 3, 0.49, 0.06, ivory)
+  for (let i = 0; i < 12; i++)
+    b.prop(
+      hall(-5.24 + i * 0.33, 0.11 * (i + 1), 2.97),
+      0.34,
+      0.22 * (i + 1),
+      0.95,
+      stone,
+    )
+  b.beginBuilding()
+  b.prop(falcha(0, 0.19, 0), 12.4, 0.59, 4.92, stone)
+  b.prop(falcha(0, 1.88, -2.16), 12, 2.95, 0.3, 0x93543f)
+  for (const s of [-1, 1]) {
+    b.prop(falcha(s * 5.88, 1.87, -0.42), 0.24, 2.94, 3.63, 0x965640)
+    b.prop(falcha(s * 2.4, 2, -1.97), 1.31, 1.09, 0.11, mahogany)
+    for (let j = -4; j <= 4; j++)
+      b.prop(falcha(s * 2.4 + j * 0.132, 2, -1.89), 0.042, 1, 0.04, wood)
+  }
+  for (let i = -3; i <= 3; i++) {
+    b.prop(falcha(i * 1.91, 1.92, 1.98), 0.21, 2.92, 0.21, mahogany)
+    b.prop(falcha(i * 1.91, 3, 1.98), 0.61, 0.24, 0.32, wood)
+  }
+  b.prop(falcha(0, 3.26, 2), 12, 0.25, 0.34, wood)
+  roof(b, falcha, 3.55, 6.86, 3.07, 1.79, 5.34, 0.03)
+  b.beam(falcha(-5.5, 5.38, 0), falcha(5.5, 5.38, 0), 0.22, wood)
+  for (let i = -1; i <= 1; i++)
+    b.drum(falcha(i * 0.24, 5.64, 0), 0.12, 0.49, iron, true)
+  b.endBuilding()
+  const tree = (p: Frame, scale: number) => {
+    const a = (u: number, h: number, v: number) =>
+      p(u * scale, h * scale, v * scale)
+    b.drum(a(0, 1.6, 0), 0.235 * scale, 3.45 * scale, wood)
+    for (let i = 0; i < 9; i++) {
+      const u = Math.cos(i * 2.4) * 1.74,
+        v = Math.sin(i * 2.4) * 1.74,
+        h = 3.65 + r() * 1.42
+      b.beam(a(0, 1.68, 0), a(u, h, v), 0.116 * scale, wood)
+      for (let j = 0; j < 4; j++)
+        b.orb(
+          a(u + r() - 0.5, h + r(), v + r() - 0.5),
+          1.54 * scale,
+          1.54 * scale,
+          1.69 * scale,
+          [0x475f27, 0x597738, 0x354f29, 0x668139][j],
+        )
+    }
+    b.orb(a(0, 5.71, 0), 2.28 * scale, 1.69 * scale, 2.2 * scale, 0x557433)
+  }
+  const plinth = site(grounds.chautara)
+  b.drum(plinth(0, 0.29, 0), 3, 0.64, 0xb4ab96)
+  for (let j = 0; j < 40; j++) {
+    const t = (j * Math.PI) / 20
+    b.prop(
+      plinth(3 * Math.sin(t), 0.376, 3 * Math.cos(t)),
+      0.465,
+      0.65,
+      0.21,
+      j % 3 ? 0xb8b6aa : 0x9c9c90,
+      t,
+    )
+    b.prop(
+      plinth(3 * Math.sin(t), 0.74, 3 * Math.cos(t)),
+      0.489,
+      0.095,
+      0.41,
+      ivory,
+      t,
+    )
+  }
+  tree(plinth, 1.21)
+  const ring = site(grounds.grove)
+  b.drum(ring(0, 0.12, 0), 8.46, 0.53, stone)
+  for (let j = 0; j < 48; j++) {
+    const point = (i: number, h: number) =>
+      ring(
+        8.32 * Math.sin((i * Math.PI) / 24),
+        h,
+        8.32 * Math.cos((i * Math.PI) / 24),
+      )
+    b.prop(point(j, 0.95), 0.068, 1.24, 0.068, iron)
+    for (const h of [0.64, 0.93, 1.21, 1.51])
+      b.beam(point(j, h), point(j + 1, h), 0.039, iron)
+    if (j % 4 === 0)
+      tree(
+        frame(
+          32 + 6.3 * Math.sin((j * Math.PI) / 24),
+          -22 + 6.3 * Math.cos((j * Math.PI) / 24),
+        ),
+        1 + r() * 0.44,
+      )
+  }
+  for (let i = 0; i < 29; i++) {
+    const t = i * 2.4,
+      d = 67 + r() * 34
+    tree(frame(Math.sin(t) * d, Math.cos(t) * d), 0.79 + r() * 0.72)
+  }
+  const pole = frame(8, 7)
+  b.drum(pole(0, 3, 0), 0.069, 6, stone)
+  for (const [u, v] of [
+    [-9, 1],
+    [19, -9],
+    [-44, -12],
+  ]) {
+    const bin = frame(u, v)
+    b.drum(bin(0, 0.38, 0), 0.24, 0.77, 0x18774a)
+    b.drum(bin(0, 0.77, 0), 0.27, 0.07, 0x236641)
+  }
+}
 function meadow(b: Builder, x: number, n: number, h: number) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 1024
@@ -149,6 +411,26 @@ function meadow(b: Builder, x: number, n: number, h: number) {
     c.fillStyle = i % 2 ? '#53713558' : '#e6d57c60'
     c.fillRect(r() * 1024, r() * 1024, 1 + r() * 2, 0.9)
   }
+  // Worn tracks from the grove and shelter to the apron.
+  for (const [u, v, cu, cv] of [
+    [32, -12, 10, -12],
+    [-53, -12, -28, 5],
+    [14, 6, 10, 4],
+  ]) {
+    for (let j = 0; j < 4500; j++) {
+      const t = r(),
+        a = 1 - t
+      const px = u * a * a + 2 * cu * a * t,
+        py = v * a * a + 2 * cv * a * t + 6 * t * t
+      c.fillStyle = '#d6bc8944'
+      c.fillRect(
+        512 + 8 * px + (r() + r() - 1) * 7,
+        512 + 8 * py + (r() + r() - 1) * 7,
+        2,
+        2,
+      )
+    }
+  }
   const fade = c.createRadialGradient(512, 512, 394, 512, 512, 512)
   fade.addColorStop(0, 'black')
   fade.addColorStop(1, 'transparent')
@@ -159,9 +441,13 @@ function meadow(b: Builder, x: number, n: number, h: number) {
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
   const grass = new T.Mesh(
-    new T.PlaneGeometry(82, 82),
+    new T.PlaneGeometry(128, 128, 64, 64),
     new T.MeshLambertMaterial({ map, transparent: true, depthWrite: false }),
   )
+  const pos = grass.geometry.attributes.position
+  for (let i = 0; i < pos.count; i++)
+    pos.setZ(i, b.ground(x + pos.getX(i), n + pos.getY(i)) - h)
+  grass.geometry.computeVertexNormals()
   grass.rotation.x = -Math.PI / 2
   grass.position.set(x, h + 0.025, -n)
   grass.receiveShadow = true

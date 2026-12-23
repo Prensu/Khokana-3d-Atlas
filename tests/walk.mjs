@@ -111,7 +111,8 @@ try {
     await server.ssrLoadModule('/src/mesh.ts')
   const { heritage } = await server.ssrLoadModule('/src/heritage.ts')
   const { squareBuilding } = await server.ssrLoadModule('/src/square.ts')
-  const { shikali, museumSite } = await server.ssrLoadModule('/src/layout.ts')
+  const { shikali, museumSite, grounds, museumForecourt } =
+    await server.ssrLoadModule('/src/layout.ts')
   assert.deepEqual(
     places.map((p) => p.id),
     ['temple', 'pond', 'light', 'oil', 'kha', 'shikali', 'fields', 'hiti'],
@@ -119,6 +120,16 @@ try {
   assert(atlas.clear(shikali.x, shikali.n - 15))
   assert(!atlas.clear(shikali.x + 151, shikali.n))
   assert(!atlas.clear(shikali.x, shikali.n))
+  for (const [u, v] of Object.values(grounds)) {
+    assert(!atlas.clear(shikali.x + u, shikali.n - v))
+    assert(Math.hypot(u, v) < shikali.radius)
+  }
+  assert(atlas.clear(shikali.x - 30, shikali.n + 12))
+  assert(height(shikali.x, shikali.n) > height(shikali.x - 100, shikali.n))
+  assert.equal(
+    data.buildings.filter((h) => museumForecourt.has(h[4])).length,
+    5,
+  )
   const block = [
     [0, 0],
     [2, 0],

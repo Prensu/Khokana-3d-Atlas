@@ -959,3 +959,18 @@ button[aria-pressed] {
     max-width: 212px;
   }
 }
+.ground-views {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+}
+.ground-views button {
+  flex: 1;
+  min-height: 34px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--accent);
+}
+.ground-views button:hover {
+  background: #f5e3cd;
+}

@@ -55,9 +55,9 @@ export const places: Place[] = [
     id: 'light',
     name: 'Khokana Museum',
     type: "Nepal's first electric light",
-    at: [museumSite.x + 3.5, museumSite.n + 5],
+    at: [museumSite.x + 2.9, museumSite.n + 1.4],
     height: 8.8,
-    eye: [8.4, 3.3, 15.2],
+    eye: [16, 4.2, 21],
     walk: [museumSite.x + 5, museumSite.n + 7.1],
     text: "In 1911, this village house glowed before the palaces did. The Rana rulers tested Nepal's first electricity here, in the home of a villager named Siddhi Lal. Neighbours gathered to see the light. His family later opened the house as a museum. The 2015 earthquake badly damaged it, so this model shows how it looked before.",
   },
@@ -86,8 +86,8 @@ export const places: Place[] = [
     name: 'Shikali',
     type: 'Home of Shikali Jatra',
     at: [shikali.x, shikali.n],
-    height: 10,
-    eye: [12, 8, -26],
+    height: 7.2,
+    eye: [-6, 1.35, -16],
     walk: [shikali.x + 2, shikali.n - 14],
     text: "Shikali is Khokana's mother goddess, also called Ajima. When much of Nepal celebrates Dashain, Khokana celebrates Shikali Jatra instead. Rudrayani's chariot comes here from the village, and masked dancers become gods on this open field.",
   },
@@ -165,12 +165,23 @@ export function terrain(d: DEM, data: Village) {
     const t = Math.min(1, Math.max(0, (Math.hypot(x * 0.78, n) - 85) / 160))
     return (sample(x, n) - base) * t * t * (3 - 2 * t)
   }
-  const hill = land(shikali.x, shikali.n) + 4
+  const hill = land(shikali.x, shikali.n)
   return (x: number, n: number) => {
     const dist = distanceToShikali(x, n)
-    if (dist < 108) {
-      const t = Math.max(0, (dist - 47) / 61)
-      return hill + (land(x, n) - hill) * t * t * (3 - 2 * t)
+    if (dist < 112) {
+      // Level dance area with a shallow grassy bank behind the grove.
+      const t = Math.max(0, (dist - 62) / 50)
+      const shoulder =
+        3.2 *
+        Math.exp(
+          -(
+            ((x - shikali.x - 38) / 26) ** 2 +
+            ((n - shikali.n - 46) / 12) ** 2
+          ),
+        )
+      return (
+        hill + shoulder * (1 - t) + (land(x, n) - hill) * t * t * (3 - 2 * t)
+      )
     }
     // Keep temple, shelters and pond level. Gentle approach slopes are
     // inferred because the DEM cannot resolve these lanes. Blend out by 70 m.
