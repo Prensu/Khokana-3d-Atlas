@@ -58,3 +58,7 @@ export const museumSite = {
   w: 7.6,
   d: 6.2,
 }
+
+export const shikali = { x: -1242, n: 860, radius: 150 }
+export const distanceToShikali = (x: number, n: number) =>
+  Math.hypot(x - shikali.x, n - shikali.n)

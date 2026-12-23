@@ -30,6 +30,8 @@ class GeographyTests(unittest.TestCase):
         h = elevation(self.data)
         self.assertEqual(h, json.loads((ROOT/'public/height.json').read_text()))
         self.assertTrue(30 < h['spacing'] < 35)
+        self.assertGreater(h["x"] * h["spacing"], 1242 + 150)
+        self.assertGreater(h["y"] * h["spacing"], 860 + 150)
         self.assertTrue(1300 < h['rows'][round(h['y'])][round(h['x'])] < 1400)
         self.assertTrue(all(1000 < z < 2000 for row in h['rows'] for z in row))
 

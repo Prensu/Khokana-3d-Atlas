@@ -60,6 +60,7 @@ const icons = {
   fields: Wheat,
   hiti: Droplets,
   light: House,
+  shikali: Landmark,
 }
 const weatherIcons = { Clear: Sun, Rain: CloudRain, Fog: CloudFog }
 function clock(time: number) {
