@@ -1,6 +1,6 @@
 # Khokana residents
 
-[Neighbours in the square](https://khokana.live/?view=residents) · [Thalachhi doorsteps](https://khokana.live/?view=doorsteps) · [Walkers on the lane](https://khokana.live/?view=lane)
+[Neighbours in the square](https://khokana.live/?view=residents) · [Walkers on the lane](https://khokana.live/?view=lane)
 
 The characters in [residents.glb](../public/residents.glb) are fictional. Their clothes, proportions, gestures and activity are interpretations for the atlas. The outfits and Dhaka pattern would benefit from review by Khokana residents. No photographs of identifiable people, Street View textures or third-party motion clips are used.
 

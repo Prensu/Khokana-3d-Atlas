@@ -1,3 +1,4 @@
+import { distanceToShikali } from './layout'
 import { grove } from './trees'
 import * as T from 'three'
 import { Builder, local, type XYZ } from './mesh'
@@ -27,9 +28,49 @@ export function landscape(
   const base = new T.Mesh(g, new T.MeshLambertMaterial({ map: land }))
   base.receiveShadow = true
   scene.add(base)
+  // A coarse valley surrounds the original textured square. Share its
+  // boundary vertices so the two surfaces meet even on steep slopes.
+  const axis = Array.from({ length: 171 }, (_, i) => -640 + (i * 1280) / 170)
+  for (let i = 1; i <= 44; i++) {
+    axis.push(640 + i * 32)
+    axis.unshift(-640 - i * 32)
+  }
+  const plotRandom = random(101)
+  const plot = (x: number, n: number): XYZ => [x, ground(x, n), -n]
+  const fieldColors = [0x9aab65, 0xb6b65b, 0x869858, 0x92a454, 0xa6b466]
+  for (let i = 1; i < axis.length; i++)
+    for (let j = 1; j < axis.length; j++) {
+      const x = axis[i - 1],
+        n = axis[j - 1],
+        u = axis[i],
+        v = axis[j]
+      if (x >= -640 && u <= 640 && n >= -640 && v <= 640) continue
+      const near = distanceToShikali((x + u) / 2, (n + v) / 2)
+      const color =
+        near < 65 ? 0x93ad58 : fieldColors[Math.floor(plotRandom() * 5)]
+      const steps = near < 220 ? 6 : 1
+      const pt = (a: number, c: number) =>
+        plot(x + ((u - x) * a) / steps, n + ((v - n) * c) / steps)
+      for (let a = 0; a < steps; a++)
+        for (let c = 0; c < steps; c++) {
+          b.quad(
+            'plain',
+            color,
+            pt(a, c),
+            pt(a + 1, c),
+            pt(a + 1, c + 1),
+            pt(a, c + 1),
+          )
+          if (near > 65 && steps > 1 && a === 0)
+            b.beam(pt(0, c), pt(0, c + 1), 0.28, 0x899149)
+          if (near > 65 && steps > 1 && c === 0)
+            b.beam(pt(a, 0), pt(a + 1, 0), 0.34, 0x718244)
+        }
+    }
+  b.flush()
   // A distant, illustrative valley rim surrounds the measured height grid.
   for (let j = 0; j < 2; j++) {
-    const radius = 960 + j * 330
+    const radius = 1900 + j * 330
     const edge = (i: number, h: number): XYZ => [
       Math.sin(i * 0.031416) * radius,
       h,

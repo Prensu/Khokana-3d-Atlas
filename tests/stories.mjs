@@ -57,27 +57,38 @@ try {
   assert.equal(await p.locator('.accounts a').count(), 0)
   await play('Bhim Lal Maharjan', '/bhim-lal.mp3')
   await play('Kanchha Maharjan', '/kanchha.mp3')
-  await button('Next stop').click()
-  await play('Madan Krishna Maharjan', '/madan-krishna.mp3')
-  await button('Previous stop').click()
-  await button('Previous stop').click()
-  await p.getByText(/23 May 1996/).waitFor()
-  await button('Previous stop').click()
-  await p
-    .locator('.story')
-    .getByText(/Sikali Jatra/)
-    .waitFor()
-  await p.getByText(/Temple bell rings/).waitFor()
-  await p.waitForFunction(() =>
-    performance
-      .getEntriesByType('resource')
-      .some((e) => e.name.endsWith('/temple-bell.mp3')),
-  )
-  assert(assets.has('/temple-bell.mp3'))
   await button('Village sounds').click()
   assert.equal(
     await button('Village sounds').getAttribute('aria-pressed'),
     'false',
+  )
+  await button('Village sounds').click()
+  await button('Next stop').click()
+  assert.equal(await p.locator('.story h2').innerText(), 'Kha Pukhu')
+  assert.equal(await p.locator('.accounts').count(), 0)
+  await button('Previous stop').click()
+  await button('Previous stop').click()
+  assert.equal(new URL(p.url()).searchParams.get('story'), 'light')
+  assert.equal(await p.locator('.story h2').innerText(), 'Khokana Museum')
+  await play('Madan Krishna Maharjan', '/madan-krishna.mp3')
+  await button('Previous stop').click()
+  await p
+    .getByText(/Dey Pukhu means God’s Pond|Dey Pukhu means God's Pond/)
+    .waitFor()
+  await button('Previous stop').click()
+  await p
+    .locator('.story')
+    .getByText(/Shikali Jatra/)
+    .waitFor()
+  await button('Village sounds').waitFor({ state: 'detached' })
+  assert.equal(await p.getByText(/Oil press thumps/).count(), 0)
+  assert(!assets.has('/temple-bell.mp3'))
+  assert(
+    !(await p.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .some((e) => e.name.endsWith('/temple-bell.mp3')),
+    )),
   )
   assert.deepEqual(issues, [])
   console.log('Passed stories and sound captions')

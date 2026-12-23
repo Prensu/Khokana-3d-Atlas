@@ -392,7 +392,15 @@ article h2 {
   top: auto;
   bottom: calc(100% + 12px);
   max-height: calc(100dvh - 300px);
-  overflow: auto;
+  padding: 0;
+  overflow: hidden;
+}
+.routeList {
+  max-height: inherit;
+  overflow-y: auto;
+  padding: 21px;
+  scrollbar-width: thin;
+  scrollbar-color: #ae9382 transparent;
 }
 .routes button {
   display: flex;

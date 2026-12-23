@@ -1,5 +1,5 @@
 import { Sound } from './sound'
-import { Story, chapters } from './stories'
+import { Story } from './stories'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -41,6 +41,7 @@ import {
 } from 'lucide-react'
 import {
   places,
+  placeIndex,
   type Village,
   type Mode,
   type Weather,
@@ -51,7 +52,16 @@ import { Satellite } from './Satellite'
 import './style.css'
 
 const modes = [Box, Footprints, Layers]
-const icons = [Landmark, Waves, House, Waves, Wheat, Droplets]
+const icons = {
+  temple: Landmark,
+  pond: Waves,
+  oil: House,
+  kha: Waves,
+  fields: Wheat,
+  hiti: Droplets,
+  light: House,
+  shikali: Landmark,
+}
 const weatherIcons = { Clear: Sun, Rain: CloudRain, Fog: CloudFog }
 function clock(time: number) {
   const n = Math.floor(time),
@@ -64,9 +74,9 @@ function clock(time: number) {
   )
 }
 const routes = [
-  [0, 1, 2, 3, 4, 5],
-  [0, 2, 4],
-  [1, 3, 5],
+  places.map((_, i) => i),
+  ['temple', 'oil', 'fields'].map(placeIndex),
+  ['pond', 'kha', 'hiti'].map(placeIndex),
 ]
 function App() {
   const host = useRef<HTMLDivElement>(null),
@@ -90,9 +100,7 @@ function App() {
   const [stop, setStop] = useState(() =>
       square
         ? -1
-        : chapters.indexOf(
-            new URLSearchParams(location.search).get('story') ?? '',
-          ),
+        : placeIndex(new URLSearchParams(location.search).get('story') ?? ''),
     ),
     [tour, setTour] = useState(0),
     [focus, setFocus] = useState<Point>([0, 0])
@@ -185,7 +193,7 @@ function App() {
   function storyUrl(i: number) {
     const url = new URL(location.href)
     if (i < 0) url.searchParams.delete('story')
-    else url.searchParams.set('story', chapters[i])
+    else url.searchParams.set('story', places[i].id)
     history.replaceState(null, '', url)
   }
   function close() {
@@ -230,12 +238,13 @@ function App() {
       />
       <div className="pins" hidden={sat}>
         {places.map((p, i) => {
-          const I = icons[i]
+          const I = icons[p.id]
           return (
             <button
-              key={i}
+              key={p.id}
               className={
-                'pin ' + (i === stop || (!place && !i) ? 'active' : '')
+                'pin ' +
+                (i === stop || (!place && p.id === 'temple') ? 'active' : '')
               }
               onClick={() => go(i, 0)}
             >
@@ -430,6 +439,7 @@ function App() {
               <small>
                 <BookOpen />
                 {place.type}
+                {place.id === 'light' && ' · Approximate site'}
               </small>
               <button className="bare" aria-label="Close tour" onClick={close}>
                 <X />
@@ -437,7 +447,7 @@ function App() {
             </div>
             <h2>{place.name}</h2>
             <p>{place.text}</p>
-            <Story stop={stop} atlas={view.current} />
+            <Story stop={place.id} atlas={view.current} />
             <div className="row">
               <button
                 className="previous"
@@ -496,7 +506,10 @@ function App() {
                   </small>
                   <h2>Khokana Heritage</h2>
                   <div className="start">
-                    <button className="primary" onClick={() => go(0, 0)}>
+                    <button
+                      className="primary"
+                      onClick={() => go(routes[0][0], 0)}
+                    >
                       Start tour <ArrowRight />
                     </button>
                     <button
@@ -504,40 +517,42 @@ function App() {
                       aria-label="Tour routes and stops"
                       onClick={() => toggle('routes')}
                     >
-                      6 stops <ChevronDown size={14} />
+                      {places.length} stops <ChevronDown size={14} />
                     </button>
                   </div>
                 </>
               )}
               {menu === 'routes' && (
                 <div className="paper routes">
-                  <small>Choose a route</small>
-                  {square && (
-                    <button onClick={() => go(0, 0)}>
-                      Start tour <ArrowRight />
+                  <div className="routeList">
+                    <small>Choose a route</small>
+                    {square && (
+                      <button onClick={() => go(routes[0][0], 0)}>
+                        Start tour <ArrowRight />
+                      </button>
+                    )}
+                    <button onClick={() => go(routes[1][0], 1)}>
+                      Temple to oil fields <ArrowRight />
                     </button>
-                  )}
-                  <button onClick={() => go(0, 1)}>
-                    Temple to oil fields <ArrowRight />
-                  </button>
-                  <button onClick={() => go(1, 2)}>
-                    Ponds and spouts <ArrowRight />
-                  </button>
-                  <hr />
-                  <small>Chwe Lachi views</small>
-                  {squareViews.map((v) => (
-                    <button key={v.id} onClick={() => selectSquare(v)}>
-                      {v.title} <ArrowRight />
+                    <button onClick={() => go(routes[2][0], 2)}>
+                      Ponds and spouts <ArrowRight />
                     </button>
-                  ))}
-                  <hr />
-                  <small>Jump to a stop</small>
-                  {places.map((p, i) => (
-                    <button key={i} onClick={() => go(i, 0)}>
-                      <span>0{i + 1}</span>
-                      {p.name}
-                    </button>
-                  ))}
+                    <hr />
+                    <small>Street views</small>
+                    {squareViews.map((v) => (
+                      <button key={v.id} onClick={() => selectSquare(v)}>
+                        {v.title} <ArrowRight />
+                      </button>
+                    ))}
+                    <hr />
+                    <small>Jump to a stop</small>
+                    {places.map((p, i) => (
+                      <button key={p.id} onClick={() => go(i, 0)}>
+                        <span>0{i + 1}</span>
+                        {p.name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </section>
@@ -633,7 +648,7 @@ function App() {
             </div>
             <h2>Khokana, Lalitpur</h2>
             <p>
-              27.63578° N, 85.29810° E · 1 km²
+              27.63578° N, 85.29810° E · 1 km² village map and Shikali
               <br />
               {data?.buildings.length} buildings · {data?.roads.length} roads
               and paths
@@ -642,7 +657,8 @@ function App() {
             <p>
               Drag to orbit, scroll to zoom, or right-drag to pan. On touch
               screens, pinch to zoom and drag with two fingers to pan. Pick a
-              label to visit a stop.
+              label to visit a stop. Select Shikali from the tour to visit the
+              field northwest of the village.
             </p>
             <p>
               In Walk, use WASD or the on-screen arrows and drag to look around.
@@ -652,8 +668,8 @@ function App() {
               live-loaded imagery.
             </p>
             <p>
-              Tap a name to hear a short story. The voice is an AI narrator from
-              ElevenLabs. Sound controls the bell and oil press separately.{' '}
+              Tap a name to hear a short story. Molly is the AI narrator from
+              ElevenLabs. Sound controls the oil press near the mill.{' '}
               <a
                 href="https://github.com/Prensu/Khokana-3d-Atlas/blob/Main/docs/stories.md"
                 target="_blank"
