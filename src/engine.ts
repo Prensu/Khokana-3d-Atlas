@@ -36,27 +36,6 @@ export const squareViews = [
     width: 0.78,
   },
   {
-    id: 'pavilion',
-    title: 'Timber gallery',
-    eye: [-4.92, 4.25, -6.75],
-    target: [-1.26, 3, -18.17],
-    width: 0.76,
-  },
-  {
-    id: 'shelter',
-    title: 'Brick shelter',
-    eye: [15.8, 3.55, -5.45],
-    target: [14.05, 2.1, -16.1],
-    width: 0.84,
-  },
-  {
-    id: 'south',
-    title: 'Temple-side shelter',
-    eye: [17.25, 3.65, -1.1],
-    target: [16.2, 2.1, 10.7],
-    width: 0.76,
-  },
-  {
     id: 'lane',
     title: 'Thalachhi Marg',
     eye: [24, 2.05, 6.35],
@@ -83,13 +62,6 @@ export const squareViews = [
     eye: [15.37, 1.43, -4.83],
     target: [13.16, 0.98, -8.52],
     width: 0.43,
-  },
-  {
-    id: 'doorsteps',
-    title: 'Thalachhi doorsteps',
-    eye: [10.66, 1.33, 6.71],
-    target: [7.66, 0.85, 9.28],
-    width: 0.56,
   },
 ] as const
 type SquareView = (typeof squareViews)[number]

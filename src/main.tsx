@@ -522,33 +522,35 @@ function App() {
               )}
               {menu === 'routes' && (
                 <div className="paper routes">
-                  <small>Choose a route</small>
-                  {square && (
-                    <button onClick={() => go(routes[0][0], 0)}>
-                      Start tour <ArrowRight />
+                  <div className="routeList">
+                    <small>Choose a route</small>
+                    {square && (
+                      <button onClick={() => go(routes[0][0], 0)}>
+                        Start tour <ArrowRight />
+                      </button>
+                    )}
+                    <button onClick={() => go(routes[1][0], 1)}>
+                      Temple to oil fields <ArrowRight />
                     </button>
-                  )}
-                  <button onClick={() => go(routes[1][0], 1)}>
-                    Temple to oil fields <ArrowRight />
-                  </button>
-                  <button onClick={() => go(routes[2][0], 2)}>
-                    Ponds and spouts <ArrowRight />
-                  </button>
-                  <hr />
-                  <small>Chwe Lachi views</small>
-                  {squareViews.map((v) => (
-                    <button key={v.id} onClick={() => selectSquare(v)}>
-                      {v.title} <ArrowRight />
+                    <button onClick={() => go(routes[2][0], 2)}>
+                      Ponds and spouts <ArrowRight />
                     </button>
-                  ))}
-                  <hr />
-                  <small>Jump to a stop</small>
-                  {places.map((p, i) => (
-                    <button key={i} onClick={() => go(i, 0)}>
-                      <span>0{i + 1}</span>
-                      {p.name}
-                    </button>
-                  ))}
+                    <hr />
+                    <small>Street views</small>
+                    {squareViews.map((v) => (
+                      <button key={v.id} onClick={() => selectSquare(v)}>
+                        {v.title} <ArrowRight />
+                      </button>
+                    ))}
+                    <hr />
+                    <small>Jump to a stop</small>
+                    {places.map((p, i) => (
+                      <button key={i} onClick={() => go(i, 0)}>
+                        <span>0{i + 1}</span>
+                        {p.name}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
             </section>

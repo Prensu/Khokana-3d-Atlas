@@ -22,7 +22,7 @@ If you downloaded only **Khokana-Atlas.html**, run the same server command from 
 
 ## Village residents
 
-[Meet the neighbours](https://khokana.live/?view=residents) · [Thalachhi doorsteps](https://khokana.live/?view=doorsteps) · [Character credits, animation and build instructions](docs/residents.md)
+[Meet the neighbours](https://khokana.live/?view=residents) · [Character credits, animation and build instructions](docs/residents.md)
 
 ## Around Rudrayanee Temple
 
@@ -38,7 +38,7 @@ The street views are interpretive. The project uses the supplied OSM footprints,
 | Walk | Drag to look around. Use WASD or the on-screen arrows. Left and right arrow keys turn. Hold either Shift key to run or press Space to jump. On touch devices, toggle Run and tap Jump. Esc returns to 3D. Select a tour stop before entering Walk to begin there. |
 | Guided tour | Choose **Start tour** for all six stops or **6 stops** for the shorter **Temple to oil fields** and **Ponds and spouts** routes. Select a map label to go straight to a stop. |
 | Time and weather | Select the time at top right. Use the slider or play the cycle. Select clear, rain or fog. |
-| Chwe Lachi views | Open **6 stops** and select [Timber gallery](https://www.khokana.live/?view=pavilion), [Across the square](https://www.khokana.live/?view=square), [Rudrayani chaitya](https://www.khokana.live/?view=chaitya), [Temple-side shelter](https://www.khokana.live/?view=south) or [Brick shelter](https://www.khokana.live/?view=shelter). Switch to Walk to explore from that position. Reset view returns to the overview. |
+| Street views | Open the stops menu and select [Across the square](https://www.khokana.live/?view=square), [Rudrayani chaitya](https://www.khokana.live/?view=chaitya), Thalachhi Marg, Pond junction, Dey Pukhu bank or Neighbours in the square. Enter Walk to explore from there. Retired view links open the overview. |
 | Satellite | Drag the divider horizontally. Both sides share a north-up Web Mercator view. Drag the map to move it and use the wheel or + and − to zoom. |
 | Right toolbar | Face north, zoom, reset, hide labels or start automatic orbit. The small map indicates the view centre and heading. |
 | Information | Open the information icon beside Khokana for sources, controls and the original processed map data download. |
