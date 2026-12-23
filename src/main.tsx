@@ -653,7 +653,7 @@ function App() {
             </p>
             <p>
               Tap a name to hear a short story. Molly is the AI narrator from
-              ElevenLabs. Sound controls the bell and oil press separately.{' '}
+              ElevenLabs. Sound controls the oil press near the mill.{' '}
               <a
                 href="https://github.com/Prensu/Khokana-3d-Atlas/blob/Main/docs/stories.md"
                 target="_blank"

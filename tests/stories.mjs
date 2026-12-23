@@ -57,6 +57,12 @@ try {
   assert.equal(await p.locator('.accounts a').count(), 0)
   await play('Bhim Lal Maharjan', '/bhim-lal.mp3')
   await play('Kanchha Maharjan', '/kanchha.mp3')
+  await button('Village sounds').click()
+  assert.equal(
+    await button('Village sounds').getAttribute('aria-pressed'),
+    'false',
+  )
+  await button('Village sounds').click()
   await button('Next stop').click()
   await play('Madan Krishna Maharjan', '/madan-krishna.mp3')
   await button('Previous stop').click()
@@ -67,17 +73,15 @@ try {
     .locator('.story')
     .getByText(/Sikali Jatra/)
     .waitFor()
-  await p.getByText(/Temple bell rings/).waitFor()
-  await p.waitForFunction(() =>
-    performance
-      .getEntriesByType('resource')
-      .some((e) => e.name.endsWith('/temple-bell.mp3')),
-  )
-  assert(assets.has('/temple-bell.mp3'))
-  await button('Village sounds').click()
-  assert.equal(
-    await button('Village sounds').getAttribute('aria-pressed'),
-    'false',
+  await button('Village sounds').waitFor({ state: 'detached' })
+  assert.equal(await p.getByText(/Oil press thumps/).count(), 0)
+  assert(!assets.has('/temple-bell.mp3'))
+  assert(
+    !(await p.evaluate(() =>
+      performance
+        .getEntriesByType('resource')
+        .some((e) => e.name.endsWith('/temple-bell.mp3')),
+    )),
   )
   assert.deepEqual(issues, [])
   console.log('Passed stories and sound captions')
