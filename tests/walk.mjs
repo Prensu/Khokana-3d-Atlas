@@ -199,11 +199,14 @@ try {
   )
   assert.equal(tankCount, 8)
   heritage(builder)
-  assert(
-    scene.children.some(
-      (m) => m.isInstancedMesh && m.geometry.getAttribute('buildingId'),
-    ),
-  )
+  assert(scene.children.some((m) => m.isInstancedMesh))
+  assert(roofs.boxes.length > 0)
+  for (const mesh of scene.children) {
+    if (!mesh.isMesh) continue
+    assert.equal(mesh.material.opacity, 1)
+    assert.equal(mesh.material.transparent, false)
+    assert.equal(mesh.material.onBeforeCompile, mat.onBeforeCompile)
+  }
   let count = 0
   for (const {
     at: [x, n],
@@ -230,20 +233,9 @@ try {
       }
     }
   }
-  const screen = new Clearance()
-  const slot = screen.add()
-  screen.boxes[slot].set(new Vector3(-2, 0, -2), new Vector3(2, 8, 2))
-  const eye = new Vector3(0, 8, 10),
-    aim = new Vector3(0, 1, -10)
-  screen.fade(eye, aim, 0.1, true)
-  assert(screen.opacity[slot] < 255 && screen.opacity[slot] > 51)
-  screen.fade(eye, aim, 0.3, true)
-  assert.equal(screen.opacity[slot], 51)
-  screen.fade(eye, aim, 0.3, false)
-  assert.equal(screen.opacity[slot], 255)
   console.log(
     count,
-    'orbit and zoom positions cleared model roofs. Fade and tank counts passed.',
+    'orbit and zoom positions cleared model roofs. Opaque materials and tank counts passed.',
   )
   const overview = squareViews.find((view) => view.id === 'square')
   atlas.square = overview

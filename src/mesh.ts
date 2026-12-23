@@ -27,31 +27,21 @@ export function local(x: number, y: number, z: number, a: number) {
 }
 // Static faces are batched by material. Repeated props share geometry.
 export class Builder {
-  private slot = 0
+  private building?: T.Box3
   private point = new V()
   private bounds = new T.Box3()
-  private faded = new Map<T.Material, T.Material>()
   beginBuilding() {
-    this.slot = this.clearance?.add() ?? 0
+    this.building = this.clearance?.add()
   }
   endBuilding() {
-    this.slot = 0
-  }
-  material(source: T.Material) {
-    if (!this.clearance) return source
-    if (!this.faded.has(source))
-      this.faded.set(source, this.clearance.material(source))
-    return this.faded.get(source)!
+    this.building = undefined
   }
   private batches = new Map<
     Surface,
-    { p: number[]; uv: number[]; color: number[]; ids: number[] }
+    { p: number[]; uv: number[]; color: number[] }
   >()
   private instancedMat = new T.MeshLambertMaterial({ flatShading: true })
-  private instances = new Map<
-    T.BufferGeometry,
-    [T.Matrix4, T.Color, number][]
-  >()
+  private instances = new Map<T.BufferGeometry, [T.Matrix4, T.Color][]>()
   constructor(
     public scene: T.Scene,
     public m: Palette,
@@ -71,14 +61,12 @@ export class Builder {
   ) {
     let batch = this.batches.get(mat)
     if (!batch) {
-      batch = { p: [], uv: [], color: [], ids: [] }
+      batch = { p: [], uv: [], color: [] }
       this.batches.set(mat, batch)
     }
     const col = new T.Color(color)
     for (const q of [a, b, c, a, c, d]) {
-      batch.ids.push(this.slot)
-      if (this.slot)
-        this.clearance!.boxes[this.slot].expandByPoint(this.point.set(...q))
+      if (this.building) this.building.expandByPoint(this.point.set(...q))
       batch.p.push(...q)
       batch.color.push(col.r, col.g, col.b)
     }
@@ -106,14 +94,13 @@ export class Builder {
         new V(w, h, d),
       ),
       new T.Color(color),
-      this.slot,
     ])
-    if (this.slot) {
+    if (this.building) {
       if (!shape.boundingBox) shape.computeBoundingBox()
       this.bounds
         .copy(shape.boundingBox!)
         .applyMatrix4(list[list.length - 1][0])
-      this.clearance!.boxes[this.slot].union(this.bounds)
+      this.building.union(this.bounds)
     }
   }
   orb(p: XYZ, w: number, h: number, d: number, color: number) {
@@ -138,7 +125,7 @@ export class Builder {
     )
   }
   flush() {
-    for (const [key, { p, uv, color, ids }] of this.batches) {
+    for (const [key, { p, uv, color }] of this.batches) {
       const g = new T.BufferGeometry()
       for (const [k, v, n] of [
         ['position', p, 3],
@@ -147,28 +134,13 @@ export class Builder {
       ] as const)
         g.setAttribute(k, new T.Float32BufferAttribute(v, n))
       g.computeVertexNormals()
-      if (this.clearance)
-        g.setAttribute('buildingId', new T.Float32BufferAttribute(ids, 1))
-      const mesh = new T.Mesh(g, this.material(this.m[key]))
+      const mesh = new T.Mesh(g, this.m[key])
       mesh.receiveShadow = true
       mesh.castShadow = key !== 'stone'
       this.scene.add(mesh)
     }
     for (const [g, list] of this.instances) {
-      const geometry = this.clearance ? g.clone() : g
-      if (this.clearance)
-        geometry.setAttribute(
-          'buildingId',
-          new T.InstancedBufferAttribute(
-            Float32Array.from(list, (v) => v[2]),
-            1,
-          ),
-        )
-      const mesh = new T.InstancedMesh(
-        geometry,
-        this.material(this.instancedMat),
-        list.length,
-      )
+      const mesh = new T.InstancedMesh(g, this.instancedMat, list.length)
       list.forEach(([m, c], i) => {
         mesh.setMatrixAt(i, m)
         mesh.setColorAt(i, c)

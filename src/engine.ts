@@ -224,8 +224,6 @@ export class Atlas {
         house[4] === museumSite.way || squareBuilding(builder, house),
     )
     heritage(b)
-    // The batched window shader needs the same dusk updates as the original.
-    this.m.lit = b.material(this.m.lit) as T.MeshLambertMaterial
     b.clearance = undefined
     mustard(b)
     this.updateLife = traffic(scene, data, this.ground, people)
@@ -883,12 +881,6 @@ export class Atlas {
       cam.lookAt(ctrl.target)
       if (!this.fly) (this.lastOrbit ??= new V()).copy(p)
     } else this.lastOrbit = undefined
-    this.roofs.fade(
-      cam.position,
-      ctrl.target,
-      this.reduced.matches ? 1 : dt,
-      orbit,
-    )
     const [a, n] = this.position
     if (sun.target.position.distanceTo(new V(a, this.ground(a, n), -n)) > 32) {
       sun.target.position.set(a, this.ground(a, n), -n)
@@ -937,7 +929,6 @@ export class Atlas {
         if (o instanceof T.SkinnedMesh) o.skeleton.dispose()
       }
     })
-    this.roofs.texture.dispose()
     this.m.day.dispose()
     this.m.night.dispose()
     this.m.glow.dispose()
