@@ -24,7 +24,9 @@ export function squareBuilding(
 }
 
 export function roadsideShelters(b: Builder) {
+  b.beginBuilding()
   pavilion(b, pondSite, false)
+  b.beginBuilding()
   pavilion(b, southSite, false)
 }
 
@@ -70,7 +72,6 @@ function pavilion(b: Builder, site: Site, gallery: boolean) {
         0.09,
         wood,
       )
-    bell(b, at, angle, w - 0.72, d + 0.72)
   } else {
     // The rear room and the two open sides of the raised porch.
     box(0, 1.78, -d + 0.19, 2 * w - 0.04, 2.8, 0.36, 0x842819)
@@ -302,19 +303,4 @@ function galleryScreen(b: Builder, at: Frame, a: number, w: number, d: number) {
         bar(mid, 3.26 + k * 0.18, step, 0.038, 0.074, wood)
     }
   }
-}
-
-function bell(b: Builder, at: Frame, a: number, x: number, z: number) {
-  b.prop(at(x, 0.14, z), 0.88, 0.28, 0.6, stone, a)
-  for (const s of [-1, 1])
-    b.prop(at(x + s * 0.36, 0.94, z), 0.09, 1.36, 0.1, wood, a)
-  b.prop(at(x, 1.64, z), 0.97, 0.09, 0.14, timber, a)
-  for (const [y, r, h] of [
-    [1.5, 0.05, 0.24],
-    [1.29, 0.2, 0.24],
-    [1.1, 0.24, 0.21],
-    [0.96, 0.29, 0.08],
-    [0.86, 0.05, 0.13],
-  ])
-    b.drum(at(x, y, z), r, h, 0x9e7340)
 }

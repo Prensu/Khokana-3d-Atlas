@@ -2,13 +2,14 @@ import { streetFurniture } from './streets'
 import { roadsideShelters } from './square'
 import { millSite, shrineSite } from './layout'
 import { Builder, local, wood, mahogany, gold, type XYZ } from './mesh'
-import { places, type Point } from './data'
+import { places, placeIndex, type Point } from './data'
 const red = 0xb42918,
   bone = 0xf9dab0,
   bronze = 0xc5812c
 
 export function heritage(b: Builder) {
-  const [x, n] = places[0].at,
+  b.beginBuilding()
+  const [x, n] = places[placeIndex('temple')].at,
     a = 0.49
   const at = local(x, 0, -n, a)
   for (let j = 0; j < 4; j++) {
@@ -252,8 +253,10 @@ export function heritage(b: Builder) {
   b.drum(at(0, 16.92, 0), 0.13, 0.7, gold, true)
   for (let i = 0; i < 3; i++)
     b.prop(at(0, 15.28 + i * 0.11, 0), 1.2 - i * 0.2, 0.1, 0.98, red, a)
+  b.beginBuilding()
   chaitya(b)
   roadsideShelters(b)
+  b.endBuilding()
   streetFurniture(b)
   for (const v of [-1, 1]) {
     const p = local(-5.4 * v, 0, -4.4, a)
@@ -288,7 +291,9 @@ export function heritage(b: Builder) {
   flags([1.9, 5.52, -14.4], [9.5, 3.3, -16.8], true)
   flags([16.95, 3.3, -12.3], [23, 7.4, -10], true)
   flags([-10, 6, 2], [-4, 7, 14])
-  mill(b, places[2].at, millSite.angle)
+  b.beginBuilding()
+  mill(b, places[placeIndex('oil')].at, millSite.angle)
+  b.endBuilding()
   // Clay containers and marigolds along the edge of the plinth.
   for (const [x, z] of [
     [5.6, -1.2],
@@ -314,7 +319,7 @@ export function heritage(b: Builder) {
       )
     }
   }
-  const [hx, hn] = places[5].at
+  const [hx, hn] = places[placeIndex('hiti')].at
   const hiti = local(hx, b.ground(hx, hn), -hn, 0)
   for (let i = 0; i < 4; i++) {
     b.prop(hiti(0, 0.13 + i * 0.22, -i * 0.54), 4, 0.28, 0.58, 0xaa9274)

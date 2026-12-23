@@ -1,4 +1,4 @@
-import { millSite } from './layout'
+import { millSite, museumSite, shikali, distanceToShikali } from './layout'
 export type Point = [number, number] // metres east, north, matching the upload
 export interface Village {
   name: string
@@ -18,7 +18,10 @@ export interface DEM {
 }
 export type Mode = '3D View' | 'Walk' | 'Satellite'
 export type Weather = 'Clear' | 'Rain' | 'Fog'
+export type PlaceId =
+  'temple' | 'pond' | 'oil' | 'kha' | 'fields' | 'hiti' | 'light' | 'shikali'
 export type Place = {
+  id: PlaceId
   name: string
   type: string
   at: Point
@@ -29,42 +32,67 @@ export type Place = {
 }
 export const places: Place[] = [
   {
+    id: 'temple',
     name: 'Rudrayani Temple',
     type: 'Chwe Lachi',
     at: [-0.17, 0.19],
     height: 17,
     eye: [22, 15, 26],
     walk: [13, 5.5],
-    text: 'Look up at the three roofs of Rudrayani Temple. Each year, people in Khokana come together for Sikali Jatra. Masked dancers tell stories about the gods and goddesses.',
+    text: 'This three-roofed temple is the heart of Khokana. It is home to Rudrayani, the mother goddess who protects the village. During Shikali Jatra, she leaves this temple and is carried by chariot to Shikali.',
   },
   {
+    id: 'pond',
     name: 'Dey Pukhu',
-    type: 'Sacred water',
+    type: 'Sacred pond',
     at: [18.7, 28.9],
     height: 0.4,
     eye: [15, 27, 15],
     walk: [10, 21],
-    text: 'This pond is next to the village square. On 23 May 1996, Nepal added Khokana and its mustard oil tradition to UNESCO’s Tentative List. This is a first step towards World Heritage status.',
+    text: "Dey Pukhu means God's Pond. Local legend says Rudrayani Temple once stood much taller, and that its upper roofs fell into this water during an earthquake. Each August, around Gai Jatra, the village gathers here for the pond's own festival, Dey Pukhu Jatra.",
   },
   {
+    id: 'light',
+    name: 'Khokana Museum',
+    type: "Nepal's first electric light",
+    at: [museumSite.x + 3.5, museumSite.n + 5],
+    height: 8.8,
+    eye: [8.4, 3.3, 15.2],
+    walk: [museumSite.x + 5, museumSite.n + 7.1],
+    text: "In 1911, this village house glowed before the palaces did. The Rana rulers tested Nepal's first electricity here, in the home of a villager named Siddhi Lal. Neighbours gathered to see the light. His family later opened the house as a museum. The 2015 earthquake badly damaged it, so this model shows how it looked before.",
+  },
+  {
+    id: 'oil',
     name: 'Mustard oil mill',
     type: 'Illustrative workshop',
     at: [millSite.x, millSite.n],
     height: 4.2,
     eye: [-7.8, 2.4, 2.8],
     walk: [-43, -10.5],
-    text: 'Khokana is famous for mustard oil. This model shows how a mill works. Its location is an estimate.',
+    text: "Khokana is famous for its mustard oil. In 1996, Nepal put the village and its oil-making tradition on its Tentative List for UNESCO World Heritage. Follow the steps to see how seeds become oil. This mill's location is an estimate.",
   },
   {
-    name: 'Khaa Pukhu',
-    type: 'Eastern approach',
+    id: 'kha',
+    name: 'Kha Pukhu',
+    type: 'Village pond',
     at: [241, 50],
     height: 0.5,
     eye: [32, 30, 37],
     walk: [221, 53],
-    text: 'Look towards the village from this pond. One family remembers their home, Bijuli Ghar, as the first house in Nepal to have electric lights, around 1911.',
+    text: 'Kha Pukhu is one of the old ponds around Khokana. Most of them were once filled by the Rajkulo, a royal canal that carried water from Tika Bhairab. Ponds like this stored water for the village and its fields.',
   },
   {
+    id: 'shikali',
+    name: 'Shikali',
+    type: 'Home of Shikali Jatra',
+    at: [shikali.x, shikali.n],
+    height: 10,
+    eye: [12, 8, -26],
+    walk: [shikali.x + 2, shikali.n - 14],
+    text: "Shikali is Khokana's mother goddess, also called Ajima. When much of Nepal celebrates Dashain, Khokana celebrates Shikali Jatra instead. Rudrayani's chariot comes here from the village, and masked dancers become gods on this open field.",
+  },
+  {
+    id: 'fields',
     name: 'Mustard fields',
     type: 'Agricultural landscape',
     at: [362, -225],
@@ -74,6 +102,7 @@ export const places: Place[] = [
     text: 'In the cooler months, yellow mustard flowers cover parts of the valley. The map shows real farmland. The crops shown here may change from year to year.',
   },
   {
+    id: 'hiti',
     name: 'Tarpa Pukhu Hiti',
     type: 'Stone water spout',
     at: [-433.43, 80.79],
@@ -83,6 +112,9 @@ export const places: Place[] = [
     text: 'A hiti is a public water spout. People walked down the steps to collect water and meet their neighbours. The spout is on the map. We estimated the shape of the stone basin.',
   },
 ]
+export function placeIndex(id: string) {
+  return places.findIndex((p) => p.id === id)
+}
 export function random(seed: number) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
@@ -106,8 +138,11 @@ export function center(p: Point[]): Point {
 }
 export function terrain(d: DEM, data: Village) {
   function sample(x: number, n: number) {
-    const u = d.x + x / d.spacing,
-      v = d.y - n / d.spacing,
+    const u = Math.max(
+        0,
+        Math.min(d.rows[0].length - 1.001, d.x + x / d.spacing),
+      ),
+      v = Math.max(0, Math.min(d.rows.length - 1.001, d.y - n / d.spacing)),
       i = Math.floor(u),
       j = Math.floor(v)
     const a = u - i,
@@ -130,7 +165,13 @@ export function terrain(d: DEM, data: Village) {
     const t = Math.min(1, Math.max(0, (Math.hypot(x * 0.78, n) - 85) / 160))
     return (sample(x, n) - base) * t * t * (3 - 2 * t)
   }
+  const hill = land(shikali.x, shikali.n) + 4
   return (x: number, n: number) => {
+    const dist = distanceToShikali(x, n)
+    if (dist < 108) {
+      const t = Math.max(0, (dist - 47) / 61)
+      return hill + (land(x, n) - hill) * t * t * (3 - 2 * t)
+    }
     // Keep temple, shelters and pond level. Gentle approach slopes are
     // inferred because the DEM cannot resolve these lanes. Blend out by 70 m.
     const reach = Math.hypot(x, n)

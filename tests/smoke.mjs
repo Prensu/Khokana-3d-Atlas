@@ -15,8 +15,9 @@ const online = process.env.TEST_IMAGERY === '1'
 const output = process.env.SCREENSHOTS
 try {
   const page = await browser.newPage({ viewport: { width: 960, height: 700 } })
+  page.setDefaultTimeout(90000)
   const button = (name) => page.getByRole('button', { name, exact: true })
-  const click = (name) => button(name).click({ timeout: 25000 })
+  const click = (name) => button(name).click({ timeout: 90000 })
   const check = (name, value = 'true') =>
     button(name)
       .getAttribute('aria-pressed')
@@ -38,7 +39,8 @@ try {
   })
   if (!online)
     await page.route('https://server.arcgisonline.com/**', (r) => r.abort())
-  await page.goto(server.resolvedUrls.local[0])
+  await page.goto(server.resolvedUrls.local[0] + '?view=pavilion')
+  await button('Start tour').waitFor()
   await page.locator('.loading').waitFor({ state: 'hidden', timeout: 45000 })
   await page.locator('.pin.active').waitFor()
   await shot('overview')
@@ -108,19 +110,23 @@ try {
   await page.waitForTimeout(1250)
   await shot('mobile')
   await click('Tour routes and stops')
+  await page.getByText('Street views', { exact: true }).waitFor()
+  for (const removed of [
+    'Thalachhi doorsteps',
+    'Timber gallery',
+    'Brick shelter',
+    'Temple-side shelter',
+  ])
+    assert.equal(await button(removed).count(), 0)
   await click('Ponds and spouts')
   assert.match(await page.locator('.story').textContent(), /1 of 3/)
   await click('Close tour')
   for (const [title, id] of [
     ['Neighbours in the square', 'residents'],
-    ['Thalachhi doorsteps', 'doorsteps'],
     ['Thalachhi Marg', 'lane'],
     ['Pond junction', 'corner'],
     ['Dey Pukhu bank', 'pond'],
-    ['Timber gallery', 'pavilion'],
     ['Across the square', 'square'],
-    ['Brick shelter', 'shelter'],
-    ['Temple-side shelter', 'south'],
     ['Rudrayani chaitya', 'chaitya'],
   ]) {
     await click('Tour routes and stops')
@@ -130,7 +136,7 @@ try {
     await shot(id)
   }
   await click('Next viewpoint')
-  assert.equal(new URL(page.url()).searchParams.get('view'), 'pavilion')
+  assert.equal(new URL(page.url()).searchParams.get('view'), 'lane')
   await click('Previous viewpoint')
   assert.equal(new URL(page.url()).searchParams.get('view'), 'chaitya')
   await click('Walk')

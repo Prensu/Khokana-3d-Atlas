@@ -1,6 +1,6 @@
 # Khokana Village Atlas
 
-Explore the historic centre of **Khokana, Lalitpur, Nepal** in a WebGL 2 browser. The atlas covers a 1 km square centred on 27.63578° N, 85.29810° E.
+Explore the historic centre of **Khokana, Lalitpur, Nepal** in a WebGL 2 browser. The atlas covers Shikali and a 1 km square centred on 27.63578° N, 85.29810° E.
 
 ![The temple, mustard oil workshop and Dey Pukhu](docs/overview.jpg)
 
@@ -22,7 +22,7 @@ If you downloaded only **Khokana-Atlas.html**, run the same server command from 
 
 ## Village residents
 
-[Meet the neighbours](https://khokana.live/?view=residents) · [Thalachhi doorsteps](https://khokana.live/?view=doorsteps) · [Character credits, animation and build instructions](docs/residents.md)
+[Meet the neighbours](https://khokana.live/?view=residents) · [Character credits, animation and build instructions](docs/residents.md)
 
 ## Around Rudrayanee Temple
 
@@ -36,11 +36,11 @@ The street views are interpretive. The project uses the supplied OSM footprints,
 | --- | --- |
 | 3D View | Drag to orbit, scroll to zoom and right-drag to pan. On touch screens, pinch to zoom and use two fingers to pan. |
 | Walk | Drag to look around. Use WASD or the on-screen arrows. Left and right arrow keys turn. Hold either Shift key to run or press Space to jump. On touch devices, toggle Run and tap Jump. Esc returns to 3D. Select a tour stop before entering Walk to begin there. |
-| Guided tour | Choose **Start tour** for all six stops or **6 stops** for the shorter **Temple to oil fields** and **Ponds and spouts** routes. Select a map label to go straight to a stop. |
+| Guided tour | Choose **Start tour** for all eight stops or **8 stops** for the shorter **Temple to oil fields** and **Ponds and spouts** routes. Select a map label to go straight to a stop. |
 | Time and weather | Select the time at top right. Use the slider or play the cycle. Select clear, rain or fog. |
-| Chwe Lachi views | Open **6 stops** and select [Timber gallery](https://www.khokana.live/?view=pavilion), [Across the square](https://www.khokana.live/?view=square), [Rudrayani chaitya](https://www.khokana.live/?view=chaitya), [Temple-side shelter](https://www.khokana.live/?view=south) or [Brick shelter](https://www.khokana.live/?view=shelter). Switch to Walk to explore from that position. Reset view returns to the overview. |
+| Street views | Open the stops menu and select [Across the square](https://www.khokana.live/?view=square), [Rudrayani chaitya](https://www.khokana.live/?view=chaitya), Thalachhi Marg, Pond junction, Dey Pukhu bank or Neighbours in the square. Enter Walk to explore from there. Retired view links open the overview. |
 | Satellite | Drag the divider horizontally. Both sides share a north-up Web Mercator view. Drag the map to move it and use the wheel or + and − to zoom. |
-| Right toolbar | Face north, zoom, reset, hide labels or start automatic orbit. The small map indicates the view centre and heading. |
+| Right toolbar | Face north, zoom, reset, hide labels or start automatic orbit. The small map indicates the view centre, heading and direction to Shikali. |
 | Information | Open the information icon beside Khokana for sources, controls and the original processed map data download. |
 
 ## Ubuntu development setup
@@ -91,6 +91,7 @@ The Python build extracts the JSON embedded in the supplied [Khokana.html](sourc
 | Streets and water | All 71 road/path records, 18 area records and four landmark records remain in the data. Widths, stone paving, pond edging, water levels, trees and street furniture are reconstructed. Pond labels use the interiors of the mapped polygons. |
 | Rudrayani Temple | The shrine is centred on OSM node 4344434602. The three tiers, projected latticework, roof profile, struts and metal finial were modelled with a 2014 photograph as a visual guide. Exact dimensions, decoration and current condition require a field survey. |
 | Gallery and shelter | The timber gallery uses the site of way 359250126. Two open brick shelters face the lane, one at the former workshop exhibit and one in front of Dey Pukhu. Their placement and the chaitya details interpret local feedback and the supplied street views. Walk uses the modelled extents. The OSM comparison layer remains unchanged. |
+| Museum and Shikali | The museum is a pre-earthquake interpretation about 50 m north of the temple. Shikali is a separate 150 m exploration area northwest of the village. Use the tour to travel between them. See [site references](docs/stories.md). |
 | Mills and agriculture | One timber press exhibit west of the square illustrates mustard oil production. Its location is inferred. The field stop lies in a mapped farmland polygon. Crop colours, planting patterns and property boundaries outside mapped plots are illustrative. |
 | Terrain | The included Terrarium tile supplies elevation at approximately 34 m spacing. Heights are interpolated, relative to the centre and levelled near the main square and ponds. The approaches to the square have an estimated shallow grade that blends into the DEM. The distant skyline is artistic. |
 | Activity | Fictional residents use scripted conversations, seated loops and clearance-checked walks. Motor traffic follows OSM polylines. Junctions and small props have simplified collision handling. Walk blocks buildings, ponds and the temple core, with no indoor navigation. Time, lighting and weather are simulated. |
@@ -120,6 +121,6 @@ The Python build extracts the JSON embedded in the supplied [Khokana.html](sourc
 
 ## Listen to Khokana
 
-[Festival introduction](https://khokana.live/?story=temple) · [UNESCO submission](https://khokana.live/?story=pond) · [Seed to oil](https://khokana.live/?story=oil) · [Bijuli Ghar](https://khokana.live/?story=light)
+[Festival introduction](https://khokana.live/?story=temple) · [Dey Pukhu](https://khokana.live/?story=pond) · [Seed to oil](https://khokana.live/?story=oil) · [Bijuli Ghar](https://khokana.live/?story=light) · [Shikali](https://khokana.live/?story=shikali)
 
-Turn on **Sound** for captioned, simulated bells and press sounds. Tap a name in the mill or electricity story to hear a short summary and read along. The AI narrator works independently of the Sound switch. [Sources, fieldwork and testing](docs/stories.md)
+Near the mill, turn on **Sound** for the simulated oil press and its caption. Tap a name in the mill or electricity story to hear a short summary and read along. The AI narrator works independently of the Sound switch. [Sources, fieldwork and testing](docs/stories.md)
