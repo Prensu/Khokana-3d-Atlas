@@ -73,19 +73,27 @@ export const grounds = {
   temple: [0, 0, 6.4, 4.8],
   shrine: [11, 7, 2.35, 2.35],
   hall: [19, 9, 11, 5],
-  falcha: [-53, -16, 12, 4.6],
+  falcha: [-53, 2, 12, 4.6],
   chautara: [14, -4, 3.2],
   grove: [32, -22, 8.5],
 } as const
+// Open side faces the southeast viewpoint in the supplied field screenshot.
+export const falchaAngle = 1.21
 export function onShikaliStructure(x: number, n: number) {
   const u = x - shikali.x,
     v = shikali.n - n
-  return Object.values(grounds).some((site) =>
-    site.length === 3
-      ? Math.hypot(u - site[0], v - site[1]) < site[2] + 0.3
-      : Math.abs(u - site[0]) < site[2] / 2 + 0.35 &&
-        Math.abs(v - site[1]) < site[3] / 2 + 0.35,
-  )
+  return Object.values(grounds).some((site) => {
+    const dx = u - site[0],
+      dz = v - site[1]
+    if (site.length === 3) return Math.hypot(dx, dz) < site[2] + 0.3
+    const angle = site === grounds.falcha ? falchaAngle : 0
+    const c = Math.cos(angle),
+      s = Math.sin(angle)
+    return (
+      Math.abs(dx * c - dz * s) < site[2] / 2 + 0.35 &&
+      Math.abs(dx * s + dz * c) < site[3] / 2 + 0.35
+    )
+  })
 }
 export const museumForecourt = new Set([
   452527051, 452527052, 452527053, 452533031, 452533032,

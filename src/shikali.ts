@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { Builder, local, wood, mahogany, gold, type XYZ } from './mesh'
 import { random } from './data'
-import { shikali, grounds } from './layout'
+import { shikali, grounds, falchaAngle } from './layout'
 
 const crimson = 0xa0182a,
   stone = 0x62534e,
@@ -20,6 +20,7 @@ function roof(
   rw: number,
   rd: number,
   festive = false,
+  angle = 0,
 ) {
   for (let j = 0; j < 4; j++) {
     const W = j % 2 ? d : w,
@@ -90,7 +91,7 @@ function roof(
       }
     }
   }
-  b.prop(at(0, h - 0.045, 0), 2 * w - 0.14, 0.09, 2 * d - 0.14, mahogany)
+  b.prop(at(0, h - 0.045, 0), 2 * w - 0.14, 0.09, 2 * d - 0.14, mahogany, angle)
 }
 
 // Painted sitting lions, including striped forelegs, paws, mane and collar.
@@ -221,24 +222,32 @@ export function buildShikali(b: Builder) {
   }
   box(0, 2.88, 0, 6.58, 0.108, 4.94, ivory)
   box(0, 3, 0, 6.7, 0.17, 5, wood)
-  roof(b, at, 3.36, 4.65, 3.85, 1.49, 2.07, 1.19, true)
-  box(0, 5.08, 0, 4.16, 0.56, 2.4, 0x86392e)
-  box(0, 5.39, 0, 4.43, 0.105, 2.67, ivory)
+  roof(b, at, 3.36, 4.65, 3.85, 1.89, 2.07, 1.19, true)
+  box(0, 5.68, 0, 4.16, 0.92, 2.4, 0x86392e)
+  box(0, 5.33, 0, 4.26, 0.11, 2.52, mahogany)
+  box(0, 6.02, 0, 4.43, 0.105, 2.67, ivory)
   for (const s of [-1, 1]) {
     for (let i = -9; i <= 9; i++)
-      box(i * 0.23, 5.26, s * 1.24, 0.098, 0.18, 0.15, ivory)
+      box(i * 0.23, 5.89, s * 1.24, 0.098, 0.18, 0.15, ivory)
     for (let i = -5; i <= 5; i++)
-      box(s * 2.1, 5.26, i * 0.23, 0.15, 0.18, 0.098, ivory)
+      box(s * 2.1, 5.89, i * 0.23, 0.15, 0.18, 0.098, ivory)
   }
-  roof(b, at, 5.72, 3.27, 2.53, 0.89, 1.28, 0.42, true)
-  box(0, 6.8, 0, 2.66, 0.42, 0.92, 0xd5d0c4)
-  for (const h of [6.65, 6.92, 7.04]) box(0, h, 0, 2.83, 0.066, 1.02, ivory)
-  for (const i of [-1, 0, 1])
-    b.drum(at(i * 0.83, 7.32, 0), 0.257, i ? 0.58 : 0.75, gold, true)
+  roof(b, at, 6.36, 3.27, 2.53, 1.24, 1.28, 0.42, true)
+  box(0, 7.81, 0, 2.75, 0.47, 1, 0xd5d0c4)
+  for (const h of [7.61, 7.94, 8.06]) box(0, h, 0, 2.94, 0.073, 1.12, ivory)
+  // Stepped gilt bases, collar, spire and bead of the earlier gajurs.
+  for (const i of [-1, 0, 1]) {
+    const x = i * 0.91
+    b.drum(at(x, 8.18, 0), 0.33, 0.16, gold)
+    b.drum(at(x, 8.35, 0), 0.276, 0.19, 0xd49a32)
+    b.drum(at(x, 8.47, 0), 0.303, 0.063, gold)
+    b.drum(at(x, 8.79, 0), 0.273, 0.58, gold, true)
+    b.orb(at(x, 9.09, 0), 0.051, 0.074, 0.051, gold)
+  }
   const ribbon = [
-    [7.06, 0.51],
-    [5.8, 2.6],
-    [5.21, 2.69],
+    [8.16, 0.56],
+    [6.45, 2.62],
+    [5.82, 2.69],
     [3.52, 3.98],
     [3.02, 4],
   ]
@@ -261,13 +270,12 @@ export function buildShikali(b: Builder) {
 }
 
 function surroundings(b: Builder, x: number, n: number) {
-  const r = random(782)
   const frame = (u: number, v: number) =>
     local(x + u, b.ground(x + u, n - v), -n + v, 0)
   const site = (a: readonly number[]) => frame(a[0], a[1])
   const shrine = site(grounds.shrine),
     hall = site(grounds.hall),
-    falcha = site(grounds.falcha)
+    falcha = local(...site(grounds.falcha)(0, 0, 0), falchaAngle)
   b.beginBuilding()
   b.prop(shrine(0, 1, 0), 2.35, 2.18, 2.35, 0xbd563f)
   b.prop(shrine(0, 0.8, 1.18), 1, 0.6 + 1, 0.05, iron)
@@ -293,44 +301,26 @@ function surroundings(b: Builder, x: number, n: number) {
       stone,
     )
   b.beginBuilding()
-  b.prop(falcha(0, 0.19, 0), 12.4, 0.59, 4.92, stone)
-  b.prop(falcha(0, 1.88, -2.16), 12, 2.95, 0.3, 0x93543f)
+  const timber = (pos: XYZ, w: number, h: number, d: number, color: number) =>
+    b.prop(pos, w, h, d, color, falchaAngle)
+  timber(falcha(0, 0.19, 0), 12.4, 0.59, 4.92, stone)
+  timber(falcha(0, 1.88, -2.16), 12, 2.95, 0.3, 0x93543f)
   for (const s of [-1, 1]) {
-    b.prop(falcha(s * 5.88, 1.87, -0.42), 0.24, 2.94, 3.63, 0x965640)
-    b.prop(falcha(s * 2.4, 2, -1.97), 1.31, 1.09, 0.11, mahogany)
+    timber(falcha(s * 5.88, 1.87, -0.42), 0.24, 2.94, 3.63, 0x965640)
+    timber(falcha(s * 2.4, 2, -1.97), 1.31, 1.09, 0.11, mahogany)
     for (let j = -4; j <= 4; j++)
-      b.prop(falcha(s * 2.4 + j * 0.132, 2, -1.89), 0.042, 1, 0.04, wood)
+      timber(falcha(s * 2.4 + j * 0.132, 2, -1.89), 0.042, 1, 0.04, wood)
   }
   for (let i = -3; i <= 3; i++) {
-    b.prop(falcha(i * 1.91, 1.92, 1.98), 0.21, 2.92, 0.21, mahogany)
-    b.prop(falcha(i * 1.91, 3, 1.98), 0.61, 0.24, 0.32, wood)
+    timber(falcha(i * 1.91, 1.92, 1.98), 0.21, 2.92, 0.21, mahogany)
+    timber(falcha(i * 1.91, 3, 1.98), 0.61, 0.24, 0.32, wood)
   }
-  b.prop(falcha(0, 3.26, 2), 12, 0.25, 0.34, wood)
-  roof(b, falcha, 3.55, 6.86, 3.07, 1.79, 5.34, 0.03)
+  timber(falcha(0, 3.26, 2), 12, 0.25, 0.34, wood)
+  roof(b, falcha, 3.55, 6.86, 3.07, 1.79, 5.34, 0.03, false, falchaAngle)
   b.beam(falcha(-5.5, 5.38, 0), falcha(5.5, 5.38, 0), 0.22, wood)
   for (let i = -1; i <= 1; i++)
     b.drum(falcha(i * 0.24, 5.64, 0), 0.12, 0.49, iron, true)
   b.endBuilding()
-  const tree = (p: Frame, scale: number) => {
-    const a = (u: number, h: number, v: number) =>
-      p(u * scale, h * scale, v * scale)
-    b.drum(a(0, 1.6, 0), 0.235 * scale, 3.45 * scale, wood)
-    for (let i = 0; i < 9; i++) {
-      const u = Math.cos(i * 2.4) * 1.74,
-        v = Math.sin(i * 2.4) * 1.74,
-        h = 3.65 + r() * 1.42
-      b.beam(a(0, 1.68, 0), a(u, h, v), 0.116 * scale, wood)
-      for (let j = 0; j < 4; j++)
-        b.orb(
-          a(u + r() - 0.5, h + r(), v + r() - 0.5),
-          1.54 * scale,
-          1.54 * scale,
-          1.69 * scale,
-          [0x475f27, 0x597738, 0x354f29, 0x668139][j],
-        )
-    }
-    b.orb(a(0, 5.71, 0), 2.28 * scale, 1.69 * scale, 2.2 * scale, 0x557433)
-  }
   const plinth = site(grounds.chautara)
   b.drum(plinth(0, 0.29, 0), 3, 0.64, 0xb4ab96)
   for (let j = 0; j < 40; j++) {
@@ -352,9 +342,64 @@ function surroundings(b: Builder, x: number, n: number) {
       t,
     )
   }
-  tree(plinth, 1.21)
+
   const ring = site(grounds.grove)
-  b.drum(ring(0, 0.12, 0), 8.46, 0.53, stone)
+  // Stone apron slopes down in three courses to a shallow pool.
+  const radial = (i: number, r: number, y: number) =>
+    ring(r * Math.sin((i * Math.PI) / 24), y, r * Math.cos((i * Math.PI) / 24))
+  const profile = [
+    [8.5, -0.25],
+    [8.5, 0.46],
+    [5.1, 0.46],
+    [5.1, 0.35],
+    [4.78, 0.35],
+    [4.78, 0.23],
+    [4.46, 0.23],
+    [4.46, 0.065],
+  ]
+  for (let j = 0; j < 48; j++) {
+    for (let k = 1; k < profile.length; k++) {
+      const [r, y] = profile[k - 1],
+        [s, h] = profile[k]
+      b.quad(
+        'plain',
+        k % 2 ? 0x786759 : j % 3 ? 0xb0a291 : 0xa4998a,
+        radial(j, r, y),
+        radial(j + 1, r, y),
+        radial(j + 1, s, h),
+        radial(j, s, h),
+      )
+    }
+    if (j % 2 === 0)
+      b.beam(radial(j, 4.96, 0.46), radial(j, 4.96, 1.24), 0.047, iron)
+    for (const h of [0.77, 1, 1.24])
+      b.beam(radial(j, 4.96, h), radial(j + 1, 4.96, h), 0.038, iron)
+  }
+  const water = new T.Mesh(
+    new T.CircleGeometry(4.49, 48),
+    new T.MeshPhongMaterial({
+      color: 0x387e78,
+      specular: 0x96c6c5,
+      shininess: 38,
+    }),
+  )
+  water.rotation.x = -Math.PI / 2
+  water.position.set(...ring(0, 0.14, 0))
+  water.receiveShadow = true
+  b.scene.add(water)
+  const ripple = random(66)
+  for (let i = 0; i < 85; i++) {
+    const t = ripple() * Math.PI * 2,
+      r = 4.08 * Math.sqrt(ripple())
+    b.prop(
+      ring(r * Math.sin(t), 0.145, r * Math.cos(t)),
+      0.09 + ripple() * 0.38,
+      0.006,
+      0.022,
+      i % 3 ? 0x579287 : 0x88b2aa,
+      0.13,
+    )
+  }
   for (let j = 0; j < 48; j++) {
     const point = (i: number, h: number) =>
       ring(
@@ -365,26 +410,13 @@ function surroundings(b: Builder, x: number, n: number) {
     b.prop(point(j, 0.95), 0.068, 1.24, 0.068, iron)
     for (const h of [0.64, 0.93, 1.21, 1.51])
       b.beam(point(j, h), point(j + 1, h), 0.039, iron)
-    if (j % 4 === 0)
-      tree(
-        frame(
-          32 + 6.3 * Math.sin((j * Math.PI) / 24),
-          -22 + 6.3 * Math.cos((j * Math.PI) / 24),
-        ),
-        1 + r() * 0.44,
-      )
-  }
-  for (let i = 0; i < 29; i++) {
-    const t = i * 2.4,
-      d = 67 + r() * 34
-    tree(frame(Math.sin(t) * d, Math.cos(t) * d), 0.79 + r() * 0.72)
   }
   const pole = frame(8, 7)
   b.drum(pole(0, 3, 0), 0.069, 6, stone)
   for (const [u, v] of [
     [-9, 1],
     [19, -9],
-    [-44, -12],
+    [-46, 7],
   ]) {
     const bin = frame(u, v)
     b.drum(bin(0, 0.38, 0), 0.24, 0.77, 0x18774a)
@@ -414,7 +446,7 @@ function meadow(b: Builder, x: number, n: number, h: number) {
   // Worn tracks from the grove and shelter to the apron.
   for (const [u, v, cu, cv] of [
     [32, -12, 10, -12],
-    [-53, -12, -28, 5],
+    [grounds.falcha[0] + 3, grounds.falcha[1] + 1, -28, 9],
     [14, 6, 10, 4],
   ]) {
     for (let j = 0; j < 4500; j++) {
