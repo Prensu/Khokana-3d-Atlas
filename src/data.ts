@@ -1,4 +1,4 @@
-import { millSite } from './layout'
+import { millSite, museumSite } from './layout'
 export type Point = [number, number] // metres east, north, matching the upload
 export interface Village {
   name: string
@@ -50,6 +50,16 @@ export const places: Place[] = [
     eye: [15, 27, 15],
     walk: [10, 21],
     text: "Dey Pukhu means God's Pond. Local legend says Rudrayani Temple once stood much taller, and that its upper roofs fell into this water during an earthquake. Each August, around Gai Jatra, the village gathers here for the pond's own festival, Dey Pukhu Jatra.",
+  },
+  {
+    id: 'light',
+    name: 'Khokana Museum',
+    type: "Nepal's first electric light",
+    at: [museumSite.x + 3.5, museumSite.n + 5],
+    height: 8.8,
+    eye: [8.4, 3.3, 15.2],
+    walk: [museumSite.x + 5, museumSite.n + 7.1],
+    text: "In 1911, this village house glowed before the palaces did. The Rana rulers tested Nepal's first electricity here, in the home of a villager named Siddhi Lal. Neighbours gathered to see the light. His family later opened the house as a museum. The 2015 earthquake badly damaged it, so this model shows how it looked before.",
   },
   {
     id: 'oil',

@@ -438,6 +438,7 @@ function App() {
               <small>
                 <BookOpen />
                 {place.type}
+                {place.id === 'light' && ' · Approximate site'}
               </small>
               <button className="bare" aria-label="Close tour" onClick={close}>
                 <X />

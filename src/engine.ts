@@ -1,3 +1,5 @@
+import { museum } from './museum'
+import { museumSite } from './layout'
 import { millSite, galleryWay, onMonument } from './layout'
 import { squareBuilding } from './square'
 import * as T from 'three'
@@ -83,6 +85,7 @@ export class Atlas {
   })
   controls: OrbitControls
   ground
+  private museumLight
   private updateTrees
   private updateLife
   private rain
@@ -190,7 +193,13 @@ export class Atlas {
     scene.add(sun, sun.target, fill, this.lamp)
     const b = new Builder(scene, this.m, this.ground)
     this.updateTrees = landscape(b, data, land, paving)
-    buildings(b, data, squareBuilding)
+    this.museumLight = museum(b)
+    buildings(
+      b,
+      data,
+      (builder, house) =>
+        house[4] === museumSite.way || squareBuilding(builder, house),
+    )
     heritage(b)
     mustard(b)
     this.updateLife = traffic(scene, data, this.ground, people)
@@ -322,6 +331,7 @@ export class Atlas {
     const { sun, fill, scene } = this
     const day = clamp(Math.min(hour - 5, 19.5 - hour) / 2.3, 0, 1),
       overcast = w !== 'Clear'
+    this.museumLight(day)
     const sunAngle = ((hour - 12) / 12) * Math.PI
     const offset = new V(
       -Math.sin(sunAngle),
