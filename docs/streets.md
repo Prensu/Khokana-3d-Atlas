@@ -6,7 +6,7 @@ These are renders of the atlas at matching camera positions, with the same after
 | --- | --- |
 | ![Previous lane](lane-before.webp) | [![Thalachhi Marg](lane-after.webp)](https://www.khokana.live/?view=lane) |
 | ![Previous junction](corner-before.webp) | [![Pond junction](corner-after.webp)](https://www.khokana.live/?view=corner) |
-| ![Previous shelter](shelter-before.webp) | [![Pond shelter](shelter-after.webp)](https://www.khokana.live/?view=shelter) |
+| ![Previous shelter](shelter-before.webp) | [![Pond shelter](shelter-after.webp)](https://www.khokana.live/?view=pond) |
 
 [![Dey Pukhu bank](pond.webp)](https://www.khokana.live/?view=pond)
 
