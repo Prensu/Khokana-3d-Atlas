@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { Play, Pause } from 'lucide-react'
 import type { Atlas } from './engine'
-export const chapters = ['temple', 'pond', 'oil', 'light', 'fields', 'hiti']
+import type { PlaceId } from './data'
 const process = [
   [
     'Seed',
@@ -108,9 +108,9 @@ function Accounts({ ids }: { ids: number[] }) {
     </div>
   )
 }
-export function Story({ stop, atlas }: { stop: number; atlas: Atlas | null }) {
+export function Story({ stop, atlas }: { stop: PlaceId; atlas: Atlas | null }) {
   const [stage, select] = useState(-1)
-  if (stop === 2)
+  if (stop === 'oil')
     return (
       <>
         <div className="stages" role="group" aria-label="From seed to oil">
@@ -135,6 +135,6 @@ export function Story({ stop, atlas }: { stop: number; atlas: Atlas | null }) {
         <Accounts ids={[0, 1]} />
       </>
     )
-  if (stop === 3) return <Accounts ids={[2]} />
+  if (stop === 'light') return <Accounts ids={[2]} />
   return null
 }

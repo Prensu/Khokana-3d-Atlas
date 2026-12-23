@@ -18,7 +18,10 @@ export interface DEM {
 }
 export type Mode = '3D View' | 'Walk' | 'Satellite'
 export type Weather = 'Clear' | 'Rain' | 'Fog'
+export type PlaceId =
+  'temple' | 'pond' | 'oil' | 'kha' | 'fields' | 'hiti' | 'light'
 export type Place = {
+  id: PlaceId
   name: string
   type: string
   at: Point
@@ -29,42 +32,47 @@ export type Place = {
 }
 export const places: Place[] = [
   {
+    id: 'temple',
     name: 'Rudrayani Temple',
     type: 'Chwe Lachi',
     at: [-0.17, 0.19],
     height: 17,
     eye: [22, 15, 26],
     walk: [13, 5.5],
-    text: 'Look up at the three roofs of Rudrayani Temple. Each year, people in Khokana come together for Sikali Jatra. Masked dancers tell stories about the gods and goddesses.',
+    text: 'This three-roofed temple is the heart of Khokana. It is home to Rudrayani, the mother goddess who protects the village. During Shikali Jatra, she leaves this temple and is carried by chariot to Shikali.',
   },
   {
+    id: 'pond',
     name: 'Dey Pukhu',
-    type: 'Sacred water',
+    type: 'Sacred pond',
     at: [18.7, 28.9],
     height: 0.4,
     eye: [15, 27, 15],
     walk: [10, 21],
-    text: 'This pond is next to the village square. On 23 May 1996, Nepal added Khokana and its mustard oil tradition to UNESCO’s Tentative List. This is a first step towards World Heritage status.',
+    text: "Dey Pukhu means God's Pond. Local legend says Rudrayani Temple once stood much taller, and that its upper roofs fell into this water during an earthquake. Each August, around Gai Jatra, the village gathers here for the pond's own festival, Dey Pukhu Jatra.",
   },
   {
+    id: 'oil',
     name: 'Mustard oil mill',
     type: 'Illustrative workshop',
     at: [millSite.x, millSite.n],
     height: 4.2,
     eye: [-7.8, 2.4, 2.8],
     walk: [-43, -10.5],
-    text: 'Khokana is famous for mustard oil. This model shows how a mill works. Its location is an estimate.',
+    text: "Khokana is famous for its mustard oil. In 1996, Nepal put the village and its oil-making tradition on its Tentative List for UNESCO World Heritage. Follow the steps to see how seeds become oil. This mill's location is an estimate.",
   },
   {
-    name: 'Khaa Pukhu',
-    type: 'Eastern approach',
+    id: 'kha',
+    name: 'Kha Pukhu',
+    type: 'Village pond',
     at: [241, 50],
     height: 0.5,
     eye: [32, 30, 37],
     walk: [221, 53],
-    text: 'Look towards the village from this pond. One family remembers their home, Bijuli Ghar, as the first house in Nepal to have electric lights, around 1911.',
+    text: 'Kha Pukhu is one of the old ponds around Khokana. Most of them were once filled by the Rajkulo, a royal canal that carried water from Tika Bhairab. Ponds like this stored water for the village and its fields.',
   },
   {
+    id: 'fields',
     name: 'Mustard fields',
     type: 'Agricultural landscape',
     at: [362, -225],
@@ -74,6 +82,7 @@ export const places: Place[] = [
     text: 'In the cooler months, yellow mustard flowers cover parts of the valley. The map shows real farmland. The crops shown here may change from year to year.',
   },
   {
+    id: 'hiti',
     name: 'Tarpa Pukhu Hiti',
     type: 'Stone water spout',
     at: [-433.43, 80.79],
@@ -83,6 +92,9 @@ export const places: Place[] = [
     text: 'A hiti is a public water spout. People walked down the steps to collect water and meet their neighbours. The spout is on the map. We estimated the shape of the stone basin.',
   },
 ]
+export function placeIndex(id: string) {
+  return places.findIndex((p) => p.id === id)
+}
 export function random(seed: number) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0

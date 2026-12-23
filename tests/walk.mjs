@@ -55,7 +55,10 @@ try {
       data.buildings.find((h) => h[4] === galleryWay)[0],
     ),
   )
-  assert.deepEqual(places[2].at, [millSite.x, millSite.n])
+  assert.deepEqual(places.find((p) => p.id === 'oil').at, [
+    millSite.x,
+    millSite.n,
+  ])
   for (const site of [gallerySite, shrineSite, pondSite, southSite, millSite]) {
     const { x, n, w, d, angle } = site
     assert(onMonument(x, n))

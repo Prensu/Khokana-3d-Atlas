@@ -9,6 +9,7 @@ import { heritage } from './heritage'
 import { traffic, rain } from './life'
 import {
   places,
+  placeIndex,
   terrain,
   inside,
   type Village,
@@ -425,7 +426,7 @@ export class Atlas {
   }
   private walkAt(i?: number) {
     this.lift = this.velocity = 0
-    const dest = places[i ?? 0]
+    const dest = places[i ?? placeIndex('temple')]
     let [x, n] = dest.walk
     let [a, c] = dest.at
     if (i === undefined && this.square) {
@@ -461,7 +462,7 @@ export class Atlas {
     this.pitch =
       i === undefined && this.square
         ? 0.1
-        : i === undefined || i === 0
+        : i === undefined || dest.id === 'temple'
           ? 0.39
           : 0
   }
@@ -549,7 +550,7 @@ export class Atlas {
   home() {
     if (this.mode === 'Walk') {
       this.square = undefined
-      this.walkAt(0)
+      this.walkAt(placeIndex('temple'))
     } else this.glide(this.focus, this.start)
   }
   orient() {

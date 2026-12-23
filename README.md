@@ -120,6 +120,6 @@ The Python build extracts the JSON embedded in the supplied [Khokana.html](sourc
 
 ## Listen to Khokana
 
-[Festival introduction](https://khokana.live/?story=temple) · [UNESCO submission](https://khokana.live/?story=pond) · [Seed to oil](https://khokana.live/?story=oil) · [Bijuli Ghar](https://khokana.live/?story=light)
+[Festival introduction](https://khokana.live/?story=temple) · [Dey Pukhu](https://khokana.live/?story=pond) · [Seed to oil](https://khokana.live/?story=oil) · [Bijuli Ghar](https://khokana.live/?story=light)
 
 Near the mill, turn on **Sound** for the simulated oil press and its caption. Tap a name in the mill or electricity story to hear a short summary and read along. The AI narrator works independently of the Sound switch. [Sources, fieldwork and testing](docs/stories.md)

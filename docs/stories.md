@@ -6,17 +6,19 @@ Tap a name to play or pause the story, or use the audio controls to skip back. T
 
 ## Evidence for the tour
 
+The tour text supplied for this revision describes the fallen roofs at Dey Pukhu as local legend. The Rajkulo account describes the pond network generally. A direct connection to Kha Pukhu has not been verified. The mill site is estimated.
+
 - [UNESCO record 844](https://whc.unesco.org/en/tentativelists/844/) gives the submission date of 23 May 1996 and connects the vernacular settlement, drainage and chowks to mustard oil production. Tentative listing is a proposal stage.
 - [Village account of Sikhali Jatra](https://en.wikipedia.org/wiki/Khokana#Sikhali_Jatra) and [a captioned record of masked dance in Khokana](https://commons.wikimedia.org/wiki/File:Shikali_masked_dancer.jpg) support the brief festival introduction. Spellings vary. No festival imagery or music is included.
 - [Onlinekhabar, 24 February 2020](https://english.onlinekhabar.com/khokana-hasnt-stopped-producing-mustard-oil-but-the-mode-of-production-has-changed.html) records Bhim Lal Maharjan's recollection of taking a kharpan to Patan and describes hand presses and changes in seed sourcing.
 - [Onlinekhabar, 29 January 2017](https://english.onlinekhabar.com/khokana-oil-capital-kathmandu.html) describes the wood-fired roaster, paired beams, wheel and peena at Gabu Jyaasha and reports Kanchha Maharjan's observations about oil quality.
-- [Onlinekhabar, 10 August 2021](https://english.onlinekhabar.com/bijuli-ghar-the-story-of-nepals-first-house-with-electricity.html) reports the family history of Bijuli Ghar. National priority has not been independently established. Khaa Pukhu is a viewpoint looking towards the village. It is not a map pin for the house.
+- [Onlinekhabar, 10 August 2021](https://english.onlinekhabar.com/bijuli-ghar-the-story-of-nepals-first-house-with-electricity.html) reports the family history of Bijuli Ghar. National priority has not been independently established.
 - [Mechanical expeller](https://commons.wikimedia.org/wiki/File:Khokana-60-Oelmuehle-2014-gje.jpg) and [work area](https://commons.wikimedia.org/wiki/File:Khokana-62-Oelmuehle-2014-gje.jpg) in 2014. These are visual references only. The equipment arrangement, dimensions and workshop site are illustrative. The combined model does not identify a particular operating mill.
 
 ## Fieldwork still needed
 
 1. Ask the mill cooperative which building and equipment may be shown. Record the entrance coordinates, footprint, beam lengths, work heights, wheel diameter, hearth and oil collection point. Confirm the local sequence with an operator, then update the site in src/layout.ts, model in src/heritage.ts and camera targets in src/engine.ts together.
-2. Seek a review by Sikali Jatra custodians before modelling routes, masks, ritual music or timings. Ask which parts may be mapped or replayed publicly and who should review the final version. Public photographs cannot supply that guidance.
+2. Seek a review by Shikali Jatra custodians before modelling routes, masks, ritual music or timings. Ask which parts may be mapped or replayed publicly and who should review the final version. Public photographs cannot supply that guidance.
 3. For each interview recording obtain publication and translation permission, speaker credit preferences and an approved transcript with cue times. Published articles do not grant recording rights.
 4. The [village](https://commons.wikimedia.org/wiki/Category:Khokana) and [temple](https://commons.wikimedia.org/wiki/Category:Rudrayani_Temple_(Khokana)) photo collections do not establish a complete measured capture of either object. With permission, photograph the chaitya in overlapping rings at several heights. For the carved window cover the full façade and both oblique angles, then capture close detail across the lattice. Aim for 75–85% overlap in diffuse light. Include a measured reference, avoid faces and private interiors, reconstruct separately and check dimensions before substituting scans for the existing models.
 
