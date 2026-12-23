@@ -1,6 +1,6 @@
 # Khokana Village Atlas
 
-Explore the historic centre of **Khokana, Lalitpur, Nepal** in a WebGL 2 browser. The atlas covers a 1 km square centred on 27.63578° N, 85.29810° E.
+Explore the historic centre of **Khokana, Lalitpur, Nepal** in a WebGL 2 browser. The atlas covers Shikali and a 1 km square centred on 27.63578° N, 85.29810° E.
 
 ![The temple, mustard oil workshop and Dey Pukhu](docs/overview.jpg)
 
@@ -36,7 +36,7 @@ The street views are interpretive. The project uses the supplied OSM footprints,
 | --- | --- |
 | 3D View | Drag to orbit, scroll to zoom and right-drag to pan. On touch screens, pinch to zoom and use two fingers to pan. |
 | Walk | Drag to look around. Use WASD or the on-screen arrows. Left and right arrow keys turn. Hold either Shift key to run or press Space to jump. On touch devices, toggle Run and tap Jump. Esc returns to 3D. Select a tour stop before entering Walk to begin there. |
-| Guided tour | Choose **Start tour** for all six stops or **6 stops** for the shorter **Temple to oil fields** and **Ponds and spouts** routes. Select a map label to go straight to a stop. |
+| Guided tour | Choose **Start tour** for all eight stops or **8 stops** for the shorter **Temple to oil fields** and **Ponds and spouts** routes. Select a map label to go straight to a stop. |
 | Time and weather | Select the time at top right. Use the slider or play the cycle. Select clear, rain or fog. |
 | Street views | Open the stops menu and select [Across the square](https://www.khokana.live/?view=square), [Rudrayani chaitya](https://www.khokana.live/?view=chaitya), Thalachhi Marg, Pond junction, Dey Pukhu bank or Neighbours in the square. Enter Walk to explore from there. Retired view links open the overview. |
 | Satellite | Drag the divider horizontally. Both sides share a north-up Web Mercator view. Drag the map to move it and use the wheel or + and − to zoom. |
@@ -120,6 +120,6 @@ The Python build extracts the JSON embedded in the supplied [Khokana.html](sourc
 
 ## Listen to Khokana
 
-[Festival introduction](https://khokana.live/?story=temple) · [Dey Pukhu](https://khokana.live/?story=pond) · [Seed to oil](https://khokana.live/?story=oil) · [Bijuli Ghar](https://khokana.live/?story=light)
+[Festival introduction](https://khokana.live/?story=temple) · [Dey Pukhu](https://khokana.live/?story=pond) · [Seed to oil](https://khokana.live/?story=oil) · [Bijuli Ghar](https://khokana.live/?story=light) · [Shikali](https://khokana.live/?story=shikali)
 
 Near the mill, turn on **Sound** for the simulated oil press and its caption. Tap a name in the mill or electricity story to hear a short summary and read along. The AI narrator works independently of the Sound switch. [Sources, fieldwork and testing](docs/stories.md)

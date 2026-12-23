@@ -1,3 +1,5 @@
+import { buildShikali } from './shikali'
+import { shikali, distanceToShikali } from './layout'
 import { museum } from './museum'
 import { museumSite } from './layout'
 import { millSite, galleryWay, onMonument } from './layout'
@@ -85,6 +87,7 @@ export class Atlas {
   })
   controls: OrbitControls
   ground
+  private shikaliBuilt = false
   private museumLight
   private updateTrees
   private updateLife
@@ -375,7 +378,11 @@ export class Atlas {
   }
   private clear(x: number, n: number) {
     if (
-      Math.max(Math.abs(x), Math.abs(n)) > 498 ||
+      (Math.max(Math.abs(x), Math.abs(n)) > 498 &&
+        distanceToShikali(x, n) > shikali.radius) ||
+      (Math.abs(x - shikali.x) < 5.9 && Math.abs(n - shikali.n) < 4.4) ||
+      (Math.abs(x - shikali.x + 30) < 4.9 &&
+        Math.abs(n - shikali.n - 12) < 2.9) ||
       Math.hypot(x, n) < 5.5 ||
       onMonument(x, n) ||
       Math.hypot(x - 12.58, n + 4.91) < 0.8
@@ -516,6 +523,11 @@ export class Atlas {
     this.controls.update()
   }
   go(i: number) {
+    if (places[i].id === 'shikali' && !this.shikaliBuilt) {
+      buildShikali(new Builder(this.scene, this.m, this.ground))
+      this.shikaliBuilt = true
+      this.renderer.shadowMap.needsUpdate = true
+    }
     if (this.mode === 'Walk') {
       this.walkAt(i)
       return
@@ -587,7 +599,27 @@ export class Atlas {
       c.save()
       c.translate(165, 110)
       c.scale(1.55, 1.55)
-      c.drawImage(this.map, -600 - x, -600 + n)
+      c.fillStyle = '#bdc990'
+      c.fillRect(-110, -74, 220, 148)
+      if (distanceToShikali(x, n) < 400) {
+        c.save()
+        c.translate(shikali.x - x, n - shikali.n)
+        c.fillStyle = '#dce0ac'
+        c.beginPath()
+        c.arc(0, 0, 52, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = '#984a32'
+        c.fillRect(-6, -4, 12, 8)
+        c.fillRect(-35, -15, 10, 6)
+        c.restore()
+      } else {
+        c.drawImage(this.map, -600 - x, -600 + n)
+        c.fillStyle = '#883620'
+        c.fillRect(-101, -66, 65, 19)
+        c.fillStyle = 'white'
+        c.font = 'bold 13px sans-serif'
+        c.fillText('↖ Shikali', -96, -52)
+      }
       c.rotate(yaw)
       c.fillStyle = '#aa3d25aa'
       c.beginPath()
@@ -615,6 +647,9 @@ export class Atlas {
       const u = ((v.x + 1) * innerWidth) / 2,
         y = ((1 - v.y) * innerHeight) / 2
       const show =
+        (places[i].id === 'shikali'
+          ? distanceToShikali(x, n) < 200
+          : distanceToShikali(x, n) > 450) &&
         this.markers &&
         this.mode !== 'Satellite' &&
         d > 10 &&
@@ -666,9 +701,16 @@ export class Atlas {
         if (t === 1) this.fly = undefined
       }
       ctrl.autoRotate = this.spin && !this.fly
-      ctrl.target.x = clamp(ctrl.target.x, -495, 495)
-      ctrl.target.z = clamp(ctrl.target.z, -495, 495)
       if (!this.fly) {
+        const d = distanceToShikali(ctrl.target.x, -ctrl.target.z)
+        if (this.shikaliBuilt && d < 680) {
+          const scale = Math.min(1, shikali.radius / Math.max(0.01, d))
+          ctrl.target.x = shikali.x + (ctrl.target.x - shikali.x) * scale
+          ctrl.target.z = -shikali.n + (ctrl.target.z + shikali.n) * scale
+        } else {
+          ctrl.target.x = clamp(ctrl.target.x, -495, 495)
+          ctrl.target.z = clamp(ctrl.target.z, -495, 495)
+        }
         const h = this.ground(ctrl.target.x, -ctrl.target.z)
         ctrl.target.y = clamp(ctrl.target.y, h + 0.3, h + 12)
         if (Math.max(Math.abs(cam.position.x), Math.abs(cam.position.z)) < 600)

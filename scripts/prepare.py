@@ -26,9 +26,9 @@ def elevation(city):
     x = (4096 * (lon + 180) / 360 - 3018) * 256 - .5
     y = (2048 * (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) - 1720) * 256 - .5
     spacing = 40075016.686 * math.cos(math.radians(lat)) / 2**20
-    return dict(x=x-91, y=y-120, spacing=spacing, rows=[
+    return dict(x=x-58, y=y-87, spacing=spacing, rows=[
         [round(r * 256 + g + b / 256 - 32768, 2) for r, g, b in
-         (raw.getpixel((i, j)) for i in range(91, 167))] for j in range(120, 196)])
+         (raw.getpixel((i, j)) for i in range(58, 199))] for j in range(87, 227)])
 
 
 def ground(city):

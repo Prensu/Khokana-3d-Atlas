@@ -33,3 +33,7 @@ The scripts retain the spellings from the selected Molly sample for [Khokana](ht
 ## Bijuli Ghar
 
 The museum is shown at an **approximate** site on [way 359250129](https://www.openstreetmap.org/way/359250129), about 46 m north of Rudrayani, following the requested northern location. The [supplied Google Maps pin](https://maps.google.com/?q=27.6356995,85.2984419) lies east of the temple. Neither establishes the historic footprint. The [Dialogue Earth photo essay](https://dialogue.earth/en/energy/the-forgotten-tale-of-nepals-first-hydro-project/) and Onlinekhabar photographs above show the frontage, sign, and windows. The pre-earthquake dimensions, exposed brick, poles, roof, and bulb are interpretive. The priority claim is presented from the family account. [Old Photos of Nepal](https://oldphotosofnepal.com/post/43) could not be retrieved for comparison.
+
+## Shikali
+
+The supplied [temple pin](https://maps.google.com/?q=27.6435357,85.2855023) places Shikali northwest of the village. The two roof tiers and three finials follow [the Wikimedia Commons photograph](https://commons.wikimedia.org/wiki/File:Sikali_temple,_Khokana,_Lalitpur.jpg). The open field, low rise, pavilion, trees and paddies are illustrative. [Terrarium elevation data](https://s3.amazonaws.com/elevation-tiles-prod/terrarium/12/3018/1720.png) provides the broader relief. The dance ground is left clear.

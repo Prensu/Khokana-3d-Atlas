@@ -1,4 +1,4 @@
-import { millSite, museumSite } from './layout'
+import { millSite, museumSite, shikali, distanceToShikali } from './layout'
 export type Point = [number, number] // metres east, north, matching the upload
 export interface Village {
   name: string
@@ -19,7 +19,7 @@ export interface DEM {
 export type Mode = '3D View' | 'Walk' | 'Satellite'
 export type Weather = 'Clear' | 'Rain' | 'Fog'
 export type PlaceId =
-  'temple' | 'pond' | 'oil' | 'kha' | 'fields' | 'hiti' | 'light'
+  'temple' | 'pond' | 'oil' | 'kha' | 'fields' | 'hiti' | 'light' | 'shikali'
 export type Place = {
   id: PlaceId
   name: string
@@ -82,6 +82,16 @@ export const places: Place[] = [
     text: 'Kha Pukhu is one of the old ponds around Khokana. Most of them were once filled by the Rajkulo, a royal canal that carried water from Tika Bhairab. Ponds like this stored water for the village and its fields.',
   },
   {
+    id: 'shikali',
+    name: 'Shikali',
+    type: 'Home of Shikali Jatra',
+    at: [shikali.x, shikali.n],
+    height: 10,
+    eye: [12, 8, -26],
+    walk: [shikali.x + 2, shikali.n - 14],
+    text: "Shikali is Khokana's mother goddess, also called Ajima. When much of Nepal celebrates Dashain, Khokana celebrates Shikali Jatra instead. Rudrayani's chariot comes here from the village, and masked dancers become gods on this open field.",
+  },
+  {
     id: 'fields',
     name: 'Mustard fields',
     type: 'Agricultural landscape',
@@ -128,8 +138,11 @@ export function center(p: Point[]): Point {
 }
 export function terrain(d: DEM, data: Village) {
   function sample(x: number, n: number) {
-    const u = d.x + x / d.spacing,
-      v = d.y - n / d.spacing,
+    const u = Math.max(
+        0,
+        Math.min(d.rows[0].length - 1.001, d.x + x / d.spacing),
+      ),
+      v = Math.max(0, Math.min(d.rows.length - 1.001, d.y - n / d.spacing)),
       i = Math.floor(u),
       j = Math.floor(v)
     const a = u - i,
@@ -152,7 +165,13 @@ export function terrain(d: DEM, data: Village) {
     const t = Math.min(1, Math.max(0, (Math.hypot(x * 0.78, n) - 85) / 160))
     return (sample(x, n) - base) * t * t * (3 - 2 * t)
   }
+  const hill = land(shikali.x, shikali.n) + 4
   return (x: number, n: number) => {
+    const dist = distanceToShikali(x, n)
+    if (dist < 108) {
+      const t = Math.max(0, (dist - 47) / 61)
+      return hill + (land(x, n) - hill) * t * t * (3 - 2 * t)
+    }
     // Keep temple, shelters and pond level. Gentle approach slopes are
     // inferred because the DEM cannot resolve these lanes. Blend out by 70 m.
     const reach = Math.hypot(x, n)
