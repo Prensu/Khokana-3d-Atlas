@@ -213,6 +213,13 @@ try {
   )
   assert.equal(tankCount, 8)
   heritage(builder)
+  const dhara = scene.getObjectByName('Dhungedhara stonework')
+  assert(dhara?.isMesh && dhara.geometry.index, 'missing carved spout')
+  for (const attr of Object.values(dhara.geometry.attributes))
+    assert(attr.array.every(Number.isFinite), 'invalid stonework vertex')
+  const view = squareViews.find((v) => v.id === 'dhungedhara')
+  assert(atlas.clear(view.eye[0], -view.eye[2]), 'dhara approach blocked')
+  assert(!atlas.clear(dharaSite.x, dharaSite.n), 'wall must block walking')
   assert(scene.children.some((m) => m.isInstancedMesh))
   assert(roofs.boxes.length > 0)
   for (const mesh of scene.children) {
