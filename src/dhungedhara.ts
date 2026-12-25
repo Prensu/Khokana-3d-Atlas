@@ -4,7 +4,7 @@ import { dharaSite } from './layout'
 import { Builder, local, type XYZ } from './mesh'
 import { stonework } from './hitiStone'
 
-// Local +Z points toward the square. Setbacks estimated from the supplied
+// Local +Z points toward the pond falcha. Setbacks estimated from the supplied
 // side and frontal photographs. The floor and the outlet stay clear of props.
 export function dhungedhara(b: Builder) {
   const { x, n, angle, w, d } = dharaSite

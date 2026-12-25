@@ -242,6 +242,21 @@ try {
   const view = squareViews.find((v) => v.id === 'dhungedhara')
   assert(atlas.clear(view.eye[0], -view.eye[2]), 'dhara approach blocked')
   assert(!atlas.clear(dharaSite.x, dharaSite.n), 'wall must block walking')
+  const alongSpout = (distance) => [
+    dharaSite.x + distance * Math.sin(dharaSite.angle),
+    dharaSite.n - distance * Math.cos(dharaSite.angle),
+  ]
+  const shop = data.buildings.find((house) => house[4] === 428846637)
+  assert(inside(...alongSpout(-3), shop[0]), 'dhara backs onto the shop')
+  assert(atlas.clear(...alongSpout(3)), 'lane in front of spout stays open')
+  const [fx, fn] = alongSpout(6)
+  const dx = fx - pondSite.x, dn = fn - pondSite.n
+  const c = Math.cos(pondSite.angle), s = Math.sin(pondSite.angle)
+  assert(
+    Math.abs(dx * c + dn * s) < pondSite.w &&
+      Math.abs(dx * s - dn * c) < pondSite.d,
+    'spout points towards the pond falcha',
+  )
   assert(scene.children.some((m) => m.isInstancedMesh))
   assert(roofs.boxes.length > 0)
   for (const mesh of scene.children) {
