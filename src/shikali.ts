@@ -190,15 +190,10 @@ export function buildShikali(b: Builder) {
   b.beginBuilding()
   box(0, 1.53, -0.75, 6.4, 3.06, 3.3, 0x84372a)
   box(0, 1.48, 0.94, 3.85, 2.93, 0.14, 0x231817)
-  // Timber screen and the low fabric-covered offering table inside the gates.
+  // Timber screen inside the gates.
   for (let i = -12; i <= 12; i++)
     box(i * 0.14, 1.47, 1.04, 0.046, 2.73, 0.07, mahogany)
   for (const h of [0.2, 1.7, 2.58]) box(0, h, 1.09, 3.61, 0.095, 0.09, wood)
-  box(0, 0.28, 1.55, 1.62, 0.49, 0.76, mahogany)
-  box(0, 0.48, 1.55, 1.71, 0.21, 0.85, 0x8c1923)
-  for (let i = -6; i <= 6; i++)
-    b.orb(at(i * 0.123, 0.414, 1.99), 0.034, 0.04, 0.016, gold)
-  for (const i of [-1, 1]) b.drum(at(i * 0.56, 0.635, 1.55), 0.09, 0.12, gold)
   for (const s of [-1, 1]) {
     box(s * 2.54, 1.54, 1.55, 1.32, 3.08, 1.72, 0x903e32)
     b.quad(
