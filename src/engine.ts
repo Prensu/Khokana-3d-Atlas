@@ -2,6 +2,7 @@ import { Clearance, nearWall } from './clearance'
 import { buildShikali } from './shikali'
 import { museum } from './museum'
 import {
+  dharaSite,
   millSite,
   galleryWay,
   onMonument,
@@ -16,7 +17,7 @@ import {
 import { squareBuilding } from './square'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { Builder, buildings, V } from './mesh'
+import { Builder, buildings, local, V } from './mesh'
 import { materials } from './materials'
 import { landscape, mustard } from './land'
 import { heritage } from './heritage'
@@ -34,6 +35,7 @@ import {
 } from './data'
 
 const clamp = T.MathUtils.clamp
+const dharaView = local(dharaSite.x, 0, -dharaSite.n, dharaSite.angle)
 export const squareViews = [
   {
     id: 'square',
@@ -73,9 +75,9 @@ export const squareViews = [
   {
     id: 'dhungedhara',
     title: 'Dhungedhara',
-    eye: [18.02, 2.48, -11.61],
-    target: [20.74, 1.09, -14.27],
-    width: 0.64,
+    eye: dharaView(0.85, 2.24, 3.65),
+    target: dharaView(0, 1.1, 0.14),
+    width: 0.7,
   },
   {
     id: 'residents',

@@ -22,11 +22,11 @@ export const pondSite: Site = {
   w: 3.78,
   d: 1.93,
 }
-// Beside the Dey Pukhu shelter, facing the square. Half extents in metres.
+// Back toward the shop, opening toward the Dey Pukhu falcha. Half extents in metres.
 export const dharaSite: Site = {
-  x: 20.84,
-  n: 14.43,
-  angle: pondSite.angle,
+  x: 20.55,
+  n: 11.15,
+  angle: pondSite.angle - Math.PI / 2,
   w: 2.12,
   d: 0.79,
 }
