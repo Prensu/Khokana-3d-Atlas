@@ -75,9 +75,9 @@ export const squareViews = [
   {
     id: 'dhungedhara',
     title: 'Dhungedhara',
-    eye: dharaView(0.85, 2.24, 3.65),
-    target: dharaView(0, 1.1, 0.14),
-    width: 0.7,
+    eye: dharaView(0.3, 2.1, 2.89),
+    target: dharaView(0, 1.28, 0.16),
+    width: 1.02,
   },
   {
     id: 'residents',
