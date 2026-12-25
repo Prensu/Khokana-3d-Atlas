@@ -94,10 +94,12 @@ export const grounds = {
   temple: [0, 0, 6.4, 4.8],
   shrine: [11, 7, 2.35, 2.35],
   hall: [19, 9, 11, 5],
-  falcha: [-53, 2, 12, 4.6],
+  falcha: [-56, 10.4, 12, 4.6],
   chautara: [14, -4, 3.2],
   grove: [32, -22, 8.5],
 } as const
+// The worn path stays fixed in the field when the falcha moves.
+export const westTrack = [-50, 3, -28, 9] as const
 // Open side faces the southeast viewpoint in the supplied field screenshot.
 export const falchaAngle = 1.21
 export function onShikaliStructure(x: number, n: number) {
