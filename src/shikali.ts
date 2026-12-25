@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { Builder, local, wood, mahogany, gold, type XYZ } from './mesh'
 import { random } from './data'
-import { shikali, grounds, falchaAngle } from './layout'
+import { shikali, grounds, falchaAngle, westTrack } from './layout'
 
 const crimson = 0xa0182a,
   stone = 0x62534e,
@@ -438,10 +438,10 @@ function meadow(b: Builder, x: number, n: number, h: number) {
     c.fillStyle = i % 2 ? '#53713558' : '#e6d57c60'
     c.fillRect(r() * 1024, r() * 1024, 1 + r() * 2, 0.9)
   }
-  // Worn tracks from the grove and shelter to the apron.
+  // Worn tracks from the grove and west field to the apron.
   for (const [u, v, cu, cv] of [
     [32, -12, 10, -12],
-    [grounds.falcha[0] + 3, grounds.falcha[1] + 1, -28, 9],
+    westTrack,
     [14, 6, 10, 4],
   ]) {
     for (let j = 0; j < 4500; j++) {

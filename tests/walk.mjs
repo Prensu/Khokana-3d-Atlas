@@ -119,8 +119,14 @@ try {
     await server.ssrLoadModule('/src/mesh.ts')
   const { heritage } = await server.ssrLoadModule('/src/heritage.ts')
   const { squareBuilding } = await server.ssrLoadModule('/src/square.ts')
-  const { shikali, museumSite, grounds, falchaAngle, museumForecourt } =
-    await server.ssrLoadModule('/src/layout.ts')
+  const {
+    shikali,
+    museumSite,
+    grounds,
+    falchaAngle,
+    westTrack,
+    museumForecourt,
+  } = await server.ssrLoadModule('/src/layout.ts')
   assert.deepEqual(
     places.map((p) => p.id),
     ['temple', 'pond', 'light', 'oil', 'kha', 'shikali', 'fields', 'hiti'],
@@ -133,6 +139,22 @@ try {
     assert(Math.hypot(u, v) < shikali.radius)
   }
   const [fu, fv] = grounds.falcha
+  // All three control points of the quadratic track must lie to the right
+  // of the eave, allowing for the painted edges and a strip of grass.
+  const [startX, startZ, bendX, bendZ] = westTrack
+  for (const [u, v] of [
+    [startX, startZ],
+    [bendX, bendZ],
+    [0, 6],
+  ]) {
+    const right =
+      (u - fu) * Math.cos(falchaAngle) - (v - fv) * Math.sin(falchaAngle)
+    assert(right > 6.86 + 1.45 + 0.5, 'falcha must stay left of the track')
+  }
+  assert(
+    atlas.clear(shikali.x - 53, shikali.n - 2),
+    'old falcha footprint is open',
+  )
   assert(
     atlas.clear(shikali.x - 53, shikali.n + 16),
     'previous falcha site is open',
