@@ -22,14 +22,14 @@ export const pondSite: Site = {
   w: 3.78,
   d: 1.93,
 }
-// Point picked on the paving beyond the shop corner, facing the pond falcha.
-const dharaX = 24.09, dharaN = 16.13
+// Position and orientation are independent so moving the dhara preserves its facing.
+export const dharaScale = 1.15
 export const dharaSite: Site = {
-  x: dharaX,
-  n: dharaN,
-  angle: Math.atan2(pondSite.x - dharaX, dharaN - pondSite.n),
-  w: 2.12,
-  d: 0.79,
+  x: 21.09,
+  n: 13.54,
+  angle: pondSite.angle - Math.PI / 2,
+  w: 2.12 * dharaScale,
+  d: 0.79 * dharaScale,
 }
 export const southSite: Site = {
   x: 16.2,

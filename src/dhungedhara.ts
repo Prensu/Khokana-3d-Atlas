@@ -1,15 +1,19 @@
 import * as T from 'three'
 import { random } from './data'
-import { dharaSite } from './layout'
+import { dharaSite, dharaScale as scale } from './layout'
 import { Builder, local, type XYZ } from './mesh'
 import { stonework } from './hitiStone'
 
 // Local +Z points toward the pond falcha. Setbacks estimated from the supplied
 // side and frontal photographs. The floor and the outlet stay clear of props.
 export function dhungedhara(b: Builder) {
-  const { x, n, angle, w, d } = dharaSite
+  const { x, n, angle } = dharaSite
+  const w = dharaSite.w / scale,
+    d = dharaSite.d / scale
   const ground = b.ground(x, n),
-    at = local(x, ground, -n, angle)
+    frame = local(x, ground, -n, angle)
+  const at = (u: number, y: number, z: number) =>
+    frame(u * scale, y * scale, z * scale)
   const { block, oval, line, add, finish } = stonework()
   const rng = random(392)
   const pick = (colors: number[]) => colors[Math.floor(rng() * colors.length)]
@@ -21,9 +25,23 @@ export function dhungedhara(b: Builder) {
     basalt = 0x474942,
     shadow = 0x292921
   // Structural backing also supplies the camera clearance bounds.
-  b.prop(at(0, 1.15, -0.689), w * 2, 2.3, 0.2, 0x693d33, angle)
+  b.prop(
+    at(0, 1.15, -0.689),
+    w * 2 * scale,
+    2.3 * scale,
+    0.2 * scale,
+    0x693d33,
+    angle,
+  )
   for (const s of [-1, 1])
-    b.prop(at(s * (w - 0.29), 1.095, 0.1), 0.56, 2.19, 1.36, 0x573830, angle)
+    b.prop(
+      at(s * (w - 0.29), 1.095, 0.1),
+      0.56 * scale,
+      2.19 * scale,
+      1.36 * scale,
+      0x573830,
+      angle,
+    )
   block([0, 1.36, -0.55], [0.49, 1.45, 0.12], 0x201e1c)
   // Vary the brick joints and darken the courses near the wet floor.
   for (const s of [-1, 1]) {
@@ -424,12 +442,13 @@ export function dhungedhara(b: Builder) {
       slab.setAttribute('shade', new T.BufferAttribute(shade, 1))
       add(slab, pick([0xa69b8f, 0xb0a18e, 0xa49c8f]), [u, 0.081, z])
     }
-  b.drum(at(0, 0.088, 0.818), 0.145, 0.012, 0x4c4a40)
-  b.drum(at(0, 0.095, 0.818), 0.105, 0.009, 0x262822)
+  b.drum(at(0, 0.088, 0.818), 0.145 * scale, 0.012 * scale, 0x4c4a40)
+  b.drum(at(0, 0.095, 0.818), 0.105 * scale, 0.009 * scale, 0x262822)
   for (let i = -2; i <= 2; i++)
     block([0.037 * i, 0.101, 0.818], [0.013, 0.009, 0.209], 0x746c5d)
   const mesh = finish()
   mesh.position.set(x, ground, -n)
+  mesh.scale.setScalar(scale)
   mesh.rotation.y = angle
   b.scene.add(mesh)
 }

@@ -262,8 +262,10 @@ try {
       )
     }
   }
-  assert(atlas.clear(20.55, 11.15), 'previous dhara site is open')
-  assert(atlas.clear(...alongSpout(3)), 'lane in front of spout stays open')
+  assert(atlas.clear(24.09, 16.13), 'previous dhara site is open')
+  assert.equal(dhara.rotation.y, pondSite.angle - Math.PI / 2)
+  assert.deepEqual(dhara.scale.toArray(), [1.15, 1.15, 1.15])
+  assert(atlas.clear(...alongSpout(2.85)), 'lane in front of spout stays open')
   const [fx, fn] = alongSpout(6)
   const dx = fx - pondSite.x,
     dn = fn - pondSite.n
