@@ -1,6 +1,12 @@
 // East and north in metres from the atlas origin. The street views and
 // local corrections guide these models, not the raw OSM comparison layer.
-export type Site = { x: number; n: number; angle: number; w: number; d: number }
+export type Site = {
+  x: number
+  n: number
+  angle: number
+  w: number
+  d: number
+}
 export const galleryWay = 359250126
 export const gallerySite: Site = {
   x: -0.4,
@@ -16,6 +22,14 @@ export const pondSite: Site = {
   w: 3.78,
   d: 1.93,
 }
+// Beside the Dey Pukhu shelter, facing the square. Half extents in metres.
+export const dharaSite: Site = {
+  x: 20.84,
+  n: 14.43,
+  angle: pondSite.angle,
+  w: 2.12,
+  d: 0.79,
+}
 export const southSite: Site = {
   x: 16.2,
   n: -10.7,
@@ -30,7 +44,13 @@ export const shrineSite: Site = {
   w: 1.81,
   d: 2.03,
 }
-export const millSite: Site = { x: -37, n: -12.45, angle: -0.4, w: 3.3, d: 1.6 }
+export const millSite: Site = {
+  x: -37,
+  n: -12.45,
+  angle: -0.4,
+  w: 3.3,
+  d: 1.6,
+}
 // Approximate reconstruction on the lane about 50 m north of Rudrayani.
 // Way 359250129 supplies a footprint only. It is not a confirmed address.
 export const museumSite = {
@@ -45,6 +65,7 @@ export const museumSite = {
 const obstacles = [
   gallerySite,
   pondSite,
+  dharaSite,
   southSite,
   shrineSite,
   millSite,

@@ -15,6 +15,7 @@ try {
     gallerySite,
     shrineSite,
     pondSite,
+    dharaSite,
     southSite,
     millSite,
     galleryWay,
@@ -60,7 +61,14 @@ try {
     millSite.x,
     millSite.n,
   ])
-  for (const site of [gallerySite, shrineSite, pondSite, southSite, millSite]) {
+  for (const site of [
+    gallerySite,
+    shrineSite,
+    pondSite,
+    dharaSite,
+    southSite,
+    millSite,
+  ]) {
     const { x, n, w, d, angle } = site
     assert(onMonument(x, n))
     for (const u of [-w, 0, w])
@@ -157,7 +165,13 @@ try {
   ]
   assert(nearWall(2.39, 1, block))
   assert(!nearWall(2.41, 1, block))
-  atlas.lots = buildings.map(([p]) => ({ p, x: -500, u: 500, n: -500, v: 500 }))
+  atlas.lots = buildings.map(([p]) => ({
+    p,
+    x: -500,
+    u: 500,
+    n: -500,
+    v: 500,
+  }))
   atlas.water = pond
   for (let stage = 0; stage < 4; stage++) {
     atlas.cam.position.set(0, 0, 0)

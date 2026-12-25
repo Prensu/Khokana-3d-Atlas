@@ -126,6 +126,7 @@ try {
     ['Thalachhi Marg', 'lane'],
     ['Pond junction', 'corner'],
     ['Dey Pukhu bank', 'pond'],
+    ['Dhungedhara', 'dhungedhara'],
     ['Across the square', 'square'],
     ['Rudrayani chaitya', 'chaitya'],
   ]) {

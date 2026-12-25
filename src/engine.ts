@@ -66,9 +66,16 @@ export const squareViews = [
   {
     id: 'pond',
     title: 'Dey Pukhu bank',
-    eye: [19.4, 2.35, -13.1],
+    eye: [20.6, 2.35, -16.8],
     target: [23.5, 2.7, -25.3],
     width: 1.04,
+  },
+  {
+    id: 'dhungedhara',
+    title: 'Dhungedhara',
+    eye: [18.02, 2.48, -11.61],
+    target: [20.74, 1.09, -14.27],
+    width: 0.64,
   },
   {
     id: 'residents',
