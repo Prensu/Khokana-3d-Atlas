@@ -247,11 +247,28 @@ try {
     dharaSite.n - distance * Math.cos(dharaSite.angle),
   ]
   const shop = data.buildings.find((house) => house[4] === 428846637)
-  assert(inside(...alongSpout(-3), shop[0]), 'dhara backs onto the shop')
+  // Check the full wall and both projecting piers against the shop verge.
+  for (const side of [-1, 1]) {
+    for (const end of [-dharaSite.d, dharaSite.d]) {
+      const [x, n] = alongSpout(end)
+      assert(
+        !nearWall(
+          x + side * dharaSite.w * Math.cos(dharaSite.angle),
+          n + side * dharaSite.w * Math.sin(dharaSite.angle),
+          shop[0],
+          1.6,
+        ),
+        'dhara must leave room beyond the shop threshold',
+      )
+    }
+  }
+  assert(atlas.clear(20.55, 11.15), 'previous dhara site is open')
   assert(atlas.clear(...alongSpout(3)), 'lane in front of spout stays open')
   const [fx, fn] = alongSpout(6)
-  const dx = fx - pondSite.x, dn = fn - pondSite.n
-  const c = Math.cos(pondSite.angle), s = Math.sin(pondSite.angle)
+  const dx = fx - pondSite.x,
+    dn = fn - pondSite.n
+  const c = Math.cos(pondSite.angle),
+    s = Math.sin(pondSite.angle)
   assert(
     Math.abs(dx * c + dn * s) < pondSite.w &&
       Math.abs(dx * s - dn * c) < pondSite.d,
