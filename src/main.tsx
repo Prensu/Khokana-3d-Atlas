@@ -745,7 +745,6 @@ function App() {
           <img src="/pagoda.svg" alt="" />
           <h2>Khokana Live</h2>
           <span>{error || 'Preparing the 3D map of Khokana, Lalitpur, Nepal…'}</span>
-          <a href="https://www.khokana.live/guide.html">Read the village guide without 3D</a>
         </div>
       )}
     </main>

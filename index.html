@@ -43,12 +43,15 @@
   </head>
   <body style="margin: 0">
     <div id="root">
-      <main style="overflow:auto;max-width:36rem;margin:10vh auto;padding:1.5rem;font:1.1rem/1.6 system-ui;color:#39251d">
-        <h1>Khokana Live</h1>
-        <p>Explore Khokana (खोकना), a Newar village in Lalitpur, Nepal, on an interactive 3D map.
-          Walk from Rudrayani Temple to Dey Pukhu, visit Shikali and follow the traditional mustard oil process.</p>
-        <a href="https://www.khokana.live/guide.html">Read the Khokana village guide</a>
-        <noscript><p>Enable JavaScript to explore the 3D map. The guide works without it.</p></noscript>
+      <main>
+        <div class="loading">
+          <img src="/pagoda.svg" alt="" />
+          <h2>Khokana Live</h2>
+          <span>Preparing the 3D map of Khokana, Lalitpur, Nepal…</span>
+          <noscript>
+            <p>Enable JavaScript to explore the 3D map, or <a href="https://www.khokana.live/guide.html">read about Khokana</a>.</p>
+          </noscript>
+        </div>
       </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>
