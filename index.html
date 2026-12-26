@@ -7,32 +7,50 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <link rel="icon" href="/pagoda.svg" />
-    <title>Khokana · Village Atlas</title>
-    <meta name="theme-color" content="#fff9ea" />
-    <!-- Search engines show this text. Facebook and WhatsApp use the og: tags. -->
-    <meta
-      name="description"
-      content="Explore Khokana, a Newar village in Lalitpur, Nepal, in 3D. Visit Rudrayani Temple, Shikali, the Khokana Museum and the mustard oil mill."
-    />
+    <title>Khokana Live | Explore Khokana, Nepal in 3D</title>
+    <meta name="description" content="Walk through Khokana, a Newar village in Lalitpur, Nepal. Explore Rudrayani Temple, Dey Pukhu, Shikali and mustard oil making on an interactive 3D map." />
+    <link rel="canonical" href="https://www.khokana.live/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Khokana Village Atlas" />
-    <meta property="og:title" content="Khokana · Village Atlas" />
-    <meta
-      property="og:description"
-      content="Walk through a Newar village in Lalitpur, Nepal, in 3D. Visit Rudrayani Temple, Shikali, the Khokana Museum and the mustard oil mill."
-    />
-    <!-- The picture needs a full web address, not just /share.jpg. -->
-    <meta property="og:image" content="https://khokana.live/share.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta
-      property="og:image:alt"
-      content="3D view of Rudrayani Temple and the brick houses of Khokana"
-    />
+    <meta property="og:site_name" content="Khokana Live" />
+    <meta property="og:title" content="Khokana Live | Explore Khokana, Nepal in 3D" />
+    <meta property="og:description" content="Walk the brick lanes of Khokana, visit Shikali and listen to stories from the village in this interactive 3D atlas." />
+    <meta property="og:url" content="https://www.khokana.live/" />
+    <meta property="og:image" content="https://www.khokana.live/guide/khokana.jpg" />
+    <meta property="og:image:alt" content="A 3D view of Khokana’s village square and Dey Pukhu" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "Khokana Live",
+        "alternateName": "khokana.live",
+        "url": "https://www.khokana.live/",
+        "inLanguage": "en",
+        "about": {
+          "@type": "Place",
+          "name": "Khokana",
+          "alternateName": "खोकना",
+          "address": "Khokana, Lalitpur, Nepal",
+          "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": 27.63578,
+            "longitude": 85.2981
+          }
+        }
+      }
+    </script>
+    <meta name="theme-color" content="#fff9ea" />
   </head>
   <body style="margin: 0">
-    <div id="root"></div>
+    <div id="root">
+      <main style="overflow:auto;max-width:36rem;margin:10vh auto;padding:1.5rem;font:1.1rem/1.6 system-ui;color:#39251d">
+        <h1>Khokana Live</h1>
+        <p>Explore Khokana (खोकना), a Newar village in Lalitpur, Nepal, on an interactive 3D map.
+          Walk from Rudrayani Temple to Dey Pukhu, visit Shikali and follow the traditional mustard oil process.</p>
+        <a href="https://www.khokana.live/guide.html">Read the Khokana village guide</a>
+        <noscript><p>Enable JavaScript to explore the 3D map. The guide works without it.</p></noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

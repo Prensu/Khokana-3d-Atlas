@@ -2,6 +2,7 @@ import { Clearance, nearWall } from './clearance'
 import { buildShikali } from './shikali'
 import { museum } from './museum'
 import {
+  dharaSite,
   millSite,
   galleryWay,
   onMonument,
@@ -17,7 +18,7 @@ import { squareBuilding } from './square'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
-import { Builder, buildings, V } from './mesh'
+import { Builder, buildings, local, V } from './mesh'
 import { materials } from './materials'
 import { landscape, mustard } from './land'
 import { heritage } from './heritage'
@@ -35,6 +36,7 @@ import {
 } from './data'
 
 const clamp = T.MathUtils.clamp
+const dharaView = local(dharaSite.x, 0, -dharaSite.n, dharaSite.angle)
 export const squareViews = [
   {
     id: 'square',
@@ -67,9 +69,16 @@ export const squareViews = [
   {
     id: 'pond',
     title: 'Dey Pukhu bank',
-    eye: [19.4, 2.35, -13.1],
+    eye: [20.6, 2.35, -16.8],
     target: [23.5, 2.7, -25.3],
     width: 1.04,
+  },
+  {
+    id: 'dhungedhara',
+    title: 'Dhungedhara',
+    eye: dharaView(0.3, 2.1, 2.89),
+    target: dharaView(0, 1.28, 0.16),
+    width: 1.02,
   },
   {
     id: 'residents',

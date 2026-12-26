@@ -90,10 +90,12 @@ function pavilion(b: Builder, site: Site, gallery: boolean) {
         0.52,
         stone,
       )
-    for (let i = -2; i <= 2; i++)
-      box(w + 0.61 + i * 0.09, 0.49, 0, 0.075, 0.07, 2.08, 0x584337)
-    for (const z of [-0.86, 0.86])
-      box(w + 0.61, 0.25, z, 0.32, 0.48, 0.11, mahogany)
+    if (site !== pondSite) {
+      for (let i = -2; i <= 2; i++)
+        box(w + 0.61 + i * 0.09, 0.49, 0, 0.075, 0.07, 2.08, 0x584337)
+      for (const z of [-0.86, 0.86])
+        box(w + 0.61, 0.25, z, 0.32, 0.48, 0.11, mahogany)
+    }
   }
   for (let j = 0; j < 4; j++) {
     const a = angle + (j * Math.PI) / 2,

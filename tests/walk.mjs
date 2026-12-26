@@ -15,6 +15,7 @@ try {
     gallerySite,
     shrineSite,
     pondSite,
+    dharaSite,
     southSite,
     millSite,
     galleryWay,
@@ -60,7 +61,14 @@ try {
     millSite.x,
     millSite.n,
   ])
-  for (const site of [gallerySite, shrineSite, pondSite, southSite, millSite]) {
+  for (const site of [
+    gallerySite,
+    shrineSite,
+    pondSite,
+    dharaSite,
+    southSite,
+    millSite,
+  ]) {
     const { x, n, w, d, angle } = site
     assert(onMonument(x, n))
     for (const u of [-w, 0, w])
@@ -111,8 +119,14 @@ try {
     await server.ssrLoadModule('/src/mesh.ts')
   const { heritage } = await server.ssrLoadModule('/src/heritage.ts')
   const { squareBuilding } = await server.ssrLoadModule('/src/square.ts')
-  const { shikali, museumSite, grounds, falchaAngle, museumForecourt } =
-    await server.ssrLoadModule('/src/layout.ts')
+  const {
+    shikali,
+    museumSite,
+    grounds,
+    falchaAngle,
+    westTrack,
+    museumForecourt,
+  } = await server.ssrLoadModule('/src/layout.ts')
   assert.deepEqual(
     places.map((p) => p.id),
     ['temple', 'pond', 'light', 'oil', 'kha', 'shikali', 'fields', 'hiti'],
@@ -125,6 +139,22 @@ try {
     assert(Math.hypot(u, v) < shikali.radius)
   }
   const [fu, fv] = grounds.falcha
+  // All three control points of the quadratic track must lie to the right
+  // of the eave, allowing for the painted edges and a strip of grass.
+  const [startX, startZ, bendX, bendZ] = westTrack
+  for (const [u, v] of [
+    [startX, startZ],
+    [bendX, bendZ],
+    [0, 6],
+  ]) {
+    const right =
+      (u - fu) * Math.cos(falchaAngle) - (v - fv) * Math.sin(falchaAngle)
+    assert(right > 6.86 + 1.45 + 0.5, 'falcha must stay left of the track')
+  }
+  assert(
+    atlas.clear(shikali.x - 53, shikali.n - 2),
+    'old falcha footprint is open',
+  )
   assert(
     atlas.clear(shikali.x - 53, shikali.n + 16),
     'previous falcha site is open',
@@ -157,7 +187,13 @@ try {
   ]
   assert(nearWall(2.39, 1, block))
   assert(!nearWall(2.41, 1, block))
-  atlas.lots = buildings.map(([p]) => ({ p, x: -500, u: 500, n: -500, v: 500 }))
+  atlas.lots = buildings.map(([p]) => ({
+    p,
+    x: -500,
+    u: 500,
+    n: -500,
+    v: 500,
+  }))
   atlas.water = pond
   for (let stage = 0; stage < 4; stage++) {
     atlas.cam.position.set(0, 0, 0)
@@ -199,6 +235,47 @@ try {
   )
   assert.equal(tankCount, 8)
   heritage(builder)
+  const dhara = scene.getObjectByName('Dhungedhara stonework')
+  assert(dhara?.isMesh && dhara.geometry.index, 'missing carved spout')
+  for (const attr of Object.values(dhara.geometry.attributes))
+    assert(attr.array.every(Number.isFinite), 'invalid stonework vertex')
+  const view = squareViews.find((v) => v.id === 'dhungedhara')
+  assert(atlas.clear(view.eye[0], -view.eye[2]), 'dhara approach blocked')
+  assert(!atlas.clear(dharaSite.x, dharaSite.n), 'wall must block walking')
+  const alongSpout = (distance) => [
+    dharaSite.x + distance * Math.sin(dharaSite.angle),
+    dharaSite.n - distance * Math.cos(dharaSite.angle),
+  ]
+  const shop = data.buildings.find((house) => house[4] === 428846637)
+  // Check the full wall and both projecting piers against the shop verge.
+  for (const side of [-1, 1]) {
+    for (const end of [-dharaSite.d, dharaSite.d]) {
+      const [x, n] = alongSpout(end)
+      assert(
+        !nearWall(
+          x + side * dharaSite.w * Math.cos(dharaSite.angle),
+          n + side * dharaSite.w * Math.sin(dharaSite.angle),
+          shop[0],
+          1.6,
+        ),
+        'dhara must leave room beyond the shop threshold',
+      )
+    }
+  }
+  assert(atlas.clear(24.09, 16.13), 'previous dhara site is open')
+  assert.equal(dhara.rotation.y, pondSite.angle - Math.PI / 2)
+  assert.deepEqual(dhara.scale.toArray(), [1.15, 1.15, 1.15])
+  assert(atlas.clear(...alongSpout(2.85)), 'lane in front of spout stays open')
+  const [fx, fn] = alongSpout(6)
+  const dx = fx - pondSite.x,
+    dn = fn - pondSite.n
+  const c = Math.cos(pondSite.angle),
+    s = Math.sin(pondSite.angle)
+  assert(
+    Math.abs(dx * c + dn * s) < pondSite.w &&
+      Math.abs(dx * s - dn * c) < pondSite.d,
+    'spout points towards the pond falcha',
+  )
   assert(scene.children.some((m) => m.isInstancedMesh))
   assert(roofs.boxes.length > 0)
   for (const mesh of scene.children) {

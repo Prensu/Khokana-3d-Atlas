@@ -1,3 +1,4 @@
+import { dhungedhara } from './dhungedhara'
 import { streetFurniture } from './streets'
 import { roadsideShelters } from './square'
 import { millSite, shrineSite } from './layout'
@@ -256,6 +257,8 @@ export function heritage(b: Builder) {
   b.beginBuilding()
   chaitya(b)
   roadsideShelters(b)
+  b.beginBuilding()
+  dhungedhara(b)
   b.endBuilding()
   streetFurniture(b)
   for (const v of [-1, 1]) {
