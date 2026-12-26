@@ -1,6 +1,12 @@
 // East and north in metres from the atlas origin. The street views and
 // local corrections guide these models, not the raw OSM comparison layer.
-export type Site = { x: number; n: number; angle: number; w: number; d: number }
+export type Site = {
+  x: number
+  n: number
+  angle: number
+  w: number
+  d: number
+}
 export const galleryWay = 359250126
 export const gallerySite: Site = {
   x: -0.4,
@@ -16,6 +22,15 @@ export const pondSite: Site = {
   w: 3.78,
   d: 1.93,
 }
+// Position and orientation are independent so moving the dhara preserves its facing.
+export const dharaScale = 1.15
+export const dharaSite: Site = {
+  x: 21.09,
+  n: 13.54,
+  angle: pondSite.angle - Math.PI / 2,
+  w: 2.12 * dharaScale,
+  d: 0.79 * dharaScale,
+}
 export const southSite: Site = {
   x: 16.2,
   n: -10.7,
@@ -30,7 +45,13 @@ export const shrineSite: Site = {
   w: 1.81,
   d: 2.03,
 }
-export const millSite: Site = { x: -37, n: -12.45, angle: -0.4, w: 3.3, d: 1.6 }
+export const millSite: Site = {
+  x: -37,
+  n: -12.45,
+  angle: -0.4,
+  w: 3.3,
+  d: 1.6,
+}
 // Approximate reconstruction on the lane about 50 m north of Rudrayani.
 // Way 359250129 supplies a footprint only. It is not a confirmed address.
 export const museumSite = {
@@ -45,6 +66,7 @@ export const museumSite = {
 const obstacles = [
   gallerySite,
   pondSite,
+  dharaSite,
   southSite,
   shrineSite,
   millSite,
@@ -73,10 +95,12 @@ export const grounds = {
   temple: [0, 0, 6.4, 4.8],
   shrine: [11, 7, 2.35, 2.35],
   hall: [19, 9, 11, 5],
-  falcha: [-53, 2, 12, 4.6],
+  falcha: [-56, 10.4, 12, 4.6],
   chautara: [14, -4, 3.2],
   grove: [32, -22, 8.5],
 } as const
+// The worn path stays fixed in the field when the falcha moves.
+export const westTrack = [-50, 3, -28, 9] as const
 // Open side faces the southeast viewpoint in the supplied field screenshot.
 export const falchaAngle = 1.21
 export function onShikaliStructure(x: number, n: number) {

@@ -64,26 +64,4 @@ export function streetFurniture(b: Builder) {
     b.prop(p(1.89 * s, 0.36, 2.16), 0.21, 0.66, 0.21, 0x917b70, 1.15)
     b.orb(p(1.89 * s, 0.682, 2.16), 0.118, 0.084, 0.118, 0xab9380)
   }
-  // Slatted metal benches along the raised shop threshold.
-  for (const [x, n, a] of [
-    [19.64, 9.25, 1],
-    [20.62, 10.95, 1],
-  ]) {
-    const at = local(x, b.ground(x, n), -n, a)
-    const box = (
-      x: number,
-      y: number,
-      z: number,
-      w: number,
-      h: number,
-      d: number,
-    ) => b.prop(at(x, y, z), w, h, d, iron, a)
-    for (let i = 0; i < 6; i++)
-      box(0, 0.51, i * 0.083 - 0.2, 1.65, 0.038, 0.059)
-    for (const s of [-1, 1]) {
-      box(0.71 * s, 0.485, 0, 0.044, 0.064, 0.49)
-      for (const v of [-1, 1])
-        box(0.71 * s, 0.255, 0.216 * v, 0.041, 0.48, 0.041)
-    }
-  }
 }
