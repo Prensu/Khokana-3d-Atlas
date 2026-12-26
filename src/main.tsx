@@ -49,6 +49,7 @@ import {
 } from './data'
 import { Atlas, squareViews } from './engine'
 import { Satellite } from './Satellite'
+import { Modal } from './Modal'
 import './style.css'
 
 const modes = [Box, Footprints, Layers]
@@ -123,17 +124,20 @@ function App() {
       new TextureLoader().loadAsync(
         innerWidth < 760 ? '/chwe-small.webp' : '/chwe.webp',
       ),
-      new GLTFLoader().loadAsync('/residents.glb').catch((e) => {
-        console.warn('Residents unavailable', e)
-        return undefined
-      }),
     ])
-      .then(([d, dem, tex, paving, people]) => {
+      .then(([d, dem, tex, paving]) => {
         if (!closed) {
-          view.current = new Atlas(host.current!, d, dem, tex, paving, people)
+          view.current = new Atlas(host.current!, d, dem, tex, paving)
           if (square) view.current.showSquare(square)
           else if (stop >= 0) view.current.go(stop)
           setData(d)
+          // Show the village first, then bring in the people (1.9 MB).
+          new GLTFLoader()
+            .loadAsync('/residents.glb')
+            .then((people) => {
+              if (!closed) view.current?.addPeople(people)
+            })
+            .catch((e) => console.warn('Residents unavailable', e))
         }
       })
       .catch((e) => {
@@ -647,95 +651,88 @@ function App() {
         </a>
       </footer>
       {menu === 'about' && (
-        <div className="shade" onClick={() => setMenu('')}>
-          <article
-            role="dialog"
-            aria-label="About Khokana"
-            className="paper"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="row">
-              <small>Village atlas · Nepal</small>
-              <button
-                className="bare"
-                aria-label="Close information"
-                onClick={() => setMenu('')}
-              >
-                <X />
-              </button>
-            </div>
-            <h2>Khokana, Lalitpur</h2>
-            <p>
-              27.63578° N, 85.29810° E · 1 km² village map and Shikali
-              <br />
-              {data?.buildings.length} buildings · {data?.roads.length} roads
-              and paths
-            </p>
-            <strong>Explore the map</strong>
-            <p>
-              Drag to orbit, scroll to zoom, or right-drag to pan. On touch
-              screens, pinch to zoom and drag with two fingers to pan. Pick a
-              label to visit a stop. Select Shikali from the tour to visit the
-              field northwest of the village.
-            </p>
-            <p>
-              In Walk, use WASD or the on-screen arrows and drag to look around.
-              Hold either Shift key to run and press Space to jump. On
-              touchscreens, tap Run to toggle speed and Jump to leap. In
-              Satellite, drag the divider to compare the footprint map with
-              live-loaded imagery.
-            </p>
-            <p>
-              Tap a name to hear a short story. Molly is the AI narrator from
-              ElevenLabs. Sound controls the oil press near the mill.{' '}
-              <a
-                href="https://github.com/Prensu/Khokana-3d-Atlas/blob/Main/docs/stories.md"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Story sources
-              </a>
-            </p>
-            <strong>About this reconstruction</strong>
-            <p>
-              OpenStreetMap supplies the footprints, roads and four landmarks.{' '}
-              {data?.buildings.filter((b) => b[2] === 'estimate').length}{' '}
-              building heights are estimated. Architecture, oil mill locations,
-              crop patterns, traffic and weather are illustrative. Smoothed
-              terrain uses{' '}
-              <a
-                href="https://registry.opendata.aws/terrain-tiles/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                AWS Terrain Tiles
-              </a>
-              . Global GMTED2010 and SRTM terrain data courtesy of the U.S.
-              Geological Survey.
-            </p>
-            <p>
-              <a
-                href="https://en.wikipedia.org/wiki/Khokana"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Historical context
-              </a>{' '}
-              ·{' '}
-              <a
-                href="https://commons.wikimedia.org/wiki/File:Khokana-Rudrayani-Tempel-06-2014-gje.jpg"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Temple reference
-              </a>
-            </p>
-            <a className="primary" href="/village.json" download="Khokana.json">
-              <Download />
-              Save OSM data · JSON
+        <Modal label="About Khokana" onClose={() => setMenu('')}>
+          <div className="row">
+            <small>Village atlas · Nepal</small>
+            <button
+              className="bare"
+              aria-label="Close information"
+              onClick={() => setMenu('')}
+            >
+              <X />
+            </button>
+          </div>
+          <h2>Khokana, Lalitpur</h2>
+          <p>
+            27.63578° N, 85.29810° E · 1 km² village map and Shikali
+            <br />
+            {data?.buildings.length} buildings · {data?.roads.length} roads and
+            paths
+          </p>
+          <strong>Explore the map</strong>
+          <p>
+            Drag to orbit, scroll to zoom, or right-drag to pan. On touch
+            screens, pinch to zoom and drag with two fingers to pan. Pick a
+            label to visit a stop. Select Shikali from the tour to visit the
+            field northwest of the village.
+          </p>
+          <p>
+            In Walk, use WASD or the on-screen arrows and drag to look around.
+            Hold either Shift key to run and press Space to jump. On
+            touchscreens, tap Run to toggle speed and Jump to leap. In
+            Satellite, drag the divider to compare the footprint map with
+            live-loaded imagery.
+          </p>
+          <p>
+            Tap a name to hear a short story. Molly is the AI narrator from
+            ElevenLabs. Sound controls the oil press near the mill.{' '}
+            <a
+              href="https://github.com/Prensu/Khokana-3d-Atlas/blob/Main/docs/stories.md"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Story sources
             </a>
-          </article>
-        </div>
+          </p>
+          <strong>About this reconstruction</strong>
+          <p>
+            OpenStreetMap supplies the footprints, roads and four landmarks.{' '}
+            {data?.buildings.filter((b) => b[2] === 'estimate').length} building
+            heights are estimated. Architecture, oil mill locations, crop
+            patterns, traffic and weather are illustrative. Smoothed terrain
+            uses{' '}
+            <a
+              href="https://registry.opendata.aws/terrain-tiles/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              AWS Terrain Tiles
+            </a>
+            . Global GMTED2010 and SRTM terrain data courtesy of the U.S.
+            Geological Survey.
+          </p>
+          <p>
+            <a
+              href="https://en.wikipedia.org/wiki/Khokana"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Historical context
+            </a>{' '}
+            ·{' '}
+            <a
+              href="https://commons.wikimedia.org/wiki/File:Khokana-Rudrayani-Tempel-06-2014-gje.jpg"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Temple reference
+            </a>
+          </p>
+          <a className="primary" href="/village.json" download="Khokana.json">
+            <Download />
+            Save OSM data · JSON
+          </a>
+        </Modal>
       )}
       {!data && (
         <div className="loading">
