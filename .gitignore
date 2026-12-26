@@ -6,3 +6,6 @@ __pycache__/
 .village-cache/
 Khokana-Atlas.html
 screenshots/
+
+# Launch film workspace: kept locally, not part of the site
+cinematic/

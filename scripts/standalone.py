@@ -19,8 +19,10 @@ def main():
     js = next((DIST/'assets').glob('index-*.js')).read_text()
     css = re.sub(r'url\(["\x27]?/([^)"\x27]+)["\x27]?\)',
                  lambda m: 'url('+uri(DIST/m[1])+')', css)
+    # Share previews only work on the website, so leave them out of the offline file.
+    html = re.sub(r'<meta\s+(?:property="og:|name="twitter:)[^>]*>\s*', '', html)
     for file in DIST.iterdir():
-        if file.is_file() and file.suffix != '.html':
+        if file.is_file() and file.suffix != '.html' and file.name != 'share.jpg':
             js = js.replace('/'+file.name, uri(file))
             html = html.replace('/'+file.name, uri(file))
     html = re.sub(r'<script type="module"[^>]*></script>', '', html)

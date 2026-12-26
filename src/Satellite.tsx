@@ -1,8 +1,18 @@
-import { useRef, useEffect, useState } from 'react'
+import { useRef, useEffect, useState, type WheelEvent } from 'react'
 import type { Point, Village } from './data'
+import { distanceToShikali, falchaAngle, grounds, shikali } from './layout'
 import { Minus, Plus, LocateFixed, ChevronsLeftRight } from 'lucide-react'
 
 const R = 6378137
+// How far the map can move, in metres. Covers the village and Shikali.
+const edge = {
+  west: shikali.x - shikali.radius,
+  east: 500,
+  south: -500,
+  north: shikali.n + shikali.radius,
+}
+const clamp = (v: number, min: number, max: number) =>
+  Math.max(min, Math.min(max, v))
 const merc = (lat: number) => Math.asinh(Math.tan((lat * Math.PI) / 180))
 export function Satellite({ data, focus }: { data: Village; focus: Point }) {
   const [zoom, setZoom] = useState(18),
@@ -18,6 +28,8 @@ export function Satellite({ data, focus }: { data: Village; focus: Point }) {
     setError(images.some((i) => i.complete && !i.naturalWidth))
   }
   const start = useRef<Point | null>(null)
+  const wheel = useRef({ sum: 0, last: 0, zoomed: 0 })
+  const atShikali = distanceToShikali(...mid) < 400
   const ref = useRef<HTMLCanvasElement>(null)
   const [w, h] = size,
     scale = 256 * 2 ** zoom
@@ -50,8 +62,23 @@ export function Satellite({ data, focus }: { data: Village; focus: Point }) {
     }
   useEffect(status, [zoom, top, left, w, h])
   function change(d: number) {
-    setZoom((z) => Math.max(16, Math.min(19, z + d)))
+    setZoom((z) => clamp(z + d, 16, 19))
     setError(false)
+  }
+  // Add up small scrolls, then zoom one level at a time. A trackpad sends
+  // many tiny scrolls, so zooming on each one would race to the limit.
+  function scroll(e: WheelEvent) {
+    const w = wheel.current,
+      now = e.timeStamp
+    if (now - w.last > 300) w.sum = 0
+    w.last = now
+    if (now - w.zoomed < 250) return
+    // Some browsers count lines instead of pixels.
+    w.sum += e.deltaY * (e.deltaMode ? 33 : 1)
+    if (Math.abs(w.sum) < 50) return
+    change(w.sum < 0 ? 1 : -1)
+    w.sum = 0
+    w.zoomed = now
   }
   useEffect(() => {
     const fn = () => resize([innerWidth, innerHeight])
@@ -111,9 +138,15 @@ export function Satellite({ data, focus }: { data: Village; focus: Point }) {
       ],
       '#782817',
     )
+    drawShikali(
+      c,
+      scale * (0.5 + (data.lon + shikali.x / east) / 360) - left,
+      scale * (0.5 - merc(data.lat + shikali.n / 110820) / (2 * Math.PI)) - top,
+      px,
+    )
   }, [data, w, h, scale, top, left])
   return (
-    <div className="sat" onWheel={(e) => change(e.deltaY < 0 ? 1 : -1)}>
+    <div className="sat" onWheel={scroll}>
       <div
         ref={grid}
         className="tiles"
@@ -126,7 +159,10 @@ export function Satellite({ data, focus }: { data: Village; focus: Point }) {
           if (!start.current) return
           const a = mid[0] - (e.clientX - start.current[0]) / px,
             b = mid[1] + (e.clientY - start.current[1]) / px
-          setMid([a, b].map((x) => Math.max(-500, Math.min(500, x))) as Point)
+          setMid([
+            clamp(a, edge.west, edge.east),
+            clamp(b, edge.south, edge.north),
+          ])
           start.current = [e.clientX, e.clientY]
         }}
       >
@@ -154,7 +190,9 @@ export function Satellite({ data, focus }: { data: Village; focus: Point }) {
         value={split}
         onChange={(e) => setSplit(Number(e.target.value))}
       />
-      <span className="paper satlabel">Village map</span>
+      <span className="paper satlabel">
+        {atShikali ? 'Shikali · Estimated plan' : 'Village map'}
+      </span>
       <span className="paper satlabel right">
         {loading ? 'Loading imagery…' : 'Satellite'}
       </span>
@@ -166,7 +204,10 @@ export function Satellite({ data, focus }: { data: Village; focus: Point }) {
           <button aria-label="Zoom out" onClick={() => change(-1)}>
             <Minus />
           </button>
-          <button aria-label="Recenter" onClick={() => setMid([0, 0])}>
+          <button
+            aria-label="Recenter"
+            onClick={() => setMid(atShikali ? [shikali.x, shikali.n] : [0, 0])}
+          >
             <LocateFixed />
           </button>
         </div>
@@ -192,4 +233,53 @@ export function Satellite({ data, focus }: { data: Village; focus: Point }) {
       )}
     </div>
   )
+}
+
+// Shikali is outside the village data, so draw the same estimated plan that
+// the 3D model uses. x and y are the temple on screen, px is pixels per metre.
+function drawShikali(
+  c: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  px: number,
+) {
+  const circle = (u: number, v: number, r: number, color: string) => {
+    c.beginPath()
+    c.arc(u, v, r, 0, Math.PI * 2)
+    c.fillStyle = color
+    c.fill()
+  }
+  c.save()
+  c.translate(x, y)
+  c.scale(px, px)
+  circle(0, 0, 52, '#dce0ac')
+  for (const site of Object.values(grounds)) {
+    if (site.length === 3) {
+      circle(site[0], site[1], site[2], '#8caa6a')
+      if (site === grounds.grove) circle(site[0], site[1], 4.46, '#7ab5b6')
+      continue
+    }
+    c.save()
+    c.translate(site[0], site[1])
+    if (site === grounds.falcha) c.rotate(-falchaAngle)
+    c.fillStyle = site === grounds.temple ? '#782817' : '#b46648'
+    c.fillRect(-site[2] / 2, -site[3] / 2, site[2], site[3])
+    c.restore()
+  }
+  c.restore()
+  // Names stay the same size at every zoom level.
+  c.font = '600 13px "DM Sans Variable", sans-serif'
+  c.textAlign = 'center'
+  c.lineWidth = 3
+  c.strokeStyle = '#fffaf0'
+  c.fillStyle = '#322920'
+  for (const [name, [u, v], gap] of [
+    ['Temple', grounds.temple, 7],
+    ['Falcha', grounds.falcha, 9],
+    ['Pond', grounds.grove, 12],
+  ] as const) {
+    const top = y + (v - gap) * px
+    c.strokeText(name, x + u * px, top)
+    c.fillText(name, x + u * px, top)
+  }
 }

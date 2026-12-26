@@ -5,14 +5,10 @@ import type { Ground } from './mesh'
 import { streetLife, person } from './paths'
 import { residents } from './residents'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
-export function traffic(
-  scene: T.Scene,
-  data: Village,
-  ground: Ground,
-  asset?: GLTF,
-) {
+export function traffic(scene: T.Scene, data: Village, ground: Ground) {
   const crowd = streetLife(data)
-  const draw = asset && residents(scene, asset, ground, innerWidth < 760)
+  // The people arrive after the village is on screen. See populate below.
+  let draw: ReturnType<typeof residents> | undefined
   const r = random(421)
   const bodies = new T.InstancedMesh(
     new T.BoxGeometry(),
@@ -53,7 +49,10 @@ export function traffic(
   const dummy = new T.Object3D()
   const dir = new T.Vector3(),
     p = new T.Vector3()
-  return (t: number, dt: number, camera: T.PerspectiveCamera) => {
+  function populate(asset: GLTF) {
+    draw = residents(scene, asset, ground, innerWidth < 760)
+  }
+  function update(t: number, dt: number, camera: T.PerspectiveCamera) {
     crowd.update(t, dt)
     const walkers = crowd.people
     const candidates = walkers.slice()
@@ -180,6 +179,7 @@ export function traffic(
       if (m.instanceColor) m.instanceColor.needsUpdate = true
     }
   }
+  return { update, populate }
 }
 
 export function rain(scene: T.Scene) {

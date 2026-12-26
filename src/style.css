@@ -502,6 +502,7 @@ footer a:hover {
   padding: 18px;
 }
 article {
+  outline: none;
   max-width: 398px;
   max-height: 90dvh;
   overflow: auto;

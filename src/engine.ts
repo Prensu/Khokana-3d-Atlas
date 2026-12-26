@@ -16,6 +16,7 @@ import {
 import { squareBuilding } from './square'
 import * as T from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 import { Builder, buildings, V } from './mesh'
 import { materials } from './materials'
 import { landscape, mustard } from './land'
@@ -104,7 +105,7 @@ export class Atlas {
   private shikaliBuilt = false
   private museumLight
   private updateTrees
-  private updateLife
+  private life
   private rain
   private mobileRatio = 1.35
   private slowFrames = 0
@@ -141,7 +142,6 @@ export class Atlas {
     dem: DEM,
     land: T.Texture,
     paving: T.Texture,
-    people?: import('three/addons/loaders/GLTFLoader.js').GLTF,
   ) {
     const { scene, cam, renderer, sun, fill } = this,
       canvas = renderer.domElement
@@ -226,7 +226,7 @@ export class Atlas {
     heritage(b)
     b.clearance = undefined
     mustard(b)
-    this.updateLife = traffic(scene, data, this.ground, people)
+    this.life = traffic(scene, data, this.ground)
     this.rain = rain(scene)
     this.light(this.hour, this.weather)
     cam.position.copy(this.start)
@@ -300,6 +300,10 @@ export class Atlas {
     )
     this.resize()
     this.frame()
+  }
+  // Adds the residents once their model has downloaded.
+  addPeople(people: GLTF) {
+    this.life.populate(people)
   }
   private square?: SquareView
   private millClose = false
@@ -896,7 +900,7 @@ export class Atlas {
           ? 0.006
           : 0.0034) * Math.min(1, 104 / Math.max(1, distance))
     this.updateTrees(cam.position)
-    this.updateLife(this.elapsed, dt, cam)
+    this.life.update(this.elapsed, dt, cam)
     this.rain(cam, this.weather === 'Rain', dt)
     // Keep UI input and camera updates responsive on software WebGL.
     // Avoid queueing another expensive draw while a slow GPU is busy.

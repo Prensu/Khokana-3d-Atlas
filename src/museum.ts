@@ -105,31 +105,18 @@ export function museum(b: Builder) {
     for (let j = -10; j <= 10; j++)
       b.orb(at(j * 0.26, y, d + 0.56), 0.077, 0.077, 0.045, trim)
   }
-  // Carved mane, ears, muzzle and suspended lamp.
-  for (let i = 0; i < 12; i++) {
-    const t = (i * Math.PI) / 6
-    b.orb(
-      at(0.36 * Math.cos(t), 5.92 + 0.35 * Math.sin(t), d + 0.36),
-      0.16,
-      0.17,
-      0.14,
-      wood,
-    )
-  }
-  b.orb(at(0, 5.93, d + 0.47), 0.36, 0.38, 0.28, trim)
-  for (const s of [-1, 1]) {
-    b.orb(at(0.16 * s, 6, d + 0.72), 0.065, 0.056, 0.055, mahogany)
-    b.orb(at(0.1 * s, 5.8, d + 0.74), 0.13, 0.11, 0.11, 0xb88250)
-  }
-  b.orb(at(0, 5.89, d + 0.82), 0.09, 0.07, 0.06, mahogany)
-  box(0, 5.61, d + 0.78, 0.13, 0.26, 0.13)
+  lion(b, at, d + 0.3)
+  // The lamp hangs on its own bracket below the lion.
+  box(0, 5.36, d + 0.72, 0.07, 0.07, 0.62, mahogany)
+  b.drum(at(0, 5.24, d + 0.96), 0.02, 0.2, mahogany)
+  b.drum(at(0, 5.15, d + 0.96), 0.13, 0.07, mahogany)
   const bulb = new T.Mesh(
     new T.SphereGeometry(0.145, 14, 10),
     new T.MeshStandardMaterial({ color: 0xffedcc, emissive: 0xffbc55 }),
   )
-  bulb.position.set(...at(0, 5.43, d + 0.78))
+  bulb.position.set(...at(0, 5.02, d + 0.96))
   const glow = new T.PointLight(0xffac47, 0, 4)
-  glow.position.set(...at(0, 5.43, d + 1.04))
+  glow.position.set(...at(0, 5.02, d + 1.2))
   b.scene.add(bulb, glow)
   const sign = document.createElement('canvas')
   sign.width = 768
@@ -167,4 +154,82 @@ export function museum(b: Builder) {
     glow.intensity = 7 * (1 - day)
     bulb.material.emissiveIntensity = 4 * (1 - day)
   }
+}
+
+// A carved lion face in the Newar style: flame-like mane, bulging eyes, broad
+// nose, and an open mouth with fangs. The carving is an interpretation.
+function lion(b: Builder, at: ReturnType<typeof local>, z: number) {
+  const y = 5.85,
+    gilt = 0xb9803a,
+    amber = 0x85502a,
+    ivory = 0xf6ead2,
+    crimson = 0x9c2018
+  const oval = (
+    u: number,
+    v: number,
+    f: number,
+    w: number,
+    h: number,
+    deep: number,
+    color: number,
+  ) => b.orb(at(u, y + v, z + f), w, h, deep, color)
+  // Two rows of pointed locks radiate from the face.
+  for (const [count, inner, outer, size, front, color] of [
+    [18, 0.3, 0.6, 0.15, 0, amber],
+    [14, 0.26, 0.49, 0.14, 0.1, gilt],
+  ])
+    for (let i = 0; i < count; i++) {
+      const t = ((i + 0.5) * Math.PI * 2) / count
+      const ray = (r: number, f: number) =>
+        at(r * 1.08 * Math.cos(t), y + r * 0.76 * Math.sin(t), z + f)
+      const mid = (inner + outer) / 2 + 0.02
+      b.beam(ray(inner, front), ray(mid, front + 0.05), size, color)
+      b.beam(
+        ray(mid - 0.03, front + 0.05),
+        ray(outer, front),
+        size * 0.5,
+        color,
+      )
+    }
+  // Broad skull, cheeks and heavy brow.
+  oval(0, 0.02, 0.16, 0.34, 0.31, 0.22, amber)
+  oval(0, 0.22, 0.24, 0.17, 0.09, 0.14, gilt)
+  // Open mouth, tongue and beard.
+  oval(0, -0.19, 0.33, 0.2, 0.12, 0.1, 0x2a100d)
+  oval(0, -0.23, 0.41, 0.1, 0.045, 0.07, crimson)
+  oval(0, -0.33, 0.3, 0.17, 0.065, 0.13, gilt)
+  for (const s of [-1, 1]) {
+    // Small round ears, set wide and high.
+    oval(0.31 * s, 0.27, 0.12, 0.095, 0.095, 0.06, amber)
+    oval(0.31 * s, 0.27, 0.17, 0.05, 0.05, 0.035, crimson)
+    b.beam(
+      at(0.05 * s, y + 0.1, z + 0.4),
+      at(0.25 * s, y + 0.21, z + 0.31),
+      0.065,
+      gilt,
+    )
+    oval(0.145 * s, 0.07, 0.36, 0.082, 0.075, 0.05, ivory)
+    oval(0.14 * s, 0.065, 0.405, 0.038, 0.042, 0.02, 0x1d1411)
+    // Raised muzzle either side of the nose, with whisker bosses.
+    oval(0.115 * s, -0.085, 0.4, 0.13, 0.07, 0.1, gilt)
+    oval(0.27 * s, -0.09, 0.27, 0.1, 0.12, 0.1, amber)
+    b.beam(
+      at(0.12 * s, y - 0.12, z + 0.46),
+      at(0.12 * s, y - 0.23, z + 0.45),
+      0.034,
+      ivory,
+    )
+  }
+  for (const u of [-0.045, 0, 0.045])
+    b.prop(
+      at(u, y - 0.145, z + 0.45),
+      0.034,
+      0.04,
+      0.03,
+      ivory,
+      museumSite.angle,
+    )
+  // Wide flat nose.
+  oval(0, 0.0, 0.46, 0.1, 0.055, 0.06, crimson)
+  oval(0, 0.08, 0.4, 0.05, 0.1, 0.05, gilt)
 }

@@ -60,12 +60,12 @@ export const places: Place[] = [
   {
     id: 'light',
     name: 'Khokana Museum',
-    type: "Nepal's first electric light",
+    type: 'Bijuli Ghar',
     at: [museumSite.x + 2.9, museumSite.n + 1.4],
     height: 8.8,
     eye: [16, 4.2, 21],
     walk: [museumSite.x + 5, museumSite.n + 7.1],
-    text: "In 1911, this village house glowed before the palaces did. The Rana rulers tested Nepal's first electricity here, in the home of a villager named Siddhi Lal. Neighbours gathered to see the light. His family later opened the house as a museum. The 2015 earthquake badly damaged it, so this model shows how it looked before.",
+    text: "Bijuli Ghar, the house of light, was the first house in Nepal to get electricity. In 1911, under Prime Minister Chandra Shumsher, power from Pharping, Nepal's first hydropower plant, was tested here. Locals say the light was switched on once and stayed lit for three years. The 2015 earthquake badly damaged the house, so this model shows how it looked before.",
   },
   {
     id: 'oil',

@@ -82,7 +82,7 @@ def main():
     out.mkdir(exist_ok=True)
     for key, value in [('village',data), ('height',elevation(data))]:
         (out/(key+'.json')).write_text(json.dumps(value,separators=(',',':')))
-    ground(data).save(out/'land.webp',quality=94,method=4)
+    ground(data).save(out/'land.webp',quality=80,method=4)
     print(len(data['buildings']), 'buildings,',len(data['roads']),'roads and paths')
 
 
