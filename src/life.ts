@@ -1,10 +1,87 @@
 import * as T from 'three'
-import { streetLine, random, type Village } from './data'
+import {
+  streetLine,
+  random,
+  places,
+  placeIndex,
+  type Point,
+  type Village,
+} from './data'
+import { nearWall } from './clearance'
 import type { Ground } from './mesh'
 
 import { streetLife, person } from './paths'
 import { residents } from './residents'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
+// Both lanes fit inside this envelope: 0.92 m offset + 2.05 m body
+// radius + 0.25 m between samples, with clearance for the pond railing.
+export function vehicleRoutes(data: Village) {
+  const margin = 3.6
+  const [east, north] = places[placeIndex('temple')].at
+  const water = data.areas
+    .filter(([, kind]) => kind === 'water')
+    .map(([ring]) => {
+      const xs = ring.map((p) => p[0]),
+        ns = ring.map((p) => p[1])
+      return {
+        ring,
+        left: Math.min(...xs) - margin,
+        right: Math.max(...xs) + margin,
+        bottom: Math.min(...ns) - margin,
+        top: Math.max(...ns) + margin,
+      }
+    })
+  return data.roads
+    .filter(([, w]) => w >= 4)
+    .flatMap(([p]) => {
+      // Split before animating so the return trip also stays on safe pavement.
+      const runs: Point[][] = []
+      let run: Point[] = []
+      const line = streetLine(p)
+      for (let i = 1; i < line.length; i++) {
+        const [a, b] = line[i - 1],
+          [u, v] = line[i]
+        let previousSafe = 0
+        const steps = Math.ceil(Math.hypot(u - a, v - b) / 0.5)
+        for (let k = i === 1 ? 0 : 1; k <= steps; k++) {
+          const t = k / (steps || 1),
+            x = a + (u - a) * t,
+            n = b + (v - b) * t
+          if (
+            Math.hypot(x - east, n - north) < 7.4 + margin ||
+            water.some(
+              ({ ring, left, right, bottom, top }) =>
+                x >= left &&
+                x <= right &&
+                n >= bottom &&
+                n <= top &&
+                nearWall(x, n, ring, margin),
+            )
+          ) {
+            if (run.length) runs.push(run)
+            run = []
+            previousSafe = 0
+          } else {
+            // Retain bends and cut points only, never bridge an excluded gap.
+            if (previousSafe >= 2) run.pop()
+            previousSafe++
+            run.push([x, n])
+          }
+        }
+      }
+      runs.push(run)
+      return runs
+    })
+    .map((points) => {
+      const path = points.map(([x, n]) => new T.Vector3(x, 0, -n))
+      const lengths = [0]
+      for (let i = 1; i < path.length; i++)
+        lengths.push(lengths[i - 1] + path[i].distanceTo(path[i - 1]))
+      return { path, lengths, len: lengths.at(-1)! }
+    })
+    .filter((v) => v.len > 30)
+}
+
 export function traffic(scene: T.Scene, data: Village, ground: Ground) {
   const crowd = streetLife(data)
   // The people arrive after the village is on screen. See populate below.
@@ -21,16 +98,7 @@ export function traffic(scene: T.Scene, data: Village, ground: Ground) {
     320,
   )
   scene.add(bodies, wheels)
-  const routes = data.roads
-    .filter(([, w]) => w >= 4)
-    .map(([p]) => {
-      const path = streetLine(p).map(([x, n]) => new T.Vector3(x, 0, -n))
-      const lengths = [0]
-      for (let i = 1; i < path.length; i++)
-        lengths.push(lengths[i - 1] + path[i].distanceTo(path[i - 1]))
-      return { path, lengths, len: lengths.at(-1)! }
-    })
-    .filter((v) => v.len > 30)
+  const routes = vehicleRoutes(data)
   const agents = routes.flatMap((route, i) => {
     return Array.from({ length: 2 }, (_, j) => ({
       route,

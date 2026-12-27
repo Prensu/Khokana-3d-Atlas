@@ -115,6 +115,57 @@ try {
   })
   const { Clearance, nearWall } =
     await server.ssrLoadModule('/src/clearance.ts')
+  // Follow both offset lanes, including turnarounds and long spans with
+  // endpoints outside the obstacle. Allow for bumpers, wheels and railings.
+  const { vehicleRoutes } = await server.ssrLoadModule('/src/life.ts')
+  const routes = vehicleRoutes(data)
+  assert(routes.length > 0)
+  const [tx, tn] = places.find((place) => place.id === 'temple').at
+  for (const { path } of routes) {
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1],
+        b = path[i]
+      const dir = b.clone().sub(a).normalize()
+      const count = Math.ceil(a.distanceTo(b) / 0.2)
+      for (let j = 0; j <= count; j++) {
+        const p = a.clone().lerp(b, j / count)
+        for (const lane of [-0.92, 0.92, -0.78, 0.78]) {
+          const x = p.x + lane * dir.z,
+            n = -p.z + lane * dir.x
+          assert(Math.hypot(x - tx, n - tn) >= 9.4, 'vehicle at temple')
+          assert(
+            !pond.some((ring) => nearWall(x, n, ring, 2.4)),
+            'vehicle at pond',
+          )
+        }
+      }
+    }
+  }
+  const crossing = vehicleRoutes({
+    roads: [
+      [
+        [
+          [-100, 0],
+          [100, 0],
+        ],
+        4,
+      ],
+    ],
+    areas: [
+      [
+        [
+          [44, -4],
+          [48, -4],
+          [48, 4],
+          [44, 4],
+        ],
+        'water',
+      ],
+    ],
+  })
+  assert.equal(crossing.length, 2) // The short middle section is discarded.
+  assert(crossing[0].path.at(-1).x < -10 && crossing[1].path[0].x > 51)
+  console.log('Checked both lanes on', routes.length, 'vehicle routes')
   const { Builder, buildings: generate } =
     await server.ssrLoadModule('/src/mesh.ts')
   const { heritage } = await server.ssrLoadModule('/src/heritage.ts')

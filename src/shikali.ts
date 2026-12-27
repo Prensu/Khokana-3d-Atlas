@@ -160,6 +160,203 @@ function bell(b: Builder, p: Frame, c: number) {
     b.drum(p(0, y, 0), r, h, gold)
 }
 
+// Visible details from the supplied front view. Keep the stone uninscribed:
+// the markings and the small reliefs cannot be identified from this angle.
+function sanctuary(b: Builder, p: Frame) {
+  const box = (
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    c: number,
+  ) => b.prop(p(x, y, z), w, h, d, c)
+  const dark = 0x302825,
+    edge = 0x544741,
+    brass = 0xc78f42
+  box(0, 1.53, -1.64, 6.4, 3.06, 1.52, 0x933d31)
+  box(0, 0.059, 0.78, 3.8, 0.04, 3.36, 0x9f9185)
+  b.quad(
+    'brick',
+    0xffb79e,
+    p(-1.91, 0.08, -0.87),
+    p(1.91, 0.08, -0.87),
+    p(1.91, 2.92, -0.87),
+    p(-1.91, 2.92, -0.87),
+    1.6,
+    1.2,
+  )
+  box(0, 2.805, 0.76, 3.8, 0.045, 3.28, iron)
+  for (let i = -4; i <= 4; i++)
+    box(i * 0.42, 2.748, 0.76, 0.11, 0.1, 3.28, mahogany)
+  for (let i = -3; i <= 3; i++)
+    box(i * 0.49, 0.08, 0.78, 0.007, 0.003, 3.34, stone)
+  for (let i = 0; i < 7; i++)
+    box(0, 0.08, -0.68 + i * 0.49, 3.76, 0.003, 0.007, stone)
+  for (const s of [-1, 1]) {
+    box(s * 2.54, 1.54, 0.81, 1.32, 3.08, 3.2, 0x903e32)
+    box(s * 1.85, 1.45, 2.36, 0.14, 2.9, 0.17, iron)
+    const side = (h: number, z: number) => p(s * 1.875, h, z)
+    b.quad(
+      'brick',
+      0xe48562,
+      side(0.08, -0.88),
+      side(0.08, 2.34),
+      side(2.8, 2.34),
+      side(2.8, -0.88),
+      1.36,
+      1.2,
+    )
+    // Fluted jambs, stepped capitals and two small hanging bells.
+    box(s * 0.85, 0.64, -0.73, 0.24, 1.13, 0.23, dark)
+    for (let j = -2; j <= 2; j++)
+      box(s * 0.85 + j * 0.042, 0.65, -0.597, 0.022, 1.08, 0.035, edge)
+    for (const y of [0.12, 0.17, 0.22, 1.06, 1.14, 1.19])
+      box(s * 0.85, y, -0.72, 0.31, 0.045, 0.31, edge)
+    box(s * 0.97, 1.27, -0.59, 0.48, 0.045, 0.47, dark)
+    b.beam(p(s * 1.08, 1.25, -0.41), p(s * 1.08, 1.07, -0.41), 0.014, brass)
+    b.drum(p(s * 1.08, 1.01, -0.41), 0.086, 0.148, brass, true)
+    b.drum(p(s * 1.08, 0.95, -0.41), 0.089, 0.024, brass)
+    b.orb(p(s * 1.08, 0.916, -0.41), 0.022, 0.033, 0.022, brass)
+    b.orb(p(s * 1.22, 1.94, -0.83), 0.12, 0.12, 0.023, brass)
+    b.orb(p(s * 1.22, 1.94, -0.8), 0.099, 0.099, 0.014, ivory)
+    for (let i = 0; i < 15; i++) {
+      const t = i / 14
+      const arch = (r: number, z: number) =>
+        p(
+          s * r * Math.cos((t * Math.PI) / 2),
+          1.18 + r * 0.77 * Math.sin((t * Math.PI) / 2) + 0.14 * t ** 8,
+          z,
+        )
+      if (i > 0) {
+        const u = (i - 1) / 14
+        for (const r of [0.75, 0.86, 0.97])
+          b.beam(
+            p(
+              s * r * Math.cos((u * Math.PI) / 2),
+              1.18 + r * 0.77 * Math.sin((u * Math.PI) / 2) + 0.14 * u ** 8,
+              -0.71,
+            ),
+            arch(r, -0.71),
+            0.15,
+            dark,
+          )
+      }
+      if (i % 2 === 0 && (i !== 14 || s === 1)) {
+        b.orb(arch(0.86, -0.615), 0.09, 0.081, 0.043, edge)
+        const [cx, cy, cz] = arch(0.86, -0.574)
+        for (let j = 0; j < 8; j++) {
+          const a = (j * Math.PI) / 4
+          b.orb(
+            [cx + 0.054 * Math.cos(a), cy + 0.054 * Math.sin(a), cz],
+            0.026,
+            0.024,
+            0.017,
+            0x675744,
+          )
+        }
+        b.orb([cx, cy, cz], 0.032, 0.032, 0.023, dark)
+      }
+    }
+  }
+  for (let i = -1; i <= 1; i++) {
+    box(i * 0.205, 1.37, -0.823, 0.023, 0.175, 0.025, iron)
+    b.orb(p(i * 0.205, 1.284, -0.8), 0.021, 0.026, 0.018, brass)
+  }
+  // Low irregular stone, sloping down to the right beneath the red cloth.
+  const rand = random(911)
+  const rock = (i: number, row: number, back = false) => {
+    const u = i / 12
+    return p(
+      (u - 0.5) * (1.54 - 0.09 * row),
+      0.08 + row * (0.164 - 0.046 * u) + 0.018 * Math.sin(i * 3 + row),
+      back ? -0.84 : -0.17 - 0.055 * row + 0.025 * Math.sin(i * 3 + row),
+    )
+  }
+  for (let row = 0; row < 4; row++) {
+    for (let i = 0; i < 12; i++) {
+      b.quad(
+        'plain',
+        [0x964936, 0xb75c44, 0xa44c3d][Math.floor(rand() * 3)],
+        rock(i, row),
+        rock(i + 1, row),
+        rock(i + 1, row + 1),
+        rock(i, row + 1),
+      )
+      if (row === 3)
+        b.quad(
+          'plain',
+          0xce1225,
+          rock(i, 4),
+          rock(i + 1, 4),
+          rock(i + 1, 4, true),
+          rock(i, 4, true),
+        )
+    }
+    for (const i of [0, 12])
+      b.quad(
+        'plain',
+        0x984535,
+        rock(i, row),
+        rock(i, row, true),
+        rock(i, row + 1, true),
+        rock(i, row + 1),
+      )
+  }
+  // Broken ridges along the worn face, following its slant.
+  for (let i = 1; i < 12; i++) {
+    for (const row of [0.48, 1.54, 2.94]) {
+      const [x, y, z] = rock(i, row)
+      b.orb(
+        [x, y, z],
+        0.074,
+        0.035 + rand() * 0.024,
+        0.035,
+        rand() < 0.4 ? 0xcd7153 : 0x9c493c,
+      )
+    }
+  }
+  for (let i = 0; i < 25; i++) {
+    const x = rand() - 0.5
+    b.orb(
+      p(x, 0.674 - 0.147 * x, -0.41 - rand() * 0.24),
+      0.032,
+      0.024,
+      0.032,
+      i % 3 ? 0xffac17 : crimson,
+    )
+  }
+  // Layered scalloped canopy, repeated above the open gates.
+  for (const [z, y, w] of [
+    [-0.54, 2.53, 1.04],
+    [-0.08, 2.68, 1.07],
+    [2.4, 2.86, 1.86],
+  ]) {
+    box(0, y + 0.065, z, 2 * w, 0.13, 0.11, mahogany)
+    const hem = (i: number) =>
+      p(
+        (i / 56 - 0.5) * 2 * w,
+        y -
+          0.15 -
+          0.055 * Math.sin((i * Math.PI) / 4) ** 2 -
+          0.07 * Math.sin((i * Math.PI) / 56),
+        z + 0.028 * (i % 2),
+      )
+    for (let i = 0; i < 56; i++) {
+      b.quad(
+        'plain',
+        i % 2 ? 0xd90f16 : 0xff2922,
+        hem(i),
+        hem(i + 1),
+        p(((i + 1) / 56 - 0.5) * 2 * w, y, z),
+        p((i / 56 - 0.5) * 2 * w, y, z),
+      )
+      b.beam(hem(i), hem(i + 1), 0.012, gold)
+    }
+  }
+}
+
 export function buildShikali(b: Builder) {
   const { x, n } = shikali,
     y = b.ground(x, n),
@@ -188,14 +385,8 @@ export function buildShikali(b: Builder) {
   for (const s of [-1, 1]) box(s * 6, 0.095, 1.5, 0.16, 0.19, 13, 0x9c5843)
   box(0, 0.052, 5.8, 0.55, 0.018, 0.48, iron)
   b.beginBuilding()
-  box(0, 1.53, -0.75, 6.4, 3.06, 3.3, 0x84372a)
-  box(0, 1.48, 0.94, 3.85, 2.93, 0.14, 0x231817)
-  // Timber screen inside the gates.
-  for (let i = -12; i <= 12; i++)
-    box(i * 0.14, 1.47, 1.04, 0.046, 2.73, 0.07, mahogany)
-  for (const h of [0.2, 1.7, 2.58]) box(0, h, 1.09, 3.61, 0.095, 0.09, wood)
+  sanctuary(b, at)
   for (const s of [-1, 1]) {
-    box(s * 2.54, 1.54, 1.55, 1.32, 3.08, 1.72, 0x903e32)
     b.quad(
       'brick',
       0xcd8976,
@@ -272,29 +463,110 @@ function surroundings(b: Builder, x: number, n: number) {
     hall = site(grounds.hall),
     falcha = local(...site(grounds.falcha)(0, 0, 0), falchaAngle)
   b.beginBuilding()
-  b.prop(shrine(0, 1, 0), 2.35, 2.18, 2.35, 0xbd563f)
-  b.prop(shrine(0, 0.8, 1.18), 1, 0.6 + 1, 0.05, iron)
-  b.orb(shrine(0, 1.58, 1.18), 0.5, 0.41, 0.04, iron)
-  roof(b, shrine, 2.21, 1.55, 1.55, 1.11, 0.37, 0.37)
-  b.prop(shrine(0, 3.39, 0), 0.83, 0.17, 0.83, ivory)
-  b.drum(shrine(0, 3.75, 0), 0.234, 0.65, gold, true)
-  b.beginBuilding()
-  b.prop(hall(0, 1.22, 0), 11, 2.61, 5, 0xb75c49)
-  b.prop(hall(0, 2.59, 0), 11.64, 0.17, 5.6, stone)
-  b.prop(hall(0, 0.14, 0), 11.23, 0.35, 5.23, stone)
-  for (const i of [-2, -1, 0, 1, 2]) {
-    b.prop(hall(i * 2, 1.55, -2.53), 1.65, 1.57, 0.06, iron)
-    b.prop(hall(i * 2, 0.76, -2.6), 1.69, 0.093, 0.23, wood)
+  // The shrine and hall both open towards local -Z.
+  const red = 0xb95346
+  b.prop(shrine(0, 0.04, 0), 2.46, 0.15, 2.46, stone)
+  b.prop(shrine(0, 1.1, 0.98), 2.35, 2.2, 0.39, red)
+  for (const s of [-1, 1]) {
+    b.prop(shrine(s * 0.92, 1.1, 0), 0.51, 2.2, 2.35, red)
+    // Infill above the rounded doorway, with a recessed brick reveal.
+    const arc = (i: number, z: number) =>
+      shrine(
+        s * 0.665 * Math.sin((i * Math.PI) / 40),
+        1.35 + 0.665 * Math.cos((i * Math.PI) / 40),
+        z,
+      )
+    for (let i = 0; i < 20; i++) {
+      const top = (j: number) =>
+        shrine(s * 0.665 * Math.sin((j * Math.PI) / 40), 2.2, -1.175)
+      b.quad(
+        'plain',
+        red,
+        arc(i, -1.175),
+        arc(i + 1, -1.175),
+        top(i + 1),
+        top(i),
+      )
+      b.quad(
+        'plain',
+        0x743427,
+        arc(i, -1.175),
+        arc(i + 1, -1.175),
+        arc(i + 1, 0.82),
+        arc(i, 0.82),
+      )
+      b.beam(arc(i, -1.18), arc(i + 1, -1.18), 0.06, 0x963c34)
+    }
+    b.prop(shrine(s * 0.66, 0.73, -1.18), 0.064, 1.35, 0.065, 0x963c34)
   }
-  b.prop(hall(3.5, 1.42, 2.51), 3, 0.49, 0.06, ivory)
-  for (let i = 0; i < 12; i++)
-    b.prop(
-      hall(-5.24 + i * 0.33, 0.11 * (i + 1), 2.97),
-      0.34,
-      0.22 * (i + 1),
-      0.95,
-      stone,
-    )
+  b.prop(shrine(0, 2.21, 0), 3.02, 0.12, 3.02, 0xc1b6a7)
+  for (let side = 0; side < 4; side++) {
+    const roofPoint = (sign: number, i: number) => {
+      const r = 1.49 - i * 0.09,
+        h = 2.27 + i * 0.08
+      return [
+        shrine(sign * r, h, r),
+        shrine(r, h, -sign * r),
+        shrine(-sign * r, h, -r),
+        shrine(-r, h, sign * r),
+      ][side]
+    }
+    for (let i = 0; i < 12; i++) {
+      b.quad(
+        'plain',
+        0xc45847,
+        roofPoint(-1, i),
+        roofPoint(1, i),
+        roofPoint(1, i + 1),
+        roofPoint(-1, i + 1),
+      )
+      b.beam(roofPoint(-1, i), roofPoint(1, i), 0.015, 0x883e36)
+    }
+    b.beam(roofPoint(1, 0), roofPoint(1, 12), 0.055, ivory)
+  }
+  b.prop(shrine(0, 3.33, 0), 0.85, 0.31, 0.85, red)
+  b.prop(shrine(0, 3.51, 0), 0.98, 0.09, 0.98, ivory)
+  for (let i = 0; i < 8; i++)
+    b.drum(shrine(0, 3.6 + i * 0.072, 0), 0.31 - i * 0.035, 0.076, gold)
+  b.beginBuilding()
+  const post = 0xb76050
+  b.prop(hall(0, 0.06, 0), 11.23, 0.23, 5.23, 0x88796e)
+  b.prop(hall(0, 1.32, 2.39), 11, 2.4, 0.22, 0x894133)
+  // Two lower bays on the west end as seen from the field.
+  for (const [x, w, y] of [
+    [-2.13, 6.96, 2.73],
+    [3.3, 4.65, 2.46],
+  ]) {
+    b.prop(hall(x, y, 0), w, 0.133, 5.65, 0xbeb5a8)
+    b.prop(hall(x, y - 0.136, 0), w - 0.25, 0.14, 5.24, 0x753b31)
+  }
+  b.prop(hall(1.06, 2.51, 0), 0.22, 0.32, 5.16, post)
+  for (let i = 0; i <= 5; i++) {
+    const x = -5.32 + i * 2.128,
+      h = i <= 3 ? 2.69 : 2.42
+    b.prop(hall(x, h / 2, -2.34), 0.34, h, 0.32, post)
+    if (i === 0 || i === 5) {
+      b.prop(hall(x, h / 2, 0), 0.32, h, 0.3, post)
+      b.prop(hall(x, 0.465, 0), 0.23, 0.6, 4.72, red)
+    }
+    if (i === 5) break
+    const pier = (center: number, width: number) => {
+      b.prop(hall(center, 0.465, -2.34), width, 0.6, 0.22, red)
+      b.quad(
+        'brick',
+        0xffaba1,
+        hall(center + width / 2, 0.17, -2.46),
+        hall(center - width / 2, 0.17, -2.46),
+        hall(center - width / 2, 0.76, -2.46),
+        hall(center + width / 2, 0.76, -2.46),
+        width / 2,
+        0.26,
+      )
+    }
+    if (i === 1 || i === 4) {
+      for (const s of [-1, 1]) pier(x + 1.064 + s * 0.697, 0.4)
+    } else pier(x + 1.064, 1.8)
+  }
   b.beginBuilding()
   const timber = (pos: XYZ, w: number, h: number, d: number, color: number) =>
     b.prop(pos, w, h, d, color, falchaAngle)
