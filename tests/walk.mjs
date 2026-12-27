@@ -234,7 +234,25 @@ try {
     (b, house) => house[4] === museumSite.way || squareBuilding(b, house),
   )
   assert.equal(tankCount, 8)
+  const templeIndex = roofs.boxes.length
   heritage(builder)
+  const templeBounds = roofs.boxes[templeIndex]
+  const templePin = places.find((place) => place.id === 'temple')
+  assert(
+    templeBounds.max.y > 18 && templeBounds.max.y < templePin.height,
+    'temple marker clears the raised canopy',
+  )
+  const gajur = squareViews.find((v) => v.id === 'rudrayani-gajur')
+  assert(templeBounds.containsPoint(new Vector3(...gajur.target)))
+  assert(
+    gajur.target[1] > 16,
+    'gajur view targets the crown above the top roof',
+  )
+  const entrance = squareViews.find((v) => v.id === 'rudrayani-entrance')
+  assert(
+    atlas.clear(entrance.eye[0], -entrance.eye[2]),
+    'entrance viewpoint has walk clearance',
+  )
   const dhara = scene.getObjectByName('Dhungedhara stonework')
   assert(dhara?.isMesh && dhara.geometry.index, 'missing carved spout')
   for (const attr of Object.values(dhara.geometry.attributes))

@@ -1,3 +1,4 @@
+import { templePoint } from './rudrayani'
 import { Clearance, nearWall } from './clearance'
 import { buildShikali } from './shikali'
 import { museum } from './museum'
@@ -86,6 +87,20 @@ export const squareViews = [
     eye: [15.37, 1.43, -4.83],
     target: [13.16, 0.98, -8.52],
     width: 0.43,
+  },
+  {
+    id: 'rudrayani-entrance',
+    title: 'Rudrayani entrance',
+    eye: templePoint(0, 2.3, 11.9),
+    target: templePoint(0, 2.86, 3.85),
+    width: 0.91,
+  },
+  {
+    id: 'rudrayani-gajur',
+    title: 'Rudrayani gajur',
+    eye: templePoint(1.85, 17.85, 5.06),
+    target: templePoint(0, 17.04, 0),
+    width: 0.54,
   },
 ] as const
 type SquareView = (typeof squareViews)[number]
@@ -648,7 +663,8 @@ export class Atlas {
     )
     // Keep tall landmarks below the mode bar and above the story card.
     const id = places[i].id
-    this.portraitOffset = id === 'shikali' ? 0.105 : 0.16
+    this.portraitOffset =
+      id === 'temple' ? 0.1 : id === 'shikali' ? 0.105 : 0.16
     const offset = new V(e, h, -v)
     if (innerWidth < 670) {
       if (id === 'light') {
@@ -656,7 +672,10 @@ export class Atlas {
         focus.x -= 2.5
         focus.z -= 1.8
         offset.set(34, 22, -47)
-      } else offset.multiplyScalar(id === 'shikali' ? 2.38 : 1.68)
+      } else
+        offset.multiplyScalar(
+          id === 'temple' ? 2 : id === 'shikali' ? 2.38 : 1.68,
+        )
     } else if (id === 'shikali') offset.multiplyScalar(1.13)
     this.glide(focus, focus.clone().add(offset))
   }
@@ -855,7 +874,9 @@ export class Atlas {
           ctrl.target.z = clamp(ctrl.target.z, -495, 495)
         }
         const h = this.ground(ctrl.target.x, -ctrl.target.z)
-        ctrl.target.y = clamp(ctrl.target.y, h + 0.3, h + 12)
+        // A preset may focus on the crown above the normal pan range.
+        const ceiling = Math.max(h + 12, this.square?.target[1] ?? 0)
+        ctrl.target.y = clamp(ctrl.target.y, h + 0.3, ceiling)
         if (Math.max(Math.abs(cam.position.x), Math.abs(cam.position.z)) < 600)
           cam.position.y = Math.max(
             cam.position.y,
