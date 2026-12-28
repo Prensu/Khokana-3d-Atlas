@@ -120,6 +120,33 @@ try {
   const { vehicleRoutes } = await server.ssrLoadModule('/src/life.ts')
   const routes = vehicleRoutes(data)
   assert(routes.length > 0)
+  const { clearance: streetClear } = await server.ssrLoadModule('/src/paths.ts')
+  const review = vehicleRoutes(data, true)
+  const allowed = new Set(data.streets.filter((s) => s[2]).map((s) => s[0]))
+  for (const runs of [routes, review]) {
+    const radius = runs === routes ? 2.94 : 1.09
+    const fits = streetClear(data, radius)
+    for (const { path, way } of runs) {
+      assert(allowed.has(way) && way !== 385614911)
+      for (let i = 1; i < path.length; i++) {
+        const a = path[i - 1],
+          b = path[i]
+        const count = Math.ceil(a.distanceTo(b) / 0.2)
+        for (let j = 0; j <= count; j++) {
+          const p = a.clone().lerp(b, j / count)
+          assert(fits(p.x, -p.z, radius), 'obstruction on way ' + way)
+        }
+      }
+    }
+  }
+  assert(review.length > 0)
+  console.log(
+    'Street review',
+    review.length,
+    'sections,',
+    Math.round(review.reduce((s, r) => s + r.len, 0)),
+    'metres',
+  )
   const [tx, tn] = places.find((place) => place.id === 'temple').at
   for (const { path } of routes) {
     for (let i = 1; i < path.length; i++) {
@@ -142,6 +169,8 @@ try {
     }
   }
   const crossing = vehicleRoutes({
+    buildings: [],
+    streets: [[1, 'residential', true]],
     roads: [
       [
         [

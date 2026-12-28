@@ -4,6 +4,8 @@ Explore the historic centre of **Khokana, Lalitpur, Nepal** in a WebGL 2 browser
 
 ![The temple, mustard oil workshop and Dey Pukhu](docs/overview.jpg)
 
+[Street review](https://www.khokana.live/?view=streets) · [Map coverage, data credits and motorcycle access plan](docs/map-coverage.md)
+
 ## Ubuntu quick start
 
 The ZIP includes a complete viewer. On Ubuntu 22.04 or newer, install Python 3 and unzip if needed. Run the following from the folder containing the downloaded ZIP.
@@ -79,15 +81,15 @@ npm run standalone
 node tests/standalone.mjs
 ```
 
-The default suite builds the application, compares the entire processed dataset to the upload, checks elevation and landmark coordinates, and exercises the viewer with the satellite network deliberately unavailable. The imagery test requires internet access. The standalone check serves only the HTML and verifies that 3D and Walk make no other requests. Set `CHROMIUM_PATH` to select a compatible browser executable if needed. Set `SCREENSHOTS=docs` for captures.
+The default suite builds the application, checks the original snapshot and the supplementary coverage layer, checks elevation and landmark coordinates, and exercises the viewer with the satellite network deliberately unavailable. The imagery test requires internet access. The standalone check serves only the HTML and verifies that 3D and Walk make no other requests. Set `CHROMIUM_PATH` to select a compatible browser executable if needed. Set `SCREENSHOTS=docs` for captures.
 
 ## Geography and interpretation
 
-The Python build extracts the JSON embedded in the supplied [Khokana.html](source/Khokana.html) and keeps the accompanying [village.py](source/village.py) unchanged. The original processor is also used for optional local OSM API map JSON imports through `python3 scripts/prepare.py --osm /path/to/map.json`. Use the same Khokana bounds for imports. Run `npm run data` to restore the supplied snapshot. The snapshot tests intentionally flag any change.
+The Python build extracts the JSON embedded in the supplied [Khokana.html](source/Khokana.html) and keeps the accompanying [village.py](source/village.py) unchanged. The original processor is also used for optional local OSM API map JSON imports through `python3 scripts/prepare.py --osm /path/to/map.json`. Use the same Khokana bounds for imports. Run `npm run data` to restore the snapshot with the coverage layer. The snapshot tests intentionally flag any change.
 
 | Layer | Basis and limitations |
 | --- | --- |
-| Buildings | All 930 original footprints and way IDs. The original file estimates 913 heights and derives 17 from floor counts. Only 17 roof shapes are tagged. Newar-style treatments and roof forms for untagged buildings are procedural. Complex footprints may use flat caps. |
+| Buildings | All 930 original footprints and way IDs plus 84 inferred outlines from Microsoft. The original file estimates 913 heights and derives 17 from floor counts. Only 17 roof shapes are tagged. Newar-style treatments and roof forms for untagged buildings are procedural. Complex footprints may use flat caps. |
 | Streets and water | All 71 road/path records, 18 area records and four landmark records remain in the data. Widths, stone paving, pond edging, water levels, trees and street furniture are reconstructed. Pond labels use the interiors of the mapped polygons. |
 | Rudrayani Temple | The shrine is centred on OSM node 4344434602. The three roofs, projecting lattice gallery, carved entrance and five-part crown follow the supplied photographs. See the [entrance](https://khokana.live/?view=rudrayani-entrance) and [gajur](https://khokana.live/?view=rudrayani-gajur). Proportions, orientation and relief details are visual estimates. |
 | Gallery and shelter | The timber gallery uses the site of way 359250126. Two open brick shelters face the lane, one at the former workshop exhibit and one in front of Dey Pukhu. Their placement and the chaitya details interpret local feedback and the supplied street views. Walk uses the modelled extents. The OSM comparison layer remains unchanged. |
@@ -95,7 +97,7 @@ The Python build extracts the JSON embedded in the supplied [Khokana.html](sourc
 | Mills and agriculture | One timber press exhibit west of the square illustrates mustard oil production. Its location is inferred. The field stop lies in a mapped farmland polygon. Crop colours, planting patterns and property boundaries outside mapped plots are illustrative. |
 | Terrain | The included Terrarium tile supplies elevation at approximately 34 m spacing. Heights are interpolated, relative to the centre and levelled near the main square and ponds. The approaches to the square have an estimated shallow grade that blends into the DEM. The distant skyline is artistic. |
 | Activity | Fictional residents use scripted conversations, seated loops and clearance-checked walks. Motor traffic follows OSM polylines. Junctions and small props have simplified collision handling. Walk blocks buildings, ponds and the temple core, with no indoor navigation. Time, lighting and weather are simulated. |
-| Satellite | The divider compares OSM plan geometry with imagery, with no 3D perspective on either side. Imagery acquisition dates may vary and positional discrepancies can occur. The imagery is fetched on demand and excluded from the archive. |
+| Satellite | The divider compares the combined plan geometry with imagery, with no 3D perspective on either side. Imagery acquisition dates may vary and positional discrepancies can occur. The imagery is fetched on demand and excluded from the archive. |
 
 ![Street view of the projected lattice and tiered roofs](docs/walk.jpg)
 

@@ -76,12 +76,12 @@ const obstacles = [
   c: Math.cos(site.angle),
   s: Math.sin(site.angle),
 }))
-export function onMonument(x: number, n: number) {
+export function onMonument(x: number, n: number, margin = 0.4) {
   return obstacles.some(({ x: a, n: b, c, s, w, d }) => {
     const dx = x - a,
       dn = n - b
     return (
-      Math.abs(dx * c + dn * s) < w + 0.4 && Math.abs(dx * s - dn * c) < d + 0.4
+      Math.abs(dx * c + dn * s) < w + margin && Math.abs(dx * s - dn * c) < d + margin
     )
   })
 }

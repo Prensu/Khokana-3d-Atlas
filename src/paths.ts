@@ -32,7 +32,7 @@ const poles = [
   [12.58, -4.91],
 ]
 // Reject entire paths up front. East/north coordinates, in metres.
-export function clearance(data: Village) {
+export function clearance(data: Village, padding = 2) {
   const rings = [
     ...data.buildings.filter((h) => h[4] !== galleryWay).map((h) => h[0]),
     ...data.areas.filter((a) => a[1] === 'water').map((a) => a[0]),
@@ -42,13 +42,13 @@ export function clearance(data: Village) {
     const x = p.map((q) => q[0]),
       n = p.map((q) => q[1])
     for (
-      let i = Math.floor((Math.min(...x) - 2) / 16);
-      i <= Math.floor((Math.max(...x) + 2) / 16);
+      let i = Math.floor((Math.min(...x) - padding) / 16);
+      i <= Math.floor((Math.max(...x) + padding) / 16);
       i++
     )
       for (
-        let j = Math.floor((Math.min(...n) - 2) / 16);
-        j <= Math.floor((Math.max(...n) + 2) / 16);
+        let j = Math.floor((Math.min(...n) - padding) / 16);
+        j <= Math.floor((Math.max(...n) + padding) / 16);
         j++
       ) {
         const key = i + ',' + j

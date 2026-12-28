@@ -19,6 +19,37 @@ def original():
     return json.loads(re.search(r'id="data">(.+?)</script>', html).group(1))
 
 
+def street_tags(raw, roads):
+    ways = [w for w in raw['elements'] if w['type'] == 'way'
+            and w.get('tags', {}).get('highway') not in (None, 'proposed', 'construction')
+            and w['tags'].get('tunnel') != 'yes']
+    if len(ways) != len(roads):
+        raise ValueError('Road geometry changed. Review the OSM snapshot before merging.')
+    streets = []
+    for w in ways:
+        tags = w['tags']
+        kind = tags['highway']
+        access = next((tags[k] for k in ('motorcycle', 'motor_vehicle', 'vehicle', 'access')
+                       if k in tags), 'yes')
+        allowed = (kind in ('residential', 'unclassified', 'service', 'tertiary', 'primary')
+                   and access in ('yes', 'permissive', 'designated')
+                   and not any('conditional' in k or 'oneway' in k for k in tags))
+        streets.append([w['id'], kind, allowed])
+    return streets
+
+
+def covered():
+    data = original()
+    overlay = json.loads((ROOT/'source/coverage.json').read_bytes())
+    data['buildings'].extend(overlay['buildings'])
+    data['streets'] = overlay['streets']
+    data['fronts'] = overlay['fronts']
+    data['credit'] += ' · Microsoft Global ML Building Footprints (CDLA Permissive 2.0)'
+    data['schema'] += (' IDs >= 8000000000000 are locally assigned to inferred Microsoft footprints.'
+                       ' Fronts = inferred street-facing edge by building ID. Streets parallel roads = [OSM way ID, highway, motor candidate].')
+    return data
+
+
 def elevation(city):
     # AWS Terrain Tiles (Terrarium). Pixel centres in Web Mercator.
     raw = Image.open(ROOT / 'source/terrarium-12-3018-1720.png')
@@ -72,10 +103,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--osm',type=Path, help='Optional local OSM API map JSON at the original bounds')
     args = ap.parse_args()
-    data = original()
+    data = covered()
     if args.osm:
-        data = process(json.loads(args.osm.read_bytes()),data['lat'],data['lon'],data['size'],
+        raw = json.loads(args.osm.read_bytes())
+        data = process(raw,data['lat'],data['lon'],data['size'],
                        111320*math.cos(math.radians(data['lat'])),data['name'])
+        data['streets'] = street_tags(raw, data['roads'])
     if not data['buildings'] or len(data['stops']) != 4:
         ap.error('Use a complete Khokana extract with all four landmarks.')
     out=ROOT/'public'

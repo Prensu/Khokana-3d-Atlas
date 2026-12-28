@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
 const server = await createServer({
   server: { middlewareMode: true, hmr: false },
+  optimizeDeps: { noDiscovery: true },
 })
 try {
   const { streetLife, person } = await server.ssrLoadModule('/src/paths.ts')

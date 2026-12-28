@@ -27,7 +27,7 @@ def main():
             html = html.replace('/'+file.name, uri(file))
     html = re.sub(r'<script type="module"[^>]*></script>', '', html)
     html = re.sub(r'<link rel="stylesheet"[^>]*>', lambda m: '<style>'+css+'</style>', html)
-    licenses = []
+    licenses = [(DIST/'CDLA-Permissive-2.0.txt').read_text()]
     for name in ['three', 'react', 'react-dom', 'scheduler', 'lucide-react',
                  '@fontsource-variable/dm-sans', '@fontsource-variable/fraunces']:
         text = next((ROOT/'node_modules'/name).glob('LICENSE*')).read_text()

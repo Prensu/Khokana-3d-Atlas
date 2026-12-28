@@ -186,6 +186,7 @@ export function buildings(
       let angle = 0,
         max = 0,
         area = 0
+      const entry = data.fronts?.[id]
       const detail = Math.hypot(x, n) < (innerWidth < 760 ? 78 : 140)
       const floors = Math.max(1, Math.round(h / 3.1)),
         tint = [0xfbe2d0, 0xeba785, 0xfff6dc, 0xdac5ac, 0xf3c2a1, 0xf1ddcc][
@@ -235,10 +236,37 @@ export function buildings(
               count,
             )
           if (l < 1.85) face(0, l, 'brick', l / 3)
-          else if (k === 0) {
+          else if (k === 0 && entry !== undefined && j !== entry) {
+            face(0, l, 'brick', l / 3)
+          } else if (k === 0) {
             face(0, l / bays, 'door', 1)
             if (bays > 1) face(l / bays, l, 'wall', bays - 1)
           } else face(0, l, rnd() < 0.35 ? 'lit' : 'wall', bays)
+          // Beyond the detailed centre, concentrate trim on the lane side.
+          if (!detail && entry === j) {
+            const theta = Math.atan2(dn, dx)
+            b.prop(at(l / 2, up - 0.09, 0), l, 0.18, 0.22, wood, theta)
+            for (let i = 0; i < bays; i++) {
+              const u = ((i + 0.5) * l) / bays
+              b.prop(
+                at(u, bottom + (up - bottom) * 0.84, 0),
+                (0.8 * l) / bays,
+                0.14,
+                0.36,
+                mahogany,
+                theta,
+              )
+              if (k || i)
+                b.prop(
+                  at(u, bottom + (up - bottom) * 0.29, 0),
+                  (0.77 * l) / bays,
+                  0.11,
+                  0.34,
+                  wood,
+                  theta,
+                )
+            }
+          }
           if (detail && l > 2) {
             b.prop(
               at(l / 2, up - 0.085, 0),

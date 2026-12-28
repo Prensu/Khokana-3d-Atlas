@@ -131,6 +131,8 @@ function App() {
           if (square) view.current.showSquare(square)
           else if (stop >= 0) view.current.go(stop)
           setData(d)
+          if (new URLSearchParams(location.search).get('view') === 'streets')
+            switchMode('Satellite')
           // Show the village first, then bring in the people (1.9 MB).
           new GLTFLoader()
             .loadAsync('/residents.glb')
@@ -649,6 +651,14 @@ function App() {
         >
           © OpenStreetMap contributors
         </a>
+        {' · '}
+        <a
+          href="https://github.com/microsoft/GlobalMLBuildingFootprints"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Microsoft
+        </a>
       </footer>
       {menu === 'about' && (
         <Modal label="About Khokana" onClose={() => setMenu('')}>
@@ -702,7 +712,13 @@ function App() {
           </p>
           <strong>About this reconstruction</strong>
           <p>
-            OpenStreetMap supplies the footprints, roads and four landmarks.{' '}
+            OpenStreetMap supplies streets, buildings and four landmarks. The
+            map also uses {data?.buildings.filter((b) => b[4] >= 8e12).length}{' '}
+            estimated footprints from Microsoft Global ML Building Footprints (
+            <a href="/CDLA-Permissive-2.0.txt" target="_blank" rel="noreferrer">
+              CDLA Permissive 2.0
+            </a>
+            ). Use Satellite → Street review to compare these with imagery.{' '}
             {data?.buildings.filter((b) => b[2] === 'estimate').length} building
             heights are estimated. Architecture, oil mill locations, crop
             patterns, traffic and weather are illustrative. Smoothed terrain
@@ -736,7 +752,7 @@ function App() {
           </p>
           <a className="primary" href="/village.json" download="Khokana.json">
             <Download />
-            Save OSM data · JSON
+            Save map data · JSON
           </a>
         </Modal>
       )}
@@ -744,7 +760,9 @@ function App() {
         <div className="loading">
           <img src="/pagoda.svg" alt="" />
           <h2>Khokana Live</h2>
-          <span>{error || 'Preparing the 3D map of Khokana, Lalitpur, Nepal…'}</span>
+          <span>
+            {error || 'Preparing the 3D map of Khokana, Lalitpur, Nepal…'}
+          </span>
         </div>
       )}
     </main>

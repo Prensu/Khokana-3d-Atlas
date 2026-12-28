@@ -1,5 +1,6 @@
-import { useRef, useEffect, useState, type WheelEvent } from 'react'
-import type { Point, Village } from './data'
+import { vehicleRoutes } from './life'
+import { useMemo, useRef, useEffect, useState, type WheelEvent } from 'react'
+import { places, type Point, type Village } from './data'
 import { distanceToShikali, falchaAngle, grounds, shikali } from './layout'
 import { Minus, Plus, LocateFixed, ChevronsLeftRight } from 'lucide-react'
 
@@ -15,9 +16,16 @@ const clamp = (v: number, min: number, max: number) =>
   Math.max(min, Math.min(max, v))
 const merc = (lat: number) => Math.asinh(Math.tan((lat * Math.PI) / 180))
 export function Satellite({ data, focus }: { data: Village; focus: Point }) {
-  const [zoom, setZoom] = useState(18),
+  const initialReview =
+    new URLSearchParams(location.search).get('view') === 'streets'
+  const [review, setReview] = useState(initialReview)
+  const routes = useMemo(
+    () => (review ? vehicleRoutes(data, true) : []),
+    [data, review],
+  )
+  const [zoom, setZoom] = useState(initialReview ? 16 : 18),
     [mid, setMid] = useState(focus),
-    [split, setSplit] = useState(50)
+    [split, setSplit] = useState(initialReview ? 100 : 50)
   const [size, resize] = useState([innerWidth, innerHeight])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(false)
@@ -126,8 +134,17 @@ export function Satellite({ data, focus }: { data: Village; focus: Point }) {
     for (const [p, , , roof, id] of data.buildings)
       path(
         p,
-        roof === 'flat' ? '#c3aea2' : ['#ac5336', '#c16d4e', '#b46648'][id % 3],
+        review && id >= 8e12
+          ? '#714496'
+          : roof === 'flat'
+            ? '#c3aea2'
+            : ['#ac5336', '#c16d4e', '#b46648'][id % 3],
       )
+    for (const route of routes) {
+      const line: Point[] = route.path.map((v) => [v.x, -v.z])
+      path(line, '#fffaf0', Math.max(4, 5 / px))
+      path(line, '#006358', Math.max(2, 2.8 / px))
+    }
     const [, x, n] = data.stops[0]
     path(
       [
@@ -138,13 +155,44 @@ export function Satellite({ data, focus }: { data: Village; focus: Point }) {
       ],
       '#782817',
     )
+    if (review) {
+      c.save()
+      c.font = '650 12px "DM Sans Variable", sans-serif'
+      c.textAlign = 'center'
+      c.lineWidth = 3
+      c.lineJoin = 'round'
+      c.strokeStyle = '#fffaf0'
+      c.fillStyle = '#38261f'
+      for (const {
+        id,
+        name,
+        at: [e, n],
+      } of places) {
+        if (
+          id === 'shikali' ||
+          (px < 1.5 && ['light', 'oil', 'pond'].includes(id))
+        )
+          continue
+        const x = scale * (0.5 + (data.lon + e / east) / 360) - left
+        const y =
+          scale * (0.5 - merc(data.lat + n / 110820) / (2 * Math.PI)) - top
+        c.beginPath()
+        c.arc(x, y, 3.5, 0, 2 * Math.PI)
+        c.stroke()
+        c.fill()
+        const labelY = y + (id === 'temple' || id === 'oil' ? 17 : -10)
+        c.strokeText(name, x, labelY)
+        c.fillText(name, x, labelY)
+      }
+      c.restore()
+    }
     drawShikali(
       c,
       scale * (0.5 + (data.lon + shikali.x / east) / 360) - left,
       scale * (0.5 - merc(data.lat + shikali.n / 110820) / (2 * Math.PI)) - top,
       px,
     )
-  }, [data, w, h, scale, top, left])
+  }, [data, w, h, scale, top, left, routes, review])
   return (
     <div className="sat" onWheel={scroll}>
       <div
@@ -190,11 +238,42 @@ export function Satellite({ data, focus }: { data: Village; focus: Point }) {
         value={split}
         onChange={(e) => setSplit(Number(e.target.value))}
       />
+      <div className="paper streetReview">
+        <button
+          aria-pressed={review}
+          onClick={() => {
+            setReview(!review)
+            if (!review && split < 50) setSplit(50)
+          }}
+        >
+          Street review
+        </button>
+        {review && (
+          <div>
+            <strong>Village estimates</strong>
+            <span>
+              <i />
+              Motorcycle clearance
+            </span>
+            <span>
+              <i />
+              Inferred buildings
+            </span>
+            <small>
+              For the model only. Access and widths need local checks.
+            </small>
+          </div>
+        )}
+      </div>
       <span className="paper satlabel">
         {atShikali ? 'Shikali · Estimated plan' : 'Village map'}
       </span>
       <span className="paper satlabel right">
-        {loading ? 'Loading imagery…' : 'Satellite'}
+        {split === 100
+          ? 'Drag to compare'
+          : loading
+            ? 'Loading imagery…'
+            : 'Satellite'}
       </span>
       <div className="rail">
         <div className="paper tools">
@@ -212,7 +291,7 @@ export function Satellite({ data, focus }: { data: Village; focus: Point }) {
           </button>
         </div>
       </div>
-      {error && (
+      {error && split < 100 && (
         <div className="paper tileError">
           Some satellite tiles couldn’t load. Check your connection or try
           another zoom level.{' '}

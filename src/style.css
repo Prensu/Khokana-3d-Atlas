@@ -975,3 +975,21 @@ button[aria-pressed] {
 .ground-views button:hover {
   background: #f5e3cd;
 }
+
+.streetReview {
+  position: absolute;
+  left: var(--edge);
+  bottom: 96px;
+  font-size: 13px;
+  padding: 5px;
+}
+.streetReview button { padding: 10px 14px; width:100% }
+.streetReview div { display:grid; gap:6px; padding:10px; width:200px }
+.streetReview i { display:inline-block; background:#006358; width:14px; height:4px; margin:0 7px 3px 0 }
+.streetReview span + span i { background:#714496; height:11px; margin-bottom:0 }
+.streetReview small { line-height:1.35; font-size:12px; text-transform:none; letter-spacing:0; font-weight:500 }
+@media (max-width:520px) {
+  .streetReview div {width:178px; font-size:12px}
+  .sat .tileError {bottom:auto; top:90px; right:8px; font-size:12px; width:170px; padding:10px}
+  .satlabel {padding:7px 9px; font-size:12px}
+}

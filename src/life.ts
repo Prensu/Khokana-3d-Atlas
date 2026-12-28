@@ -10,12 +10,17 @@ import {
 import { nearWall } from './clearance'
 import type { Ground } from './mesh'
 
-import { streetLife, person } from './paths'
+import { onMonument } from './layout'
+import { clearance, streetLife, person } from './paths'
 import { residents } from './residents'
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js'
 // Both lanes fit inside this envelope: 0.92 m offset + 2.05 m body
 // radius + 0.25 m between samples, with clearance for the pond railing.
-export function vehicleRoutes(data: Village) {
+export function vehicleRoutes(data: Village, review = false) {
+  // The review tests a single centred motorcycle. Ambient traffic needs
+  // enough room for cars in both directions, including their lateral offset.
+  const radius = review ? 1.35 : 3.2
+  const clear = clearance(data, radius)
   const margin = 3.6
   const [east, north] = places[placeIndex('temple')].at
   const water = data.areas
@@ -32,8 +37,9 @@ export function vehicleRoutes(data: Village) {
       }
     })
   return data.roads
-    .filter(([, w]) => w >= 4)
-    .flatMap(([p]) => {
+    .flatMap(([p, w], index) => {
+      const street = data.streets?.[index]
+      if (!street?.[2] || w < (review ? 3 : 4)) return []
       // Split before animating so the return trip also stays on safe pavement.
       const runs: Point[][] = []
       let run: Point[] = []
@@ -48,6 +54,8 @@ export function vehicleRoutes(data: Village) {
             x = a + (u - a) * t,
             n = b + (v - b) * t
           if (
+            !clear(x, n, radius) ||
+            onMonument(x, n, radius) ||
             Math.hypot(x - east, n - north) < 7.4 + margin ||
             water.some(
               ({ ring, left, right, bottom, top }) =>
@@ -70,16 +78,16 @@ export function vehicleRoutes(data: Village) {
         }
       }
       runs.push(run)
-      return runs
+      return runs.map((points) => ({ points, way: street[0] }))
     })
-    .map((points) => {
+    .map(({ points, way }) => {
       const path = points.map(([x, n]) => new T.Vector3(x, 0, -n))
       const lengths = [0]
       for (let i = 1; i < path.length; i++)
         lengths.push(lengths[i - 1] + path[i].distanceTo(path[i - 1]))
-      return { path, lengths, len: lengths.at(-1)! }
+      return { way, path, lengths, len: lengths.at(-1)! }
     })
-    .filter((v) => v.len > 30)
+    .filter((v) => v.len > (review ? 5 : 30))
 }
 
 export function traffic(scene: T.Scene, data: Village, ground: Ground) {

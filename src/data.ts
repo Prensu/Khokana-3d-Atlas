@@ -13,6 +13,8 @@ export interface Village {
   size: number
   buildings: [Point[], number, string, string, number][]
   roads: [Point[], number][]
+  fronts?: Record<number, number>
+  streets?: [number, string, boolean][]
   areas: [Point[], string][]
   stops: [number, number, number, string, string, number][]
 }
