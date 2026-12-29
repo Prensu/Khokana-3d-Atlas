@@ -10,7 +10,7 @@ const server = await createServer({
   appType: 'custom',
 })
 try {
-  const { Atlas, squareViews } = await server.ssrLoadModule('/src/engine.ts')
+  const { Atlas, squareViews } = await server.ssrLoadModule('/src/engine/engine.ts')
   const {
     gallerySite,
     shrineSite,
@@ -20,11 +20,11 @@ try {
     millSite,
     galleryWay,
     onMonument,
-  } = await server.ssrLoadModule('/src/layout.ts')
+  } = await server.ssrLoadModule('/src/world/layout.ts')
   const { inside, places, streetLine, terrain } =
-    await server.ssrLoadModule('/src/data.ts')
+    await server.ssrLoadModule('/src/world/data.ts')
   const data = JSON.parse(readFileSync('public/village.json', 'utf8'))
-  const { elevations } = await server.ssrLoadModule('/src/frontages.ts')
+  const { elevations } = await server.ssrLoadModule('/src/world/frontages.ts')
   for (const [id, style] of Object.entries(elevations)) {
     const source = data.buildings.find((h) => h[4] === Number(id))
     assert(
@@ -114,13 +114,13 @@ try {
     lots: [],
   })
   const { Clearance, nearWall } =
-    await server.ssrLoadModule('/src/clearance.ts')
+    await server.ssrLoadModule('/src/engine/clearance.ts')
   // Follow both offset lanes, including turnarounds and long spans with
   // endpoints outside the obstacle. Allow for bumpers, wheels and railings.
-  const { vehicleRoutes } = await server.ssrLoadModule('/src/life.ts')
+  const { vehicleRoutes } = await server.ssrLoadModule('/src/simulation/routes.ts')
   const routes = vehicleRoutes(data)
   assert(routes.length > 0)
-  const { clearance: streetClear } = await server.ssrLoadModule('/src/paths.ts')
+  const { clearance: streetClear } = await server.ssrLoadModule('/src/simulation/paths.ts')
   const review = vehicleRoutes(data, true)
   const allowed = new Set(data.streets.filter((s) => s[2]).map((s) => s[0]))
   for (const runs of [routes, review]) {
@@ -196,9 +196,9 @@ try {
   assert(crossing[0].path.at(-1).x < -10 && crossing[1].path[0].x > 51)
   console.log('Checked both lanes on', routes.length, 'vehicle routes')
   const { Builder, buildings: generate } =
-    await server.ssrLoadModule('/src/mesh.ts')
-  const { heritage } = await server.ssrLoadModule('/src/heritage.ts')
-  const { squareBuilding } = await server.ssrLoadModule('/src/square.ts')
+    await server.ssrLoadModule('/src/engine/mesh.ts')
+  const { heritage } = await server.ssrLoadModule('/src/landmarks/heritage.ts')
+  const { squareBuilding } = await server.ssrLoadModule('/src/landmarks/square.ts')
   const {
     shikali,
     museumSite,
@@ -206,7 +206,7 @@ try {
     falchaAngle,
     westTrack,
     museumForecourt,
-  } = await server.ssrLoadModule('/src/layout.ts')
+  } = await server.ssrLoadModule('/src/world/layout.ts')
   assert.deepEqual(
     places.map((p) => p.id),
     ['temple', 'pond', 'light', 'oil', 'kha', 'shikali', 'fields', 'hiti'],

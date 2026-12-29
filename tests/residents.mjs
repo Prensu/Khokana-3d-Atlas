@@ -9,8 +9,8 @@ const server = await createServer({
   optimizeDeps: { noDiscovery: true },
 })
 try {
-  const { streetLife, person } = await server.ssrLoadModule('/src/paths.ts')
-  const { residents } = await server.ssrLoadModule('/src/residents.ts')
+  const { streetLife, person } = await server.ssrLoadModule('/src/simulation/paths.ts')
+  const { residents } = await server.ssrLoadModule('/src/simulation/residents.ts')
   const village = JSON.parse(readFileSync('public/village.json'))
   const s = streetLife(village)
   const data = readFileSync('public/residents.glb')

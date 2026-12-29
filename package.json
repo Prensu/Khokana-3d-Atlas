@@ -6,11 +6,12 @@
   "scripts": {
     "data": "python3 scripts/prepare.py",
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && vite build ride --base=/ride/ --outDir ../dist/ride",
     "preview": "vite preview",
     "test": "python3 -m unittest discover tests && node tests/walk.mjs && node tests/residents.mjs && node tests/smoke.mjs",
     "pretest": "npm run build",
-    "standalone": "npm run build && python3 scripts/standalone.py"
+    "standalone": "npm run build && python3 scripts/standalone.py",
+    "test:ride": "node tests/region.mjs && node tests/ride.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

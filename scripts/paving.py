@@ -60,7 +60,7 @@ mask = Image.new('L',(SIZE,SIZE))
 draw = ImageDraw.Draw(mask)
 hub = [-.79,8.44]
 def rounded(points):
-    # Same short quadratic fillets as streetLine in src/data.ts.
+    # Same short quadratic fillets as streetLine in src/world/data.ts.
     for i, p in enumerate(points):
         if not i or i == len(points)-1 or math.hypot(*p) > 36:
             yield p
