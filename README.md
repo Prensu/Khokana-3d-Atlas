@@ -103,14 +103,16 @@ The Python build extracts the JSON embedded in the supplied [Khokana.html](sourc
 
 ## Project layout
 
-- [Street façades](src/frontages.ts) assigns estimated floor counts, materials and frontage edges to local way IDs. The edge indices refer to the current ring order. Check these after a fresh OSM import.
-- [Paving generator](scripts/paving.py) draws the 72 m central surface, with road wear, apron stones and contact shade. Run `python3 scripts/paving.py` after changing street geometry or building placement. The two WebP textures are checked in. Adjust the shelter and shrine masks with changes to [the layout](src/layout.ts).
-- [Tree geometry](src/trees.ts) batches two variants and three detail levels. Narrow screens use the smaller apron texture, shorter detail ranges, a smaller shadow map and a lower pixel ratio under load.
+- [Valley Ride](docs/roads.md) runs as a separate game at `/ride/`. The atlas and the game share geometry, terrain and resident models.
+
+- [Street façades](src/world/frontages.ts) assigns estimated floor counts, materials and frontage edges to local way IDs. The edge indices refer to the current ring order. Check these after a fresh OSM import.
+- [Paving generator](scripts/paving.py) draws the 72 m central surface, with road wear, apron stones and contact shade. Run `python3 scripts/paving.py` after changing street geometry or building placement. The two WebP textures are checked in. Adjust the shelter and shrine masks with changes to [the layout](src/world/layout.ts).
+- [Tree geometry](src/world/trees.ts) batches two variants and three detail levels. Narrow screens use the smaller apron texture, shorter detail ranges, a smaller shadow map and a lower pixel ratio under load.
 - [Python preprocessing](scripts/prepare.py) extracts local metre coordinates, decodes terrain and draws the seeded ground texture. The local convention is east and north. Three.js uses east for X, height for Y and south for Z.
-- [React interface](src/main.tsx) contains controls and routes. [Tour data](src/data.ts) contains interpretive text, viewpoints and terrain sampling.
-- [Scene engine](src/engine.ts) manages lighting, cameras, walking and map labels.
-- [Buildings](src/mesh.ts), [textures](src/materials.ts), [landmarks](src/heritage.ts), [terrain](src/land.ts) and [moving actors](src/life.ts) build the scene.
-- [Satellite comparison](src/Satellite.tsx) projects both layers in the same coordinate system.
+- [React interface](src/app/main.tsx) contains controls and routes. [Tour data](src/world/data.ts) contains interpretive text, viewpoints and terrain sampling.
+- [Scene engine](src/engine/engine.ts) manages lighting, cameras, walking and map labels.
+- [Buildings](src/engine/mesh.ts), [textures](src/engine/materials.ts), [landmarks](src/landmarks/heritage.ts), [terrain](src/world/land.ts) and [moving actors](src/simulation/life.ts) build the scene.
+- [Satellite comparison](src/app/Satellite.tsx) projects both layers in the same coordinate system.
 - [Single-file exporter](scripts/standalone.py) embeds the production code, data, graphics, fonts and dependency notices.
 
 ## Credits and references
