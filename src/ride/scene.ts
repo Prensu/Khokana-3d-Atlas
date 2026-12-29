@@ -1,7 +1,10 @@
+import { motorcycle } from './motorcycle'
+import { pavement, pondEdges } from './paving'
+import { town } from './fronts'
 import { grass, horizon, pole } from './scenery'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { Builder, buildings, type XYZ } from '../engine/mesh'
+import { Builder, type XYZ } from '../engine/mesh'
 import { materials } from '../engine/materials'
 import { grove } from '../world/trees'
 import { random, type DEM, type Point } from '../world/data'
@@ -9,61 +12,6 @@ import { residents } from '../simulation/residents'
 import { person } from '../simulation/paths'
 import { ahead, heading, gap, mix, type Region } from './network'
 import type { Bike } from './motion'
-
-function motorcycle() {
-  const group = new T.Group()
-  const paint = new T.MeshStandardMaterial({ color: 0xb9381d, roughness: 0.38 })
-  const dark = new T.MeshStandardMaterial({ color: 0x242327 })
-  const steel = new T.MeshStandardMaterial({ color: 0xa2a49e })
-  const box = new T.BoxGeometry()
-  function part(
-    mat: T.Material,
-    x: number,
-    y: number,
-    z: number,
-    w: number,
-    h: number,
-    d: number,
-  ) {
-    const m = new T.Mesh(box, mat)
-    m.scale.set(w, h, d)
-    m.position.set(x, y, z)
-    group.add(m)
-    return m
-  }
-  for (const z of [-0.72, 0.72]) {
-    const tyre = new T.Mesh(new T.TorusGeometry(0.25, 0.085, 10, 32), dark)
-    tyre.rotation.y = Math.PI / 2
-    tyre.position.set(0, 0.34, z)
-    group.add(tyre)
-    const hub = new T.Mesh(new T.CylinderGeometry(0.18, 0.18, 0.13, 20), steel)
-    hub.rotation.z = Math.PI / 2
-    hub.position.copy(tyre.position)
-    group.add(hub)
-  }
-  part(dark, 0, 0.49, 0, 0.31, 0.36, 0.88)
-  part(paint, 0, 0.69, 0, 0.44, 0.21, 1.5)
-  part(dark, 0, 0.82, -0.29, 0.39, 0.1, 0.87)
-  part(steel, 0, 0.78, 0.62, 0.085, 0.93, 0.085).rotation.x = -0.23
-  part(dark, 0, 1.21, 0.51, 0.76, 0.055, 0.06)
-  for (const s of [-1, 1]) {
-    part(steel, 0.36 * s, 1.35, 0.5, 0.022, 0.29, 0.022)
-    part(dark, 0.36 * s, 1.49, 0.5, 0.17, 0.12, 0.042)
-    part(steel, 0.135 * s, 0.44, -0.6, 0.04, 0.46, 0.06).rotation.x = 0.45
-  }
-  part(
-    new T.MeshBasicMaterial({ color: 0xff361f }),
-    0,
-    0.71,
-    -0.77,
-    0.28,
-    0.09,
-    0.06,
-  )
-  part(dark, 0, 0.56, -0.86, 0.29, 0.16, 0.05)
-  part(steel, 0.25, 0.34, -0.48, 0.1, 0.12, 0.82)
-  return group
-}
 
 export async function createScene(
   data: Region,
@@ -90,14 +38,25 @@ export async function createScene(
   }
   resize()
   window.addEventListener('resize', resize)
-  scene.background = new T.Color(0xc1dae7)
-  scene.fog = new T.FogExp2(0xe3ded1, 0.0067)
-  const sun = new T.DirectionalLight(0xffe0ae, 1.98)
+  const sky = document.createElement('canvas')
+  sky.width = 4
+  sky.height = 256
+  const paint = sky.getContext('2d')!,
+    gradient = paint.createLinearGradient(0, 0, 0, 256)
+  gradient.addColorStop(0, '#7aaacb')
+  gradient.addColorStop(0.29, '#fae6ce')
+  gradient.addColorStop(0.7, '#fae6ce')
+  paint.fillStyle = gradient
+  paint.fillRect(0, 0, 4, 256)
+  scene.background = new T.CanvasTexture(sky)
+  scene.background.colorSpace = T.SRGBColorSpace
+  scene.fog = new T.FogExp2(0xeddaca, 0.0062)
+  const sun = new T.DirectionalLight(0xffdfb2, 2.26)
   const hills = horizon(scene)
-  renderer.shadowMap.enabled = innerWidth >= 720
+  renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   sun.castShadow = true
-  sun.shadow.mapSize.set(1024, 1024)
+  sun.shadow.mapSize.setScalar(innerWidth < 720 ? 768 : 1536)
   Object.assign(sun.shadow.camera, {
     left: -36,
     right: 36,
@@ -110,7 +69,7 @@ export async function createScene(
   sun.shadow.normalBias = 0.055
   sun.shadow.bias = -0.0004
   scene.add(sun.target)
-  scene.add(sun, new T.HemisphereLight(0xfffaff, 0xd4ac91, 1.65))
+  scene.add(sun, new T.HemisphereLight(0xdce7ff, 0xffc395, 1.52))
   // Reduce vertical exaggeration at road scale. Use the atlas height grid.
   function ground(x: number, n: number) {
     const u = T.MathUtils.clamp(
@@ -130,7 +89,8 @@ export async function createScene(
     return 0.38 * (lerp(row(j), row(j + 1), v - j) - 1300)
   }
   const b = new Builder(scene, materials(), ground)
-  buildings(b, { buildings: data.houses }, () => false)
+  town(b, data, bike)
+  const grit = random(145)
   const rand = random(451)
   const land = new T.PlaneGeometry(2200, 4050, 340, 620)
     .rotateX(-Math.PI / 2)
@@ -210,12 +170,52 @@ export async function createScene(
         )
       }
       const w = width / 2
-      strip(-w - 0.45, w + 0.45, 0xb1a18a, -0.032)
-      strip(-w, w, 0x5b5956, 0)
+      strip(-w - 1.35, w + 1.35, 0xbda987, -0.055)
+      strip(-w, w, 0x737279, 0)
+      if (i > 1 && i < count - 2) {
+        for (const s of [-1, 1]) {
+          const l = side(p, s * (w + 0.08)),
+            r = side(q, s * (w + 0.08))
+          const slab = s * (w + 0.91)
+          strip(
+            s * (w + 0.15),
+            s * (w + 1.21),
+            i % 2 ? 0xc7bba5 : 0xcabfae,
+            0.083,
+          )
+          b.beam(
+            xyz(l, 0.048),
+            xyz(r, 0.048),
+            0.18,
+            i % 2 ? 0x998f80 : 0xaba296,
+          )
+          b.beam(
+            xyz(side(p, s * w), 0.089),
+            xyz(side(p, s * (w + 1.2)), 0.089),
+            0.018,
+            0x645950,
+          )
+          strip(s * (w - 0.34), s * w, 0x59595d, 0.008)
+          if (i % 14 === 5) {
+            const mid = mix(p, q, 0.5)
+            b.prop(xyz(side(mid, slab), 0.1), 0.4, 0.03, 0.68, 0x35373b, -theta)
+            for (let k = 1; k < 7; k++)
+              b.prop(
+                xyz(side(mix(p, q, 0.35 + k * 0.04), slab), 0.126),
+                0.38,
+                0.02,
+                0.025,
+                0x787679,
+                -theta,
+              )
+          }
+        }
+        if (grit() < 0.068) strip(-w * 0.69, -w * 0.31, 0x5f6068, 0.014)
+      }
       if (Math.min(i, count - 1 - i) < 2) continue
-      if (width >= 6 && i % 3 === 0) strip(-0.055, 0.055, 0xffe1a1, 0.014)
+      if (width >= 6 && i % 3 === 0) strip(-0.055, 0.055, 0xffdb87, 0.022)
       for (const s of [-1, 1])
-        strip(s * (w - 0.28), s * (w - 0.19), 0xe8dfce, 0.012)
+        strip(s * (w - 0.28), s * (w - 0.19), 0xded5be, 0.023)
     }
     for (let i = 0; i < len; i += 9) {
       const t = side(
@@ -228,8 +228,27 @@ export async function createScene(
   }
   for (const [id, width] of widths) {
     const [x, n] = data.points[id]
-    b.drum([x, ground(x, n) - 0.21, -n], width / 2, 0.405, 0x5b5956)
+    // Project junctions onto the same ground and UV grid as the road strips.
+    const rim = (i: number) =>
+      xyz(
+        [
+          x + (Math.cos((i * Math.PI) / 10) * width) / 2,
+          n + (Math.sin((i * Math.PI) / 10) * width) / 2,
+        ],
+        -0.01,
+      )
+    for (let i = 0; i < 20; i += 2)
+      b.quad(
+        'plain',
+        0x737279,
+        xyz([x, n], -0.01),
+        rim(i),
+        rim(i + 1),
+        rim(i + 2),
+      )
   }
+  pavement(b)
+  pondEdges(b, data)
   for (const ring of data.water) {
     const pts = ring.map(([x, n]) => new T.Vector2(x, n))
     for (const [a, c, d] of T.ShapeUtils.triangulateShape(pts, [])) {
@@ -285,6 +304,25 @@ export async function createScene(
     return g
   })
   const polePoints = Array.from(poles.values())
+  const rubberShadow = new T.Mesh(
+    new T.PlaneGeometry(1.1, 2.7).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({
+      transparent: true,
+      opacity: 0.48,
+      depthWrite: false,
+    }),
+  )
+  const image = document.createElement('canvas')
+  image.width = image.height = 96
+  const pen = image.getContext('2d')!,
+    falloff = pen.createRadialGradient(48, 48, 0, 48, 48, 48)
+  falloff.addColorStop(0, '#1c1011')
+  falloff.addColorStop(0.56, '#1c1011bb')
+  falloff.addColorStop(1, '#1c101100')
+  pen.fillStyle = falloff
+  pen.fillRect(0, 0, 96, 96)
+  rubberShadow.material.map = new T.CanvasTexture(image)
+  scene.add(rubberShadow)
   const last = new T.Vector3()
   return (dt: number, line: Point[]) => {
     const { p, yaw } = bike,
@@ -295,18 +333,23 @@ export async function createScene(
     hills.position.set(x, y, -n)
     // Keep static shadows stable between short camera moves.
     if (Math.hypot(x - sun.target.position.x, n + sun.target.position.z) > 12) {
-      sun.position.set(x - 60, y + 65, 28 - n)
+      sun.position.set(x + 70, y + 42, 5 - n)
       sun.target.position.set(x, y, -n)
       sun.shadow.needsUpdate = true
       sun.shadow.autoUpdate = false
     }
+    const pitch = Math.atan(
+      (ground(x + dx, n + dn) - ground(x - dx, n - dn)) / 2,
+    )
+    rubberShadow.position.set(x, y + 0.055, -n)
+    rubberShadow.rotation.set(-pitch, Math.PI - yaw, 0, 'YXZ')
     model.position.set(x, y, -n)
-    model.rotation.set(0, Math.PI - yaw, bike.lean, 'YXZ')
+    model.rotation.set(-pitch, Math.PI - yaw, bike.lean, 'YXZ')
     personOnBike.x = x - 0.15 * dx
     personOnBike.n = n - 0.15 * dn
     personOnBike.yaw = Math.PI - yaw
     let boom = 0
-    for (let d = 0.25; d <= 5.5; d += 0.25) {
+    for (let d = 0.25; d <= 4.65; d += 0.25) {
       const eye: Point = [x - d * dx, n - d * dn]
       if (
         !bike.network.clear(eye, 0.35) ||
@@ -318,9 +361,9 @@ export async function createScene(
       boom = d
     }
     last.set(x - dx * boom, 0, -n + dn * boom)
-    last.y = Math.max(y, ground(last.x, -last.z)) + 2.55
+    last.y = Math.max(y, ground(last.x, -last.z)) + 2.17
     cam.position.copy(last)
-    cam.lookAt(x + dx * 3, y + 0.82, -n - dn * 3)
+    cam.lookAt(x + dx * 3, y + 1.05, -n - dn * 3)
     foliage(cam.position)
     draw([personOnBike], cam, dt)
     marks.forEach((mark, i) => {

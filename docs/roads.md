@@ -19,6 +19,14 @@ Manual steering is the default. **Steer assist** helps follow bends while you ho
 
 The snapshot includes 205 connected segments totalling 5.44 km, 1,419 nearby outlines and four water polygons. The generator selects two-way approaches, favours major roads and excludes several restricted access tags. OSM endpoints link segments. Road widths, heights without levels, facades, trees, wires, the tower model and distant hills are illustrative. Elevation changes are scaled down. The road graph omits side streets. It does not verify real access, entrances, traffic regulations, speed limits or safety. Use this for play only.
 
+## Rendering the ride
+
+The map provides the street network, building footprints and pond boundaries. The renderer infers street-facing walls from the nearest road. `fronts.ts` builds a shared texture atlas for windows, doors, plaster, brick and shutters, then adds balcony railings, awnings and rooftop tanks. The finishes and shop locations are generated for visual variety. They are not surveyed properties.
+
+`paving.ts` maps a seeded asphalt texture in world coordinates so adjoining road strips and junctions share a continuous pattern. The road mesh in `scene.ts` includes curbs, drains, edge wear and repairs. The minimap uses the same footprint and water rings as the ride. These visual layers do not change routing or building collisions.
+
+For comparison, Kathmandu Flow documents its [OSM feature extraction](https://github.com/devshashwat/kathmandu-flow/blob/73548e0/docs/MAP_DETAILS.md) separately from [facades](https://github.com/devshashwat/kathmandu-flow/blob/73548e0/src/street/facades.ts) and [street shading](https://github.com/devshashwat/kathmandu-flow/blob/73548e0/src/street/finish.ts).
+
 ## Development plan
 
 1. Keep atlas rendering, simulation and regional navigation independent. The app in `src/app` links to the second Vite entry under `ride/`. Both reuse `src/engine`, `src/world` and resident assets. The regional database is fetched only on the ride page.

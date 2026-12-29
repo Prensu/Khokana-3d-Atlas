@@ -97,6 +97,18 @@ async function start() {
     roads.moveTo(...data.points[a])
     roads.lineTo(...data.points[b])
   }
+  // Keep the minimap aligned with the collision rings and the rendered pond.
+  function outlines(rings: Point[][]) {
+    const path = new Path2D()
+    for (const ring of rings) {
+      path.moveTo(...ring[0])
+      for (const pt of ring) path.lineTo(...pt)
+      path.closePath()
+    }
+    return path
+  }
+  const blocks = outlines(data.houses.map((h) => h[0]))
+  const ponds = outlines(data.water)
   function update(line: Point[], distance: number) {
     const [x, n] = bike.p
     ctx.resetTransform()
@@ -106,7 +118,14 @@ async function start() {
     ctx.rotate(-bike.yaw)
     ctx.scale(1.65, -1.65)
     ctx.translate(-x, -n)
-    ctx.strokeStyle = '#d0bba0'
+    ctx.fillStyle = '#d8c3a9'
+    ctx.fill(blocks)
+    ctx.fillStyle = '#82b3bf'
+    ctx.fill(ponds)
+    ctx.strokeStyle = '#ffffff'
+    ctx.lineWidth = 15
+    ctx.stroke(roads)
+    ctx.strokeStyle = '#b09d82'
     ctx.lineWidth = 12
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
